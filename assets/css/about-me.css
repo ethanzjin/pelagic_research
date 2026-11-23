@@ -92,7 +92,7 @@
   position: relative; max-width: 46rem;
   padding: var(--line-h) var(--space-8) var(--line-h) calc(var(--space-12) + var(--space-4));
   background-color: var(--notepaper);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line-h) - 1px), rgba(46, 68, 166, .16) calc(var(--line-h) - 1px) var(--line-h));
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line-h) - 1px), rgba(66, 72, 237, .17) calc(var(--line-h) - 1px) var(--line-h));
   background-position: 0 -7px; /* drops each rule just under the text's baseline */
   border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--stack);
 }
@@ -128,7 +128,7 @@ html.js-reveal .wave-rule[data-reveal]:not(.is-revealed) { clip-path: inset(0 10
 }
 .wave-front {
   top: 14px; left: 0; right: -120px; height: 48px;
-  background-image: url(../img/wave-front.svg?v=2); background-size: 120px 48px;
+  background-image: url(../img/wave-front.svg?v=3); background-size: 120px 48px;
   animation: swell-left 11s linear infinite;
 }
 @keyframes swell-left { to { transform: translate3d(-120px, 0, 0); } }
