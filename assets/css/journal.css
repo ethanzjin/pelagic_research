@@ -95,8 +95,7 @@ h4 { font-family: var(--sans); }
 
 /* ---------- Home hero: the nameplate set in a painted sky ----------
    Courbet's The Calm Sea (1869, The Met, public domain) fills the cover. The name and lede sit in
-   its pale sky, and the beach fades into the paper so the page carries on below without an edge.
-   The two latest ratings drift faintly in the sky, read from reports.js. */
+   its pale sky, and the beach fades into the paper so the page carries on below without an edge. */
 
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
@@ -122,17 +121,6 @@ h4 { font-family: var(--sans); }
   position: absolute; right: var(--space-6); bottom: var(--space-4); margin: 0;
   font-size: var(--text-meta); line-height: 1.4; color: var(--muted);
 }
-.hero-tape {
-  position: absolute; z-index: -1; top: 44%; right: 7%; margin: 0; padding: 0; list-style: none;
-  display: grid; gap: .9rem;
-  font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase;
-  font-variant-numeric: tabular-nums; color: rgba(22, 24, 29, .42);
-}
-.hero-tape li { display: flex; gap: 1.1em; white-space: nowrap; }
-.hero-tape li:nth-child(2) { margin-left: 3.5rem; }
-.hero-tape li:nth-child(3) { margin-left: 1.2rem; }
-.hero-tape li:nth-child(4) { margin-left: 5rem; }
-.hero-tape b { font-weight: 500; color: rgba(22, 24, 29, .62); }
 .masthead-strip {
   display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;
   margin: 0 0 var(--space-8); padding-bottom: var(--space-2); border-bottom: 1px solid var(--ink);
@@ -155,7 +143,7 @@ h4 { font-family: var(--sans); }
 .plate figcaption .fig-no { margin-right: var(--space-2); }
 
 /* Entrance, once per visit: the painting comes into focus as the words rise; the cover line,
-   lede and buttons follow; the figures fade in last and then drift slowly. */
+   lede and buttons follow. */
 h1.is-split .word { display: inline-block; animation: word-rise 700ms var(--ease-out) both; animation-delay: calc(120ms + var(--w) * 45ms); }
 .masthead-strip { animation: fade-up 500ms var(--ease-out) both; }
 .hero .lede { animation: fade-up 600ms var(--ease-out) 520ms both; }
@@ -163,19 +151,16 @@ h1.is-split .word { display: inline-block; animation: word-rise 700ms var(--ease
 /* The painting waits until it has loaded (index.html adds is-ready), never half-drawn. */
 .hero-canvas.is-waiting img { opacity: 0; }
 .hero-canvas.is-ready img { animation: canvas-focus 1600ms var(--ease-out) both; }
-.hero-tape { animation: fade-in 900ms var(--ease-out) 900ms both, tape-drift 60s linear 1800ms infinite alternate; }
 .hero-credit { animation: fade-in 600ms var(--ease-out) 900ms both; }
 
 @keyframes word-rise { from { opacity: 0; transform: translate3d(0, .45em, 0); } }
 @keyframes fade-up { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
 @keyframes canvas-focus { from { opacity: 0; filter: blur(10px) saturate(.6); scale: 1.04; } }
-@keyframes tape-drift { to { translate: -28px 10px; } }
 @keyframes rule-draw { from { transform: scaleX(0); } }
 
 @media (max-width: 899.98px) {
   .hero-content { padding: var(--space-8) 0 var(--space-24); }
   .hero h1.nameplate { font-size: clamp(3rem, 15vw, 5rem); }
-  .hero-tape { display: none; } /* it would crowd the name on a narrow screen */
   .hero-credit { left: var(--space-4); right: var(--space-4); }
 }
 
@@ -456,7 +441,6 @@ canvas.snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 
   /* keep the fades, drop the movement */
   h1.is-split .word, .masthead-strip, .hero .lede, .hero .hero-actions, .page-hero h1 { animation-name: fade-in; }
   .hero-canvas.is-ready img { animation: fade-in 300ms ease both; transform: none; }
-  .hero-tape { animation: fade-in 300ms ease both; }
   .page-hero .container::after { animation: none; }
   .zone::before, .range-gap { transition: none; }
   html.js-reveal [data-reveal]:not(.is-revealed) .stamp { opacity: 1; }
@@ -472,7 +456,7 @@ canvas.snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 
 }
 
 @media print {
-  h1.is-split .word, .hero-canvas img, .hero-tape { animation: none !important; clip-path: none !important; }
+  h1.is-split .word, .hero-canvas img { animation: none !important; clip-path: none !important; }
 }
 
 /* The pitch deck that came before a full report: a quieter, outlined button beside the report. */
