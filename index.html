@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
   <link rel="stylesheet" href="assets/css/style.css?v=20261120a">
-  <link rel="stylesheet" href="assets/css/journal.css?v=20261123a">
+  <link rel="stylesheet" href="assets/css/journal.css?v=20261127a">
   <link rel="alternate" type="application/rss+xml" title="Pelagic Research reports" href="feed.xml">
   <script type="application/ld+json">
   {
@@ -92,7 +92,13 @@
 
 <main id="main">
 <section class="hero" data-depth="0">
-  <div class="container hero-grid">
+  <figure class="hero-canvas" aria-hidden="true">
+    <img src="assets/img/paintings/courbet-calm-sea-1600.jpg"
+         srcset="assets/img/paintings/courbet-calm-sea-900.jpg 900w, assets/img/paintings/courbet-calm-sea-1600.jpg 1600w, assets/img/paintings/courbet-calm-sea-2400.jpg 2400w"
+         sizes="100vw" alt="" width="2400" height="1895" fetchpriority="high">
+  </figure>
+  <ul class="hero-tape" aria-hidden="true" data-tape></ul>
+  <div class="container">
     <div class="hero-content">
       <p class="masthead-strip"><span data-masthead>Vol. I</span><span>Independent equity research</span></p>
       <h1 class="nameplate" data-split>Pelagic Research</h1>
@@ -104,30 +110,23 @@
         </div>
       </div>
     </div>
-    <figure class="plate hero-plate">
-      <div class="hero-media" aria-hidden="true">
-        <img src="assets/img/photos/hero-manta-sun-1200.jpg"
-             srcset="assets/img/photos/hero-manta-sun-800.jpg 800w, assets/img/photos/hero-manta-sun-1200.jpg 1200w, assets/img/photos/hero-manta-sun-1600.jpg 1600w"
-             sizes="(max-width: 899px) 100vw, 45vw" alt="" width="1600" height="2000" fetchpriority="high">
-      </div>
-      <figcaption><span class="fig-no">Fig. 1</span> A manta ray against the sun, namesake of our mark.</figcaption>
-    </figure>
-    <script>
-      /* Hold the plate closed until the photo has loaded and decoded, then develop it, so a slow
-         connection never shows a half-drawn image. Runs before first paint; gives up after 6s. */
-      (function () {
-        var plate = document.querySelector(".hero-plate"), img = plate && plate.querySelector("img");
-        if (!img) return;
-        var done = false;
-        function ready() { if (done) return; done = true; plate.classList.remove("is-waiting"); plate.classList.add("is-ready"); }
-        if (img.complete && img.naturalWidth) return ready();
-        plate.classList.add("is-waiting");
-        (img.decode ? img.decode() : Promise.reject()).then(ready, function () { img.addEventListener("load", ready, { once: true }); });
-        img.addEventListener("error", ready, { once: true });
-        setTimeout(ready, 6000);
-      })();
-    </script>
   </div>
+  <p class="hero-credit">Gustave Courbet, <i>The Calm Sea</i>, 1869. The Metropolitan Museum of Art</p>
+  <script>
+    /* Hold the painting back until it has loaded and decoded, then bring it into focus, so a slow
+       connection never shows a half-drawn image. Runs before first paint; gives up after 6s. */
+    (function () {
+      var canvas = document.querySelector(".hero-canvas"), img = canvas && canvas.querySelector("img");
+      if (!img) return;
+      var done = false;
+      function ready() { if (done) return; done = true; canvas.classList.remove("is-waiting"); canvas.classList.add("is-ready"); }
+      if (img.complete && img.naturalWidth) return ready();
+      canvas.classList.add("is-waiting");
+      (img.decode ? img.decode() : Promise.reject()).then(ready, function () { img.addEventListener("load", ready, { once: true }); });
+      img.addEventListener("error", ready, { once: true });
+      setTimeout(ready, 6000);
+    })();
+  </script>
 </section>
 
 <section id="latest-section" data-depth="100">
@@ -269,12 +268,44 @@
     </div>
     <div class="disclaimer">
       © <span data-year></span> Pelagic Research. All content is published for informational and educational purposes only and does not constitute investment advice, an offer, or a solicitation to buy or sell any security. Pelagic Research is an independent research publication and is not a registered investment adviser or broker-dealer. Authors may hold positions in securities discussed. Do your own research and consult a licensed professional before making investment decisions. <a href="about.html#disclaimer">Full disclaimer</a>.
-      <span class="credits">Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> by Nott Peera, Swanson Chan, Venti Views, Lukáš Lehotský, Jesse De Meulenaere, Digital Reach, Raphael Cruz and Nicolas Hippert, and from <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a> by Dajana Reçi.</span>
+      <span class="credits">Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> by Nott Peera, Swanson Chan, Venti Views, Lukáš Lehotský, Jesse De Meulenaere, Digital Reach, Raphael Cruz and Nicolas Hippert.</span>
     </div>
   </div>
 </footer>
 </div>
 <script src="assets/js/reports.js?v=20261120b"></script>
+<script>
+  /* The figures drifting in the hero sky: the two latest ratings and targets, read from reports.js
+     so they change when a new report is published. Decoration only (aria-hidden); the same figures
+     are on the report cards below. */
+  (function () {
+    var tape = document.querySelector("[data-tape]"), all = window.PELAGIC_REPORTS;
+    if (!tape || !Array.isArray(all)) return;
+    var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function day(iso) { var p = String(iso || "").split("-"); return p.length === 3 ? Number(p[2]) + " " + MONTHS[Number(p[1]) - 1] + " " + p[0] : ""; }
+    function money(n) { return Number(n).toFixed(2); }
+    var latest = all
+      .filter(function (r) { return r && r.ticker && r.rating && r.target > 0 && r.price > 0; })
+      .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })
+      .slice(0, 2);
+    function line(sym, parts) {
+      var li = document.createElement("li"), b = document.createElement("b");
+      b.textContent = sym; li.appendChild(b);
+      parts.forEach(function (t) { if (!t) return; var s = document.createElement("span"); s.textContent = t; li.appendChild(s); });
+      return li;
+    }
+    var rows = [];
+    latest.forEach(function (r) {
+      var sym = String(r.ticker).split(":").pop().trim();
+      var up = typeof r.upside === "number" ? r.upside : Math.round((r.target / r.price - 1) * 1000) / 10;
+      rows.push(line(sym, [r.rating, "PT " + money(r.target), (up >= 0 ? "+" : "") + up.toFixed(1) + "%"]));
+    });
+    latest.forEach(function (r) {
+      rows.push(line(String(r.ticker).split(":").pop().trim(), ["Ref " + money(r.price), day(r.priceDate)]));
+    });
+    rows.forEach(function (li) { tape.appendChild(li); });
+  })();
+</script>
 <script src="assets/js/site.js?v=20261121d"></script>
 <script src="assets/js/motion.js?v=20261108"></script>
 <script src="assets/js/ambient.js?v=20261108"></script>
