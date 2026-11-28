@@ -183,7 +183,7 @@ figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; fo
 .cta p { font-family: var(--serif); font-size: clamp(1.5rem, 2.8vw, 2.3rem); line-height: 1.15; max-width: 22em; }
 
 /* once-only reveals */
-.js [data-reveal] { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity 700ms var(--ease-out), transform 800ms var(--ease-out); }
+.js [data-reveal] { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity 520ms var(--ease-out), transform 560ms var(--ease-out); }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
 .js .rule-block[data-reveal] { transform: none; }
 
