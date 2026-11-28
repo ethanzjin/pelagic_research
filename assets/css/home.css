@@ -271,3 +271,24 @@ html:has(.nav.open) { overflow: hidden; }
   .intro-art img { object-position: 82% 55%; }
   .intro-art::after { background: none; }
 }
+
+/* cover to intro, painting into painting: the intro's ocean reaches up into the bottom of the Courbet and fades in
+   over its beach, so the shore dissolves straight into the water with no strip of paper between them.
+   The ocean also fades in with the cover's own entrance, so the two read as one canvas. */
+:root { --ov: clamp(180px, 26vh, 300px); }
+.sheet { overflow: visible; }
+.cover-fade { display: none; }
+.intro-art { top: calc(-1 * var(--ov)); transition: opacity 1800ms var(--ease-out) 300ms;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .14) calc(var(--ov) * .22), rgba(0, 0, 0, .45) calc(var(--ov) * .48), rgba(0, 0, 0, .8) calc(var(--ov) * .72), rgba(0, 0, 0, .97) calc(var(--ov) * .9), #000 calc(var(--ov) - 6px), #000 78%, rgba(0, 0, 0, .45) 90%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .14) calc(var(--ov) * .22), rgba(0, 0, 0, .45) calc(var(--ov) * .48), rgba(0, 0, 0, .8) calc(var(--ov) * .72), rgba(0, 0, 0, .97) calc(var(--ov) * .9), #000 calc(var(--ov) - 6px), #000 78%, rgba(0, 0, 0, .45) 90%, transparent 100%); }
+.js .cover:not(.is-ready) ~ .sheet .intro-art { opacity: 0; transition: none; }
+@media (max-width: 899.98px) {
+  .sheet > section.intro { padding-top: clamp(260px, 72vw, 340px); }
+  .intro-art { position: absolute; left: 0; right: 0; top: calc(-1 * var(--ov)); bottom: auto; width: auto; height: calc(var(--ov) + clamp(240px, 64vw, 310px));
+    aspect-ratio: auto; margin: 0; -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .14) calc(var(--ov) * .25), rgba(0, 0, 0, .5) calc(var(--ov) * .55), rgba(0, 0, 0, .88) calc(var(--ov) * .82), #000 calc(var(--ov) - 6px), #000 70%, rgba(0, 0, 0, .4) 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .14) calc(var(--ov) * .25), rgba(0, 0, 0, .5) calc(var(--ov) * .55), rgba(0, 0, 0, .88) calc(var(--ov) * .82), #000 calc(var(--ov) - 6px), #000 70%, rgba(0, 0, 0, .4) 86%, transparent 100%); }
+  .intro-art img { object-position: 80% 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .intro-art { transition: opacity 200ms ease; } }
+
+/* the paper wash behind the heading starts below the shoreline, so it never mists over the Courbet's beach */
+.intro-art::after { -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--ov) * .85), #000 calc(var(--ov) + 170px));
+                            mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--ov) * .85), #000 calc(var(--ov) + 170px)); }
