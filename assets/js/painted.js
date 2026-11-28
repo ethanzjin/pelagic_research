@@ -9,7 +9,6 @@
    - the homepage cover's drift pausing while it is off screen
    - the sliding underline under the research filters
    - the "Copy email" confirmation on the contact page
-   - the depth gauge down the right edge of the inner pages
    ========================================================= */
 
 (function () {
@@ -119,43 +118,4 @@
       timer = setTimeout(() => bubble.classList.remove("is-on"), 1600);
     });
   });
-
-  /* ---------- the depth gauge: the page is a dive to 6,000 m, and the readout names the ocean zone ---------- */
-  if (!document.querySelector(".banner")) return;
-  const gauge = document.createElement("div");
-  gauge.className = "gauge";
-  gauge.setAttribute("aria-hidden", "true");
-  for (let k = 0; k <= 10; k++) {
-    const tick = document.createElement("i");
-    tick.style.setProperty("--t", `${k * 10}%`);
-    gauge.appendChild(tick);
-  }
-  gauge.insertAdjacentHTML("beforeend", '<span class="mark"></span><span class="read"><b>0 m</b><span>Epipelagic</span></span>');
-  document.body.appendChild(gauge);
-  const mark = gauge.querySelector(".mark");
-  const read = gauge.querySelector(".read");
-  const depthEl = read.querySelector("b");
-  const zoneEl = read.querySelector("span");
-  const footer = document.querySelector(".site-footer");
-  const ZONES = [[200, "Epipelagic"], [1000, "Mesopelagic"], [4000, "Bathypelagic"], [6000, "Abyssopelagic"], [Infinity, "Hadal"]];
-  let frame = 0;
-  let lastZone = "";
-  function sound() {
-    frame = 0;
-    const max = root.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    const depth = Math.round((p * p * 6000) / 10) * 10; // deeper water takes longer to reach, like a real descent
-    const y = `${(p * 100).toFixed(2)}%`;
-    mark.style.top = y;
-    read.style.top = y;
-    depthEl.textContent = `${depth.toLocaleString("en-US")} m`;
-    const zone = ZONES.find((z) => depth < z[0])[1];
-    if (zone !== lastZone) { zoneEl.textContent = zone; lastZone = zone; }
-    const r = gauge.getBoundingClientRect();
-    gauge.classList.toggle("on-dark", !!footer && footer.getBoundingClientRect().top < r.top + r.height * p);
-  }
-  addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(sound); }, { passive: true });
-  addEventListener("resize", sound);
-  sound();
-  requestAnimationFrame(() => gauge.classList.add("ready"));
 })();

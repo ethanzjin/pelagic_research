@@ -1,45 +1,15 @@
-/* Painted steps: a band where an impressionist painting rises out of the paper and fades back into it,
-   with the steps written straight onto the washed canvas, divided by fine ink rules. No boxes.
-   Used for "How a report gets made" (home), "What goes into a report" and "From pitch to published".
-   Entrance, once: the painting settles from a slight zoom, then the steps rise in reading order. */
-.strata { --paper-rgb: 253, 252, 249; --pt: clamp(240px, 26vw, 380px); position: relative; isolation: isolate; padding-block: var(--pt) clamp(130px, 13vw, 200px); color: #16181d; }
-.strata-art { position: absolute; inset: 0; z-index: -1; overflow: hidden; contain: paint; }
-.strata-art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 45%); transform: scale(1.05); transition: transform 2200ms cubic-bezier(.22, 1, .36, 1); }
-.strata.is-in .strata-art img { transform: none; }
-/* a wash of paper over the canvas: light in the sky, heavier where the words sit */
-/* the wash is pinned to the heading, not to the band's height: clear painting above it, an even paper wash behind every step */
-.strata-art::after { content: ""; position: absolute; inset: 0;
-  background:
-    linear-gradient(180deg, rgb(var(--paper-rgb)) 0, rgba(var(--paper-rgb), .86) 30px, rgba(var(--paper-rgb), .5) 72px, rgba(var(--paper-rgb), .18) 118px, rgba(var(--paper-rgb), 0) 170px,
-                    rgba(var(--paper-rgb), 0) calc(100% - 150px), rgba(var(--paper-rgb), .5) calc(100% - 70px), rgb(var(--paper-rgb)) 100%),
-    linear-gradient(180deg, rgba(var(--paper-rgb), .05) 0, rgba(var(--paper-rgb), .1) calc(var(--pt) - 70px), rgba(var(--paper-rgb), .42) calc(var(--pt) + 10px),
-                    rgba(var(--paper-rgb), .62) calc(var(--pt) + 96px), rgba(var(--paper-rgb), .66) 100%),
-    linear-gradient(90deg, rgba(var(--paper-rgb), .3), rgba(var(--paper-rgb), 0) 60%); }
-.strata .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; }
-.strata h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(2.3rem, 4.4vw, 3.7rem); line-height: 1.02; letter-spacing: -.02em; margin: 0; }
-.strata-steps { list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 40px clamp(20px, 2.4vw, 36px); }
-.strata-steps > li { position: relative; padding: 4px 0 0 20px; }
-/* the ink rule draws down, then the words rise */
-.strata-steps > li::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 0; width: 1px; background: rgba(22, 24, 29, .38); transform-origin: top; transform: scaleY(0);
-  transition: transform 700ms cubic-bezier(.22, 1, .36, 1); transition-delay: calc(200ms + var(--k) * 70ms); }
-.strata-steps > li > * { opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity 600ms cubic-bezier(.22, 1, .36, 1), transform 700ms cubic-bezier(.22, 1, .36, 1); transition-delay: calc(300ms + var(--k) * 70ms); }
-.strata.is-in .strata-steps > li::before { transform: none; }
-.strata.is-in .strata-steps > li > * { opacity: 1; transform: none; }
-.strata-num { display: block; font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 1.15rem; color: #2f35d6; }
-.strata-steps h3 { margin: 10px 0 0; font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(1.3rem, 1.7vw, 1.55rem); line-height: 1.15; text-wrap: balance; }
-.strata-steps p { margin: 10px 0 0; font-size: .97rem; line-height: 1.55; color: #1f2126; text-wrap: pretty; }
-/* a soft halo of paper around the letters keeps them readable over the painting, without a box */
-.strata h2 { text-shadow: 0 0 18px rgba(var(--paper-rgb), .7); }
-.strata-steps h3, .strata-steps p, .strata .note, .strata-num { text-shadow: 0 0 1px rgba(var(--paper-rgb), .95), 0 0 6px rgba(var(--paper-rgb), .95), 0 0 14px rgba(var(--paper-rgb), .85), 0 0 26px rgba(var(--paper-rgb), .6); }
-.strata-steps > li::before { background: rgba(22, 24, 29, .5); }
-.strata .note { margin-top: clamp(36px, 4vw, 52px); max-width: 46em; color: #2e3036; text-wrap: pretty; }
+/* The step sections ("How a report gets made", "What goes into a report", "From pitch to published"):
+   plain paper, a numbered column per step divided by fine ink rules. One quick fade as the section arrives. */
+.strata { position: relative; padding-block: clamp(72px, 9vw, 120px); color: #16181d; }
+.strata .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; padding-bottom: 20px; border-bottom: 1px solid #16181d; }
+.strata h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.05; letter-spacing: -.015em; margin: 0; }
+.strata-steps { list-style: none; margin: clamp(28px, 3.4vw, 40px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 36px clamp(20px, 2.4vw, 36px); }
+.strata-steps > li { position: relative; padding: 2px 0 0 18px; border-left: 1px solid rgba(22, 24, 29, .22); }
+.strata-num { display: block; font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 1.05rem; color: #2f35d6; }
+.strata-steps h3 { margin: 8px 0 0; font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(1.2rem, 1.5vw, 1.4rem); line-height: 1.2; text-wrap: balance; }
+.strata-steps p { margin: 8px 0 0; font-size: .96rem; line-height: 1.55; color: #3a3c42; text-wrap: pretty; }
+.strata .note { margin-top: clamp(28px, 3.4vw, 40px); max-width: 46em; color: #3a3c42; text-wrap: pretty; }
 .strata .more { color: #2f35d6; text-decoration: none; font-weight: 600; }
 @media (max-width: 1099.98px) { .strata.n6 .strata-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 899.98px) { .strata .strata-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 599.98px) {
-  .strata .strata-steps { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .strata-art img, .strata-steps > li::before, .strata-steps > li > * { transition: opacity 200ms ease; transform: none; transition-delay: 0s; }
-}
-.js .strata[data-reveal] { opacity: 1; transform: none; }
+@media (max-width: 599.98px) { .strata .strata-steps { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
