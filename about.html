@@ -21,112 +21,52 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261120a">
-  <link rel="stylesheet" href="assets/css/journal.css?v=20261127a">
-  <link rel="stylesheet" href="assets/css/about-me.css?v=20261122a">
-  <link rel="stylesheet" href="assets/css/method.css?v=20261121c">
+  <link rel="stylesheet" href="assets/css/strata.css?v=20261128a">
+  <link rel="stylesheet" href="assets/css/legacy.css?v=20261128a">
+  <link rel="stylesheet" href="assets/css/painted.css?v=20261128a">
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="alternate" type="application/rss+xml" title="Pelagic Research reports" href="feed.xml">
 </head>
-<body>
-<div class="page">
-<a class="skip-link" href="#main">Skip to content</a>
+<body class="p-method">
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-  <div class="container">
-    <a class="brand" href="index.html" aria-label="Pelagic Research home">
-      <img src="assets/img/mark-white.png" alt="" width="68" height="34">
-      <span>Pelagic Research</span>
-    </a>
-    <button class="nav-toggle" data-tooltip aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg>
-    </button>
-    <nav class="nav" id="site-nav">
-      <a href="research.html">Research</a>
-      <a href="about-me.html">About me</a>
-      <a href="about.html" aria-current="page">Methodology</a>
-      <a href="write.html">Write with us</a>
-      <a href="contact.html">Contact</a>
-    </nav>
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Pelagic Research home"><img src="assets/img/mark-white.png" alt="" width="204" height="99"><span>Pelagic Research</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main"><a href="research.html">Research</a><a href="about-me.html">About me</a><a href="about.html" aria-current="page">Methodology</a><a href="write.html">Write with us</a><a href="contact.html">Contact</a></nav>
   </div>
 </header>
-
 <main id="main">
-<section class="page-hero method-hero">
-  <div class="container">
-    <h1>Methodology</h1>
-    <p>How each report is put together, what the ratings mean, and the legal disclaimer.</p>
-  </div>
-</section>
+  <section class="banner">
+    <div class="banner-art" aria-hidden="true"><img src="assets/img/paintings/banner-method-1200.jpg" srcset="assets/img/paintings/banner-method-1200.jpg 1200w, assets/img/paintings/banner-method-2400.jpg 2400w" sizes="100vw" alt="" width="2400" height="1000"></div>
+    <div class="wrap"><h1><span class="w" style="--i:0">Methodology</span></h1><p class="sub">How each report is put together, what the ratings mean, and the legal disclaimer.</p></div>
+  </section>
+  <div class="sheet">
 
-<section class="tight" id="methodology">
-  <div class="container method-spread">
-    <article class="ruled-page" data-reveal>
-      <h2 class="mt-0">About the publication</h2>
-      <p class="dropcap">Pelagic Research covers listed companies in marine industries, energy and sustainability. Companies in these sectors tend to need a lot of capital, their earnings move with the cycle, and regulation affects them heavily. That makes them hard to value, and the market sometimes gets the price wrong.</p>
-      <p>One or two reports come out each month, and each one covers a single company. Reports share a common backbone, so they are easy to compare, but the sections in between depend on what matters for that company.</p>
-    </article>
-    <dl class="specimen-label method-label" data-reveal>
-      <div class="label-head"><span>At a glance</span></div>
-      <div><dt>Coverage</dt><dd>Marine, energy and sustainability</dd></div>
-      <div><dt>Cadence</dt><dd>One to two reports a month</dd></div>
-      <div><dt>Scope</dt><dd>One company per report</dd></div>
-      <div><dt>Horizon</dt><dd>12-month price target</dd></div>
-      <div><dt>Formats</dt><dd>Full reports and stock pitches</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="tight" aria-labelledby="route-head">
-  <div class="container">
-    <hr class="section-rule">
-    <h2 class="mt-0" id="route-head">What goes into a report</h2>
-    <ol class="route" data-reveal>
-      <li class="waypoint">
-        <span class="waypoint-mark">I</span>
-        <svg class="waypoint-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 4h18l8 8v32H12z"/><path d="M30 4v8h8"/><path d="M17 22h16M17 28h16M17 34h10"/></svg>
-        <h3>Summary</h3>
-        <p>The rating, the 12-month price target and the investment case, all on the first page.</p>
-      </li>
-      <li class="waypoint">
-        <span class="waypoint-mark">II</span>
-        <svg class="waypoint-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 30h38l-5 9H10z"/><path d="M11 30v-7h9v7M20 30V18h9v12M29 30v-5h7v5"/><path d="M3 44q4-2 8 0t8 0 8 0 8 0 8 0"/></svg>
-        <h3>Business model</h3>
-        <p>How the company makes money, and how steady those earnings are.</p>
-      </li>
-      <li class="waypoint">
-        <span class="waypoint-mark">III</span>
-        <svg class="waypoint-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="14" opacity=".4"/><path d="M28 10 26.5 25 20 38 21.5 23z"/><circle cx="24" cy="24" r="1.6" class="dot"/><path d="M24 2v4M24 42v4M2 24h4M42 24h4"/></svg>
-        <h3>The case</h3>
-        <p>The sections that build the thesis. These change with the company, since every thesis rests on different things, such as what drives growth, a policy advantage, the competition or the order book. Each section tests one part of the argument.</p>
-      </li>
-      <li class="waypoint">
-        <span class="waypoint-mark">IV</span>
-        <svg class="waypoint-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 42h38"/><path d="M9 42V32h6v10M21 42V25h6v17M33 42V18h6v24"/><path d="M7 22 18 14l8 5L41 7"/><path d="M35 6h6v6"/></svg>
-        <h3>Financials</h3>
-        <p>Our forecasts for revenue, earnings and cash flow, and what is really driving them. Where it helps, we compare them with consensus.</p>
-      </li>
-      <li class="waypoint">
-        <span class="waypoint-mark">V</span>
-        <svg class="waypoint-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v34M14 42h20M8 14h32"/><path d="M8 14 3 26h10zM40 14l-5 12h10z"/><circle cx="24" cy="6" r="1.6" class="dot"/></svg>
-        <h3>Valuation</h3>
-        <p>Multiples, and a discounted cash flow where it helps, with bull, base and bear cases behind the price target.</p>
-      </li>
-      <li class="waypoint">
-        <span class="waypoint-mark">VI</span>
-        <svg class="waypoint-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 24a7 7 0 0 1 1-14 10 10 0 0 1 19 1 6.5 6.5 0 0 1 1 13z"/><path d="M25 24l-4 7h6l-4 8"/><path d="M3 42q4-2 8 0t8 0 8 0 8 0 8 0"/></svg>
-        <h3>Risks</h3>
-        <p>What could break the thesis, and how badly each risk would hurt it.</p>
-      </li>
-    </ol>
-    <p class="route-note">Not every report needs every section, so a report only covers what matters for that company. Each section opens with the question it answers, and every figure is cited to a numbered list of sources at the end.</p>
-  </div>
-</section>
-
-<section class="bg-shade" aria-labelledby="ratings">
-  <div class="container">
-    <h2 class="mt-0" id="ratings">Ratings</h2>
-    <p class="ratings-lede">Each rating is based on the expected return over the next 12 months, measured from the reference share price and date noted in the report.</p>
-
-    <figure class="return-scale" data-reveal>
+    <section class="block">
+      <div class="wrap split">
+        <div class="rule-block" data-reveal>
+          <p class="big-serif">Pelagic Research covers listed companies in marine industries, energy and sustainability. Companies in these sectors tend to need a lot of capital, their earnings move with the cycle, and regulation affects them heavily. That makes them hard to value, and <span class="emph">the market sometimes gets the price wrong</span>.</p>
+          <p class="prose">One or two reports come out each month, and each one covers a single company. Reports share a common backbone, so they are easy to compare, but the sections in between depend on what matters for that company.</p>
+        </div>
+        <dl class="rows card" data-reveal>
+          <div><dt>Coverage</dt><dd>Marine, energy and sustainability</dd></div>
+          <div><dt>Cadence</dt><dd>One to two reports a month</dd></div>
+          <div><dt>Scope</dt><dd>One company per report</dd></div>
+          <div><dt>Horizon</dt><dd>12-month price target</dd></div>
+          <div><dt>Formats</dt><dd>Full reports and stock pitches</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="strata n6" style="--n:6;--pos:50% 45%" data-reveal>
+      <div class="strata-art" aria-hidden="true"><img src="assets/img/paintings/strata-barges-1200.jpg" srcset="assets/img/paintings/strata-barges-1200.jpg 1200w, assets/img/paintings/strata-barges-2400.jpg 2400w" sizes="100vw" alt="" width="2400" height="1200" loading="lazy"></div>
+      <div class="wrap"><div class="head"><h2>What goes into a report</h2></div><ol class="strata-steps"><li style="--k:0"><span class="strata-num">I</span><h3>Summary</h3><p>The rating, the 12-month price target and the investment case, all on the first page.</p></li><li style="--k:1"><span class="strata-num">II</span><h3>Business model</h3><p>How the company makes money, and how steady those earnings are.</p></li><li style="--k:2"><span class="strata-num">III</span><h3>The case</h3><p>The sections that build the thesis. These change with the company, since every thesis rests on different things, such as what drives growth, a policy advantage, the competition or the order book. Each section tests one part of the argument.</p></li><li style="--k:3"><span class="strata-num">IV</span><h3>Financials</h3><p>Our forecasts for revenue, earnings and cash flow, and what is really driving them. Where it helps, we compare them with consensus.</p></li><li style="--k:4"><span class="strata-num">V</span><h3>Valuation</h3><p>Multiples, and a discounted cash flow where it helps, with bull, base and bear cases behind the price target.</p></li><li style="--k:5"><span class="strata-num">VI</span><h3>Risks</h3><p>What could break the thesis, and how badly each risk would hurt it.</p></li></ol><p class="note">Not every report needs every section, so a report only covers what matters for that company. Each section opens with the question it answers, and every figure is cited to a numbered list of sources at the end.</p></div>
+    </section>
+    <section class="block" style="padding-top:clamp(56px,7vw,104px)">
+      <div class="wrap">
+        <h2 class="h2" data-reveal>Ratings</h2>
+        <p class="prose" style="margin-top:16px;max-width:44em" data-reveal>Each rating is based on the expected return over the next 12 months, measured from the reference share price and date noted in the report.</p>
+        <div class="orig ratings-old" data-reveal><figure class="return-scale" data-reveal="" style="--i: 0;">
       <div class="scale-bar" aria-hidden="true">
         <span class="seg sell">Sell</span>
         <span class="seg hold">Hold</span>
@@ -134,31 +74,26 @@
         <span class="seg buy">Buy</span>
       </div>
       <div class="scale-ticks" aria-hidden="true">
-        <span style="--at: 20%">&minus;10%</span>
+        <span style="--at: 20%">−10%</span>
         <span style="--at: 40%">0</span>
         <span style="--at: 60%">+10%</span>
         <span style="--at: 80%">+20%</span>
       </div>
-      <figcaption class="visually-hidden">Expected 12-month return: below &minus;10% is Sell, &minus;10% to +10% is Hold, +10% to +20% is Accumulate, above +20% is Buy.</figcaption>
-    </figure>
-
-    <ul class="rating-cards">
-      <li data-reveal><span class="stamp buy">Buy</span><span class="band">Above +20%</span><p>We expect the stock to rise substantially. The share price looks well below what the business is worth.</p></li>
-      <li data-reveal><span class="stamp accumulate">Accumulate</span><span class="band">+10% to +20%</span><p>We expect a solid gain, with less upside than a Buy. The stock looks undervalued, but by a smaller margin.</p></li>
-      <li data-reveal><span class="stamp hold">Hold</span><span class="band">&minus;10% to +10%</span><p>We see the stock as roughly fairly valued. The price could move either way, with no strong case in one direction.</p></li>
-      <li data-reveal><span class="stamp sell">Sell</span><span class="band">Below &minus;10%</span><p>We expect the stock to fall significantly. The share price looks higher than the business is worth.</p></li>
-    </ul>
-
-    <div class="rating-notes">
+      <figcaption class="visually-hidden">Expected 12-month return: below −10% is Sell, −10% to +10% is Hold, +10% to +20% is Accumulate, above +20% is Buy.</figcaption>
+    </figure><ul class="rating-cards">
+      <li data-reveal="" style="--i: 0;"><span class="stamp buy">Buy</span><span class="band">Above +20%</span><p>We expect the stock to rise substantially. The share price looks well below what the business is worth.</p></li>
+      <li data-reveal="" style="--i: 1;"><span class="stamp accumulate">Accumulate</span><span class="band">+10% to +20%</span><p>We expect a solid gain, with less upside than a Buy. The stock looks undervalued, but by a smaller margin.</p></li>
+      <li data-reveal="" style="--i: 2;"><span class="stamp hold">Hold</span><span class="band">−10% to +10%</span><p>We see the stock as roughly fairly valued. The price could move either way, with no strong case in one direction.</p></li>
+      <li data-reveal="" style="--i: 3;"><span class="stamp sell">Sell</span><span class="band">Below −10%</span><p>We expect the stock to fall significantly. The share price looks higher than the business is worth.</p></li>
+    </ul><div class="rating-notes">
       <p>Industry or thematic reports that don't recommend a specific stock are marked <span class="rating nr">Not Rated</span>.</p>
       <p>Stock pitches only take a side, Long or Short. On this site a pitch shows the rating its price target implies on the scale above, with a note saying so.</p>
-    </div>
-  </div>
-</section>
-
-<section id="disclaimer">
-  <div class="container">
-    <div class="fine-print" data-reveal>
+    </div></div>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap">
+        <div class="orig disclaimer-old" id="disclaimer" data-reveal><div class="fine-print" data-reveal="" style="--i: 0;">
       <h2 class="mt-0">Disclaimer</h2>
       <p>Pelagic Research is an independent research publication. All content on this website and in any report is provided for informational and educational purposes only and reflects the opinions of its authors at the time of publication.</p>
       <ol>
@@ -171,47 +106,24 @@
       </ol>
       <h2>Contact</h2>
       <p>For questions, feedback or suggestions for companies to cover, email us at <a href="#" data-contact="show">email</a>.</p>
-    </div>
+    </div></div>
+      </div>
+    </section>
   </div>
-</section>
 </main>
 <footer class="site-footer">
-  <div class="container">
+  <div class="wrap">
     <div class="footer-grid">
-      <div>
-        <img class="footer-logo" src="assets/img/logo-white.png" alt="Pelagic Research" width="180">
-        <p>Independent equity research on marine, energy and sustainability companies. One to two reports a month.</p>
-      </div>
-      <div>
-        <h2>Research</h2>
-        <ul>
-          <li><a href="research.html">All reports</a></li>
-          <li><a href="research.html?sector=marine">Marine</a></li>
-          <li><a href="research.html?sector=energy">Energy</a></li>
-          <li><a href="research.html?sector=sustainability">Sustainability</a></li>
-          <li><a href="feed.xml">RSS feed</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Pelagic</h2>
-        <ul>
-          <li><a href="about-me.html">About me</a></li>
-          <li><a href="about.html">Methodology</a></li>
-          <li><a href="about.html#disclaimer">Disclaimer</a></li>
-          <li><a href="write.html">Write with us</a></li>
-          <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </div>
+      <div><img src="assets/img/logo-white.png" alt="Pelagic Research" width="340" height="180" loading="lazy"><p style="margin-top:16px;max-width:28em">Independent equity research on marine, energy and sustainability companies. One to two reports a month.</p></div>
+      <div><h2>Research</h2><ul><li><a href="research.html">All reports</a></li><li><a href="research.html?sector=marine">Marine</a></li><li><a href="research.html?sector=energy">Energy</a></li><li><a href="research.html?sector=sustainability">Sustainability</a></li><li><a href="feed.xml">RSS feed</a></li></ul></div>
+      <div><h2>Pelagic</h2><ul><li><a href="about-me.html">About me</a></li><li><a href="about.html">Methodology</a></li><li><a href="about.html#disclaimer">Disclaimer</a></li><li><a href="write.html">Write with us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     </div>
-    <div class="disclaimer">
-      © <span data-year></span> Pelagic Research. All content is published for informational and educational purposes only and does not constitute investment advice, an offer, or a solicitation to buy or sell any security. Pelagic Research is an independent research publication and is not a registered investment adviser or broker-dealer. Authors may hold positions in securities discussed. Do your own research and consult a licensed professional before making investment decisions. <a href="about.html#disclaimer">Full disclaimer</a>.
-      <span class="credits">Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> by Nott Peera, Swanson Chan, Venti Views, Lukáš Lehotský, Jesse De Meulenaere, Digital Reach, Raphael Cruz and Nicolas Hippert.</span>
-    </div>
+    <p class="fine">&copy; <span data-year></span> Pelagic Research. All content is published for informational and educational purposes only and does not constitute investment advice, an offer, or a solicitation to buy or sell any security. Pelagic Research is an independent research publication and is not a registered investment adviser or broker-dealer. Authors may hold positions in securities discussed. Do your own research and consult a licensed professional before making investment decisions. <a href="about.html#disclaimer">Full disclaimer</a>.</p>
+    <p class="fine credits">Paintings: Gustave Courbet, <i>The Sea</i> (1865 or later), and Camille Pissarro, <i>Barges at Pontoise</i> (1876), public domain, courtesy of The Metropolitan Museum of Art. Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> by Nott Peera, Swanson Chan, Venti Views, Luk&aacute;&scaron; Lehotsk&yacute;, Jesse De Meulenaere, Digital Reach, Raphael Cruz and Nicolas Hippert.</p>
   </div>
 </footer>
-</div>
 <script src="assets/js/reports.js?v=20261120b"></script>
 <script src="assets/js/site.js?v=20261121d"></script>
-<script src="assets/js/motion.js?v=20261108"></script>
+<script src="assets/js/painted.js?v=20261128a"></script>
 </body>
 </html>

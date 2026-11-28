@@ -21,78 +21,52 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261120a">
-  <link rel="stylesheet" href="assets/css/journal.css?v=20261127a">
-  <link rel="stylesheet" href="assets/css/contact.css?v=20261121a">
+  <link rel="stylesheet" href="assets/css/strata.css?v=20261128a">
+  <link rel="stylesheet" href="assets/css/legacy.css?v=20261128a">
+  <link rel="stylesheet" href="assets/css/painted.css?v=20261128a">
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="alternate" type="application/rss+xml" title="Pelagic Research reports" href="feed.xml">
 </head>
-<body>
-<div class="page">
-<a class="skip-link" href="#main">Skip to content</a>
+<body class="p-contact">
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-  <div class="container">
-    <a class="brand" href="index.html" aria-label="Pelagic Research home">
-      <img src="assets/img/mark-white.png" alt="" width="68" height="34">
-      <span>Pelagic Research</span>
-    </a>
-    <button class="nav-toggle" data-tooltip aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg>
-    </button>
-    <nav class="nav" id="site-nav">
-      <a href="research.html">Research</a>
-      <a href="about-me.html">About me</a>
-      <a href="about.html">Methodology</a>
-      <a href="write.html">Write with us</a>
-      <a href="contact.html" aria-current="page">Contact</a>
-    </nav>
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Pelagic Research home"><img src="assets/img/mark-white.png" alt="" width="204" height="99"><span>Pelagic Research</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main"><a href="research.html">Research</a><a href="about-me.html">About me</a><a href="about.html">Methodology</a><a href="write.html">Write with us</a><a href="contact.html" aria-current="page">Contact</a></nav>
   </div>
 </header>
-
 <main id="main">
-<section class="page-hero contact-hero">
-  <div class="container">
-    <h1>Contact</h1>
-    <p>If you have a question about a report, a company you think we should cover, or just want to talk shipping, energy or markets, send us a note below or reach us directly.</p>
-    <svg class="bottle" viewBox="0 0 120 120" aria-hidden="true">
-      <g class="bottle-float">
-        <g transform="rotate(-24 60 56)">
-          <path d="M40 44h38a10 10 0 0 1 10 10v6a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10v-6a10 10 0 0 1 10-10z" fill="var(--raised)" stroke="currentColor" stroke-width="1.6"/>
-          <path d="M88 52h8v10h-8" fill="none" stroke="currentColor" stroke-width="1.6"/>
-          <rect x="96" y="53.5" width="7" height="7" rx="1.5" fill="var(--hold)"/>
-          <path d="M44 51h26v12H44z" fill="var(--paper)" stroke="var(--pen)" stroke-width="1.2"/>
-          <path d="M48 55h18M48 59h12" stroke="var(--pen)" stroke-width="1"/>
-          <path d="M36 50q-2 7 0 14" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>
-        </g>
-      </g>
-      <path d="M4 92q7-5 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0" fill="none" stroke="var(--pen)" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M14 102q7-4 14 0t14 0 14 0 14 0 14 0 14 0" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".4"/>
-    </svg>
-  </div>
-</section>
+  <section class="banner">
+    <div class="banner-art" aria-hidden="true"><img src="assets/img/paintings/banner-contact-1200.jpg" srcset="assets/img/paintings/banner-contact-1200.jpg 1200w, assets/img/paintings/banner-contact-2400.jpg 2400w" sizes="100vw" alt="" width="2400" height="1000"></div>
+    <div class="wrap"><h1><span class="w" style="--i:0">Contact</span></h1><p class="sub">If you have a question about a report, a company you think we should cover, or just want to talk shipping, energy or markets, send us a note below or reach us directly.</p></div>
+  </section>
+  <div class="sheet">
 
-<section class="tight">
-  <div class="container contact-layout">
-    <form class="postcard" id="postcard" novalidate data-reveal>
+    <section class="block">
+      <div class="wrap">
+        <div class="orig" data-reveal><div class="container contact-layout">
+    <form class="postcard" id="postcard" novalidate="" style="--i: 0;">
       <div class="postcard-message">
         <label class="field-label" for="pc-message">Your message</label>
-        <textarea id="pc-message" name="message" rows="9" maxlength="4000" required placeholder="Write your note here."></textarea>
+        <textarea id="pc-message" name="message" rows="9" maxlength="4000" required="" placeholder="Write your note here."></textarea>
       </div>
       <div class="postcard-address">
         <div class="postcard-top">
           <span class="postmark" aria-hidden="true">
             <svg viewBox="0 0 140 100">
               <g class="pm-ring">
-                <circle cx="50" cy="50" r="45"/>
-                <circle cx="50" cy="50" r="31"/>
-                <path id="pm-top" d="M15 50a35 35 0 0 1 70 0" fill="none" stroke="none"/>
-                <path id="pm-bottom" d="M8.5 50a41.5 41.5 0 0 0 83 0" fill="none" stroke="none"/>
+                <circle cx="50" cy="50" r="45"></circle>
+                <circle cx="50" cy="50" r="31"></circle>
+                <path id="pm-top" d="M15 50a35 35 0 0 1 70 0" fill="none" stroke="none"></path>
+                <path id="pm-bottom" d="M8.5 50a41.5 41.5 0 0 0 83 0" fill="none" stroke="none"></path>
                 <text class="pm-arc-text"><textPath href="#pm-top" startOffset="50%" text-anchor="middle">PELAGIC RESEARCH</textPath></text>
                 <text class="pm-arc-text"><textPath href="#pm-bottom" startOffset="50%" text-anchor="middle">NEW YORK · NY</textPath></text>
-                <circle cx="10" cy="50" r="1.6" class="pm-dot"/><circle cx="90" cy="50" r="1.6" class="pm-dot"/>
+                <circle cx="10" cy="50" r="1.6" class="pm-dot"></circle><circle cx="90" cy="50" r="1.6" class="pm-dot"></circle>
               </g>
-              <text x="50" y="49" text-anchor="middle" class="pm-date" data-postmark-date>NOV 9</text>
-              <path d="M37 58q3.25-3 6.5 0t6.5 0 6.5 0 6.5 0" class="pm-wave"/>
-              <path d="M96 34q5-4 10 0t10 0 10 0 10 0M96 50q5-4 10 0t10 0 10 0 10 0M96 66q5-4 10 0t10 0 10 0 10 0" class="pm-wave pm-cancel"/>
+              <text x="50" y="49" text-anchor="middle" class="pm-date" data-postmark-date="">NOV 27</text>
+              <path d="M37 58q3.25-3 6.5 0t6.5 0 6.5 0 6.5 0" class="pm-wave"></path>
+              <path d="M96 34q5-4 10 0t10 0 10 0 10 0M96 50q5-4 10 0t10 0 10 0 10 0M96 66q5-4 10 0t10 0 10 0 10 0" class="pm-wave pm-cancel"></path>
             </svg>
           </span>
           <span class="postage" aria-hidden="true"><img src="assets/img/apple-touch-icon.png?v=20261108" alt="" width="64" height="64"></span>
@@ -100,11 +74,11 @@
         <p class="postcard-to"><span>To</span> Pelagic Research</p>
         <label class="line-field">
           <span>From</span>
-          <input type="text" name="name" autocomplete="name" maxlength="120" required placeholder="Your name">
+          <input type="text" name="name" autocomplete="name" maxlength="120" required="" placeholder="Your name">
         </label>
         <label class="line-field">
           <span>Reply to</span>
-          <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="200" required placeholder="you@example.com">
+          <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="200" required="" placeholder="you@example.com">
         </label>
         <label class="line-field">
           <span>About</span>
@@ -126,70 +100,48 @@
     <aside class="other-ways" aria-labelledby="other-ways-head">
       <h2 id="other-ways-head">Or reach us directly</h2>
       <ul>
-        <li data-reveal>
+        <li class="" style="--i: 0;">
           <a class="way" href="#" data-contact="link">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
             <span><strong>Email us</strong><span data-contact-text></span></span>
           </a>
         </li>
-        <li data-reveal>
+        <li class="" style="--i: 1;">
           <span class="copy-wrap way-wrap">
-            <button class="way" type="button" data-copy-email>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+            <button class="way" type="button" data-copy-email="">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
               <span><strong>Copy email</strong><span>To paste into your own mail app</span></span>
             </button>
           </span>
         </li>
-        <li data-reveal>
+        <li class="" style="--i: 2;">
           <a class="way" href="https://www.linkedin.com/in/ethanzjin" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13a3 3 0 0 1 6 0v4"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7M8 7v.01M12 17v-7M12 13a3 3 0 0 1 6 0v4"></path></svg>
             <span><strong>LinkedIn</strong><span>Connect with Ethan</span></span>
           </a>
         </li>
       </ul>
       <p class="reply-note">We usually reply within a few days.</p>
     </aside>
+  </div></div>
+      </div>
+    </section>
   </div>
-</section>
 </main>
 <footer class="site-footer">
-  <div class="container">
+  <div class="wrap">
     <div class="footer-grid">
-      <div>
-        <img class="footer-logo" src="assets/img/logo-white.png" alt="Pelagic Research" width="180">
-        <p>Independent equity research on marine, energy and sustainability companies. One to two reports a month.</p>
-      </div>
-      <div>
-        <h2>Research</h2>
-        <ul>
-          <li><a href="research.html">All reports</a></li>
-          <li><a href="research.html?sector=marine">Marine</a></li>
-          <li><a href="research.html?sector=energy">Energy</a></li>
-          <li><a href="research.html?sector=sustainability">Sustainability</a></li>
-          <li><a href="feed.xml">RSS feed</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Pelagic</h2>
-        <ul>
-          <li><a href="about-me.html">About me</a></li>
-          <li><a href="about.html">Methodology</a></li>
-          <li><a href="about.html#disclaimer">Disclaimer</a></li>
-          <li><a href="write.html">Write with us</a></li>
-          <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </div>
+      <div><img src="assets/img/logo-white.png" alt="Pelagic Research" width="340" height="180" loading="lazy"><p style="margin-top:16px;max-width:28em">Independent equity research on marine, energy and sustainability companies. One to two reports a month.</p></div>
+      <div><h2>Research</h2><ul><li><a href="research.html">All reports</a></li><li><a href="research.html?sector=marine">Marine</a></li><li><a href="research.html?sector=energy">Energy</a></li><li><a href="research.html?sector=sustainability">Sustainability</a></li><li><a href="feed.xml">RSS feed</a></li></ul></div>
+      <div><h2>Pelagic</h2><ul><li><a href="about-me.html">About me</a></li><li><a href="about.html">Methodology</a></li><li><a href="about.html#disclaimer">Disclaimer</a></li><li><a href="write.html">Write with us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     </div>
-    <div class="disclaimer">
-      © <span data-year></span> Pelagic Research. All content is published for informational and educational purposes only and does not constitute investment advice, an offer, or a solicitation to buy or sell any security. Pelagic Research is an independent research publication and is not a registered investment adviser or broker-dealer. Authors may hold positions in securities discussed. Do your own research and consult a licensed professional before making investment decisions. <a href="about.html#disclaimer">Full disclaimer</a>.
-      <span class="credits">Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> by Nott Peera, Swanson Chan, Venti Views, Lukáš Lehotský, Jesse De Meulenaere, Digital Reach, Raphael Cruz and Nicolas Hippert.</span>
-    </div>
+    <p class="fine">&copy; <span data-year></span> Pelagic Research. All content is published for informational and educational purposes only and does not constitute investment advice, an offer, or a solicitation to buy or sell any security. Pelagic Research is an independent research publication and is not a registered investment adviser or broker-dealer. Authors may hold positions in securities discussed. Do your own research and consult a licensed professional before making investment decisions. <a href="about.html#disclaimer">Full disclaimer</a>.</p>
+    <p class="fine credits">Paintings: Gustave Courbet, <i>Marine: The Waterspout</i> (1870), public domain, courtesy of The Metropolitan Museum of Art. Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> by Nott Peera, Swanson Chan, Venti Views, Luk&aacute;&scaron; Lehotsk&yacute;, Jesse De Meulenaere, Digital Reach, Raphael Cruz and Nicolas Hippert.</p>
   </div>
 </footer>
-</div>
 <script src="assets/js/reports.js?v=20261120b"></script>
 <script src="assets/js/site.js?v=20261121d"></script>
-<script src="assets/js/motion.js?v=20261108"></script>
 <script src="assets/js/contact.js?v=20261119a"></script>
+<script src="assets/js/painted.js?v=20261128a"></script>
 </body>
 </html>

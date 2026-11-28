@@ -21,10 +21,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261120a">
-  <link rel="stylesheet" href="assets/css/journal.css?v=20261127a">
- <link rel="stylesheet" href="assets/css/about-me.css?v=20261122a">
- <link rel="stylesheet" href="assets/css/music.css?v=20261114e">
+  <link rel="stylesheet" href="assets/css/strata.css?v=20261128a">
+  <link rel="stylesheet" href="assets/css/legacy.css?v=20261128a">
+  <link rel="stylesheet" href="assets/css/painted.css?v=20261128a">
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="alternate" type="application/rss+xml" title="Pelagic Research reports" href="feed.xml">
   <script type="application/ld+json">
   {
@@ -68,133 +68,97 @@
   }
   </script>
 </head>
-<body>
-<div class="page">
-<a class="skip-link" href="#main">Skip to content</a>
+<body class="p-about">
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-  <div class="container">
-    <a class="brand" href="index.html" aria-label="Pelagic Research home">
-      <img src="assets/img/mark-white.png" alt="" width="68" height="34">
-      <span>Pelagic Research</span>
-    </a>
-    <button class="nav-toggle" data-tooltip aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg>
-    </button>
-    <nav class="nav" id="site-nav">
-      <a href="research.html">Research</a>
-      <a href="about-me.html" aria-current="page">About me</a>
-      <a href="about.html">Methodology</a>
-      <a href="write.html">Write with us</a>
-      <a href="contact.html">Contact</a>
-    </nav>
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Pelagic Research home"><img src="assets/img/mark-white.png" alt="" width="204" height="99"><span>Pelagic Research</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main"><a href="research.html">Research</a><a href="about-me.html" aria-current="page">About me</a><a href="about.html">Methodology</a><a href="write.html">Write with us</a><a href="contact.html">Contact</a></nav>
   </div>
 </header>
-
 <main id="main">
-<section class="page-hero notebook-hero">
-  <div class="container">
-   <h1>About me</h1>
-    <svg class="compass" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="1"/>
-      <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="2 4"/>
-      <g class="compass-rose" fill="currentColor">
-        <path d="M60 8 L65 55 L60 60 L55 55 Z"/>
-        <path d="M60 112 L55 65 L60 60 L65 65 Z" opacity=".35"/>
-        <path d="M8 60 L55 55 L60 60 L55 65 Z" opacity=".35"/>
-        <path d="M112 60 L65 65 L60 60 L65 55 Z" opacity=".35"/>
-      </g>
-      <g class="compass-needle"><path d="M60 22 L63.5 60 L60 98 L56.5 60 Z" fill="var(--pen)"/><circle cx="60" cy="60" r="3" fill="var(--ink)"/></g>
-      <text x="60" y="6" text-anchor="middle" font-size="9" fill="currentColor">N</text>
-    </svg>
-  </div>
-</section>
+  <section class="banner">
+    <div class="banner-art" aria-hidden="true"><img src="assets/img/paintings/banner-about-1200.jpg" srcset="assets/img/paintings/banner-about-1200.jpg 1200w, assets/img/paintings/banner-about-2400.jpg 2400w" sizes="100vw" alt="" width="2400" height="1000"></div>
+    <div class="wrap"><h1><span class="w" style="--i:0">About</span> <span class="w" style="--i:1">me</span></h1></div>
+  </section>
+  <div class="sheet">
 
-<section class="tight notebook" id="about">
-  <div class="container notebook-spread">
-    <aside class="specimen-col">
-      <figure class="polaroid">
+    <section class="block intro">
+      <div class="wrap">
+        <div class="intro-grid">
+          <div class="orig portrait-old" data-reveal><figure class="polaroid">
         <img src="assets/img/photos/headshot.webp" alt="Ethan Jin, smiling, in a navy suit on a cobblestone street" width="1254" height="1254" loading="eager">
         <figcaption>Ethan Jin, NYU Stern</figcaption>
-      </figure>
-      <dl class="specimen-label" data-reveal>
-        <div class="label-head"><span>Info</span></div>
-        <div><dt>Name</dt><dd>Ethan Jin</dd></div>
-        <div><dt>Location</dt><dd>NYU Stern, New York</dd></div>
-        <div><dt>Studies</dt><dd>Finance, Sustainable Business, Environmental Studies</dd></div>
-        <div><dt>Class</dt><dd>2029</dd></div>
-        <div><dt>Field interests</dt><dd>Diving, hiking, swimming, dog mushing</dd></div>
-      </dl>
-    </aside>
-
-    <article class="ruled-page" data-reveal>
-      <h2 class="mt-0">Ethan Jin</h2>
-      <p class="dropcap">I'm an undergraduate at NYU's Stern School of Business, studying Finance, Sustainable Business and Environmental Studies. I started Pelagic Research to write about the companies I find most interesting: the ones that depend on the ocean, on energy markets and on climate policy. "Pelagic" means relating to the open sea.</p>
-      <p>On the finance side, I've interned in corporate development at Geode Health (backed by KKR), in investment banking at Logan Growth Advisors, and as an investment analyst at Heron Peak Capital, a lower-middle-market search fund. I also competed in Wharton's Global High School Investment Competition, where my team and I placed as Global Finalists (Top 10 out of 1,600+ teams).</p>
-      <p>Before finance, you could find me in a lab or on a beach. I've done biological and environmental research at the Scripps Institution of Oceanography, UW Friday Harbor Labs and Penn Vet. At Scripps and UW, my theses focused on how climate change and warming ocean temperatures affect the behavior of marine invertebrates. At Penn, I studied the epigenetic regulation of meiosis in mice. I try to bring the same habits from research to each report: start from primary sources and dive in with an open mind.</p>
-      <p>Outside of school I dive, hike, swim and lift, I've gone dog mushing, and I keep a long list of restaurants ranked on Beli. My favorite trips so far have been to Iceland, New Zealand and Norway.</p>
-    </article>
-  </div>
-</section>
-
-<section class="tight logbook-section">
-  <div class="container">
-    <div class="wave-rule" aria-hidden="true" data-reveal><div class="wave-track wave-back"></div><div class="wave-track wave-front"></div></div>
-    <div class="section-head logbook-head" data-reveal>
-      <h2>The logbook</h2>
-      <a class="more" href="https://www.linkedin.com/in/ethanzjin" target="_blank" rel="noopener">View on LinkedIn</a>
-    </div>
-
-    <div class="logbook">
+      </figure></div>
+          <div class="intro-text" data-reveal>
+            <p class="big-serif">I&#8217;m an undergraduate at NYU&#8217;s Stern School of Business, studying Finance, Sustainable Business and Environmental Studies. I started <span class="emph">Pelagic Research</span> to write about the companies I find most interesting: the ones that depend on the ocean, on energy markets and on climate policy.</p>
+            <p class="pelagic">&#8220;Pelagic&#8221; means relating to the open sea.</p>
+          </div>
+        </div>
+        <dl class="facts" data-reveal><div><dt>Name</dt><dd>Ethan Jin</dd></div><div><dt>Location</dt><dd>NYU Stern, New York</dd></div><div><dt>Studies</dt><dd>Finance, Sustainable Business, Environmental Studies</dd></div><div><dt>Class</dt><dd>2029</dd></div><div><dt>Field interests</dt><dd>Diving, hiking, swimming, dog mushing</dd></div></dl>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap">
+        <div class="story-grid">
+        <blockquote class="pull" data-reveal><p>I try to bring the same habits from research to each report: start from primary sources and dive in with an open mind.</p></blockquote>
+        <div class="story" data-reveal>
+          <p class="prose">On the finance side, I&#8217;ve interned in corporate development at Geode Health (backed by KKR), in investment banking at Logan Growth Advisors, and as an investment analyst at Heron Peak Capital, a lower-middle-market search fund. I also competed in Wharton&#8217;s Global High School Investment Competition, where my team and I placed as Global Finalists (Top 10 out of 1,600+ teams).</p>
+          <p class="prose">Before finance, you could find me in a lab or on a beach. I&#8217;ve done biological and environmental research at the Scripps Institution of Oceanography, UW Friday Harbor Labs and Penn Vet. At Scripps and UW, my theses focused on how climate change and warming ocean temperatures affect the behavior of marine invertebrates. At Penn, I studied the epigenetic regulation of meiosis in mice. I try to bring the same habits from research to each report: start from primary sources and dive in with an open mind.</p>
+          <p class="prose">Outside of school I dive, hike, swim and lift, I&#8217;ve gone dog mushing, and I keep a long list of restaurants ranked on Beli. My favorite trips so far have been to Iceland, New Zealand and Norway.</p>
+        </div>
+        </div>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap">
+        <h2 class="h2" data-reveal>The logbook</h2>
+        <div class="orig logbook-old" data-reveal><div class="logbook">
       <section class="log-group" aria-labelledby="lg-education">
         <h3 id="lg-education">Education</h3>
         <ul>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/nyu-stern.png" alt="" width="48" height="48"><div><strong>NYU Stern School of Business</strong><span>B.S. in Finance &amp; Sustainable Business</span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/nyu-cas.png" alt="" width="48" height="48"><div><strong>NYU College of Arts and Sciences</strong><span>Minor, Environmental Studies</span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/peddie.png" alt="" width="48" height="48"><div><strong>The Peddie School</strong><span>High School Diploma</span></div></li>
+          <li data-reveal="" style="--i: 0;"><img class="org-logo" src="assets/img/logos/nyu-stern.png" alt="" width="48" height="48"><div><strong>NYU Stern School of Business</strong><span>B.S. in Finance &amp; Sustainable Business</span></div></li>
+          <li data-reveal="" style="--i: 1;"><img class="org-logo" src="assets/img/logos/nyu-cas.png" alt="" width="48" height="48"><div><strong>NYU College of Arts and Sciences</strong><span>Minor, Environmental Studies</span></div></li>
+          <li data-reveal="" style="--i: 2;"><img class="org-logo" src="assets/img/logos/peddie.png" alt="" width="48" height="48"><div><strong>The Peddie School</strong><span>High School Diploma</span></div></li>
         </ul>
       </section>
 
       <section class="log-group" aria-labelledby="lg-experience">
         <h3 id="lg-experience">Experience</h3>
         <ul>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/geode-health.png?v=20261120b" alt="" width="48" height="48"><div><strong>Geode Health (backed by KKR)</strong><span>Corporate Development Intern</span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/logan-growth.png?v=20261120" alt="" width="48" height="48"><div><strong>Logan Growth Advisors</strong><span>Investment Banking Intern</span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/heron-peak.png" alt="" width="48" height="48"><div><strong>Heron Peak Capital</strong><span>Investment Analyst Intern</span></div></li>
+          <li data-reveal="" style="--i: 0;"><img class="org-logo" src="assets/img/logos/geode-health.png?v=20261120b" alt="" width="48" height="48"><div><strong>Geode Health (backed by KKR)</strong><span>Corporate Development Intern</span></div></li>
+          <li data-reveal="" style="--i: 1;"><img class="org-logo" src="assets/img/logos/logan-growth.png?v=20261120" alt="" width="48" height="48"><div><strong>Logan Growth Advisors</strong><span>Investment Banking Intern</span></div></li>
+          <li data-reveal="" style="--i: 2;"><img class="org-logo" src="assets/img/logos/heron-peak.png" alt="" width="48" height="48"><div><strong>Heron Peak Capital</strong><span>Investment Analyst Intern</span></div></li>
         </ul>
       </section>
 
       <section class="log-group" aria-labelledby="lg-crew">
         <h3 id="lg-crew">Extracurriculars</h3>
         <ul>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/beta-alpha-psi.png?v=20261120" alt="" width="48" height="48"><div><strong>Beta Alpha Psi – Mu Chapter</strong><span>Platinum Member</span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/global-equity.png?v=20261120" alt="" width="48" height="48"><div><strong>Global Equity Management</strong><span>Portfolio Team</span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/consortium.png" alt="" width="48" height="48"><div><strong>Consortium Research Group</strong><span>Energy Team</span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/elphinstone.png" alt="" width="48" height="48"><div><strong>Elphinstone Research Group</strong><span>U.S. Energy Team</span></div></li>
+          <li data-reveal="" style="--i: 0;"><img class="org-logo" src="assets/img/logos/beta-alpha-psi.png?v=20261120" alt="" width="48" height="48"><div><strong>Beta Alpha Psi – Mu Chapter</strong><span>Platinum Member</span></div></li>
+          <li data-reveal="" style="--i: 1;"><img class="org-logo" src="assets/img/logos/global-equity.png?v=20261120" alt="" width="48" height="48"><div><strong>Global Equity Management</strong><span>Portfolio Team</span></div></li>
+          <li data-reveal="" style="--i: 2;"><img class="org-logo" src="assets/img/logos/consortium.png" alt="" width="48" height="48"><div><strong>Consortium Research Group</strong><span>Energy Team</span></div></li>
+          <li data-reveal="" style="--i: 3;"><img class="org-logo" src="assets/img/logos/elphinstone.png" alt="" width="48" height="48"><div><strong>Elphinstone Research Group</strong><span>U.S. Energy Team</span></div></li>
         </ul>
       </section>
 
       <section class="log-group" aria-labelledby="lg-research">
         <h3 id="lg-research">Research</h3>
         <ul>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/scripps.png" alt="" width="48" height="48"><div><strong>Scripps Institution of Oceanography</strong><span>Climate change and grazing in <em>Pyrosoma atlanticum</em></span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/uw-fhl.png?v=20261120" alt="" width="48" height="48"><div><strong>UW Friday Harbor Labs</strong><span>Warming and habitat selection in <em>Haminoea japonica</em></span></div></li>
-          <li data-reveal><img class="org-logo" src="assets/img/logos/penn.png" alt="" width="48" height="48"><div><strong>Penn Vet</strong><span>Epigenetic regulation of meiosis in mice</span></div></li>
+          <li data-reveal="" style="--i: 0;"><img class="org-logo" src="assets/img/logos/scripps.png" alt="" width="48" height="48"><div><strong>Scripps Institution of Oceanography</strong><span>Climate change and grazing in <em>Pyrosoma atlanticum</em></span></div></li>
+          <li data-reveal="" style="--i: 1;"><img class="org-logo" src="assets/img/logos/uw-fhl.png?v=20261120" alt="" width="48" height="48"><div><strong>UW Friday Harbor Labs</strong><span>Warming and habitat selection in <em>Haminoea japonica</em></span></div></li>
+          <li data-reveal="" style="--i: 2;"><img class="org-logo" src="assets/img/logos/penn.png" alt="" width="48" height="48"><div><strong>Penn Vet</strong><span>Epigenetic regulation of meiosis in mice</span></div></li>
         </ul>
       </section>
-    </div>
-  </div>
-</section>
-<section class="tight trips-section" aria-labelledby="outside-head">
-  <div class="container">
-    <div class="wave-rule" aria-hidden="true" data-reveal><div class="wave-track wave-back"></div><div class="wave-track wave-front"></div></div>
-    <div class="section-head" data-reveal>
-      <h2 id="outside-head">Outside research</h2>
-    </div>
-    <div class="section-head section-head--sub" data-reveal>
-      <h3>Favorite trips</h3>
-      <p class="trips-hint">Tap a pin to open that trip's photo album.</p>
-    </div>
-    <figure class="trip-map" data-trip-map data-reveal>
+    </div></div>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap">
+        <h2 class="h2" data-reveal>Outside research</h2>
+        <div class="sub-head" data-reveal><h3>Favorite trips</h3><p class="hint">Tap a pin to open that trip&#8217;s photo album.</p></div>
+        <div class="orig trips-old" data-reveal><figure class="trip-map" data-trip-map data-reveal>
       <div class="map-sheet">
         <img class="map-land" src="assets/img/world-land.svg?v=5" alt="" width="1000" height="372" loading="lazy" decoding="async">
         <svg class="map-lines" viewBox="0 0 1000 372.2" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -251,58 +215,28 @@
           <span class="trip-country">Yosemite</span><span class="trip-coords">37.7° N · 119.5° W</span>
         </button>
       </li>
-    </ul>
+    </ul></div>
+        <div class="sub-head" data-reveal><h3>Favorite songs</h3><p class="hint">Tap a record to play it.</p></div>
+        <div class="orig songs-old" data-reveal><ul class="records" data-songs></ul></div>
+      </div>
+    </section>
   </div>
-</section>
-<section class="tight songs-section" aria-labelledby="songs-head">
-  <div class="container">
-    <div class="section-head section-head--sub" data-reveal>
-      <h3 id="songs-head">Favorite songs</h3>
-      <p class="trips-hint">Tap a record to play it.</p>
-    </div>
-    <ul class="records" data-songs></ul>
-  </div>
-</section>
 </main>
 <footer class="site-footer">
-  <div class="container">
+  <div class="wrap">
     <div class="footer-grid">
-      <div>
-        <img class="footer-logo" src="assets/img/logo-white.png" alt="Pelagic Research" width="180">
-        <p>Independent equity research on marine, energy and sustainability companies. One to two reports a month.</p>
-      </div>
-      <div>
-        <h2>Research</h2>
-        <ul>
-          <li><a href="research.html">All reports</a></li>
-          <li><a href="research.html?sector=marine">Marine</a></li>
-          <li><a href="research.html?sector=energy">Energy</a></li>
-          <li><a href="research.html?sector=sustainability">Sustainability</a></li>
-          <li><a href="feed.xml">RSS feed</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Pelagic</h2>
-        <ul>
-          <li><a href="about-me.html">About me</a></li>
-          <li><a href="about.html">Methodology</a></li>
-          <li><a href="about.html#disclaimer">Disclaimer</a></li>
-          <li><a href="write.html">Write with us</a></li>
-          <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </div>
+      <div><img src="assets/img/logo-white.png" alt="Pelagic Research" width="340" height="180" loading="lazy"><p style="margin-top:16px;max-width:28em">Independent equity research on marine, energy and sustainability companies. One to two reports a month.</p></div>
+      <div><h2>Research</h2><ul><li><a href="research.html">All reports</a></li><li><a href="research.html?sector=marine">Marine</a></li><li><a href="research.html?sector=energy">Energy</a></li><li><a href="research.html?sector=sustainability">Sustainability</a></li><li><a href="feed.xml">RSS feed</a></li></ul></div>
+      <div><h2>Pelagic</h2><ul><li><a href="about-me.html">About me</a></li><li><a href="about.html">Methodology</a></li><li><a href="about.html#disclaimer">Disclaimer</a></li><li><a href="write.html">Write with us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     </div>
-    <div class="disclaimer">
-      © <span data-year></span> Pelagic Research. All content is published for informational and educational purposes only and does not constitute investment advice, an offer, or a solicitation to buy or sell any security. Pelagic Research is an independent research publication and is not a registered investment adviser or broker-dealer. Authors may hold positions in securities discussed. Do your own research and consult a licensed professional before making investment decisions. <a href="about.html#disclaimer">Full disclaimer</a>.
-      <span class="credits">Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> by Nott Peera, Swanson Chan, Venti Views, Lukáš Lehotský, Jesse De Meulenaere, Digital Reach, Raphael Cruz and Nicolas Hippert.</span>
-    </div>
+    <p class="fine">&copy; <span data-year></span> Pelagic Research. All content is published for informational and educational purposes only and does not constitute investment advice, an offer, or a solicitation to buy or sell any security. Pelagic Research is an independent research publication and is not a registered investment adviser or broker-dealer. Authors may hold positions in securities discussed. Do your own research and consult a licensed professional before making investment decisions. <a href="about.html#disclaimer">Full disclaimer</a>.</p>
+    <p class="fine credits">Paintings: Winslow Homer, <i>Cannon Rock</i> (1895), public domain, courtesy of The Metropolitan Museum of Art. Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> by Nott Peera, Swanson Chan, Venti Views, Luk&aacute;&scaron; Lehotsk&yacute;, Jesse De Meulenaere, Digital Reach, Raphael Cruz and Nicolas Hippert.</p>
   </div>
 </footer>
-</div>
 <script src="assets/js/reports.js?v=20261120b"></script>
 <script src="assets/js/site.js?v=20261121d"></script>
 <script src="assets/js/music.js?v=20261114c"></script>
-<script src="assets/js/motion.js?v=20261108"></script>
 <script src="assets/js/trips.js?v=20261116a"></script>
+<script src="assets/js/painted.js?v=20261128a"></script>
 </body>
 </html>
