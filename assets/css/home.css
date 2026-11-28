@@ -77,9 +77,6 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 .steps-head { font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 22px; }
 .steps li { padding-top: 22px; border-top: 1px solid rgba(22, 24, 29, .14); color: var(--ink-soft); text-wrap: pretty; }
 .steps b { color: var(--ink); font-weight: 600; }
-.band { margin-top: clamp(56px, 7vw, 96px); background: var(--deep); color: var(--on-deep); border-radius: 2px;
-  padding: clamp(28px, 4vw, 44px) clamp(24px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
-.band p { font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.2; max-width: 22em; }
 .report { background: var(--paper-2); }
 .report-title { margin-top: 18px; font-size: clamp(2.2rem, 4.2vw, 3.6rem); line-height: 1.04; letter-spacing: -.02em; }
 .report-summary { margin-top: 24px; color: var(--ink-soft); max-width: 38em; text-wrap: pretty; }
@@ -105,8 +102,9 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 .sector .more { margin-top: auto; padding-top: 16px; }
 .contact { position: relative; isolation: isolate; overflow: hidden; color: var(--on-deep); background: var(--deep); padding-block: clamp(96px, 14vw, 180px); }
 .contact-art { position: absolute; inset: 0; z-index: -1; }
-.contact-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
-.contact-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 20, 51, .86) 0%, rgba(11, 20, 51, .55) 55%, rgba(11, 20, 51, .2) 100%); }
+.contact-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 64%; }
+/* the painted manta: a deep sea-green wash on the left for the words, the painting clear on the right */
+.contact-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6, 28, 38, .88) 0%, rgba(6, 28, 38, .62) 42%, rgba(6, 28, 38, .12) 78%, rgba(6, 28, 38, 0) 100%); }
 .contact h2 { font-size: clamp(2.6rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -.02em; }
 .contact p { margin-top: 22px; max-width: 32em; color: var(--on-deep-soft); font-size: 1.1rem; }
 .contact .actions { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; margin-top: 36px; }
@@ -164,7 +162,6 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 .points { margin: 18px 0 0; padding-left: 1.15em; display: grid; gap: 12px; color: var(--ink-soft); }
 .points li::marker { color: var(--ink); }
 .points b { color: var(--ink); font-weight: 600; }
-.band { border-radius: 8px; }
 .btn .arr { margin-left: .5em; transition: transform 150ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .btn:hover .arr { transform: translateX(3px); } }
 .split-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
@@ -184,9 +181,6 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 }
 .sector:active { transform: translate(1px, 1px); }
 .u { text-decoration: none; color: var(--pen); font-weight: 600; }
-.band { position: relative; isolation: isolate; overflow: hidden; border-radius: 2px; color: var(--ink); background: var(--paper); border: 1px solid rgba(22, 24, 29, .18); }
-.band::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("../img/paintings/band-kearsarge-1200.jpg") 50% 60% / cover; }
-.band::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(253, 252, 249, .92) 0%, rgba(253, 252, 249, .74) 55%, rgba(253, 252, 249, .3) 100%); }
 @keyframes focus { from { opacity: 0; } }
 .intro-head { max-width: 54rem; }
 .intro-head .big { font-size: clamp(2.6rem, 5.2vw, 4.4rem); }
