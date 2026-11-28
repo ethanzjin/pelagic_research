@@ -194,6 +194,10 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 .contact .btn.light { box-shadow: 3px 3px 0 #050d24; }
 .sheet > section.strata { padding-block: var(--pt) clamp(130px, 13vw, 200px); }
 .cover.is-off .cover-art .base, .cover.is-off .cue { animation-play-state: paused; }
+/* the cover's entrance waits until the painting has arrived and the serif is ready (painted.js adds .is-ready),
+   so a first visit, with nothing cached yet, sees the same fade and rise as a reload */
+.js .cover:not(.is-ready) .cover-art .base, .js .cover:not(.is-ready) h1 .word, .js .cover:not(.is-ready) .line,
+.js .cover:not(.is-ready) .actions, .js .cover:not(.is-ready) .cue { animation: none; opacity: 0; }
 /* once-only reveals, as on the other pages (painted.js adds .is-in when a section reaches the screen).
    An animation rather than a transition, so the sector cards keep their quick hover lift afterwards. */
 .js [data-reveal]:not(.strata):not(.is-in) { opacity: 0; }

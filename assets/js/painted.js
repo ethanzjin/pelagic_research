@@ -28,6 +28,29 @@
     }
   }
 
+  /* ---------- the homepage cover: its entrance starts once the painting has loaded and decoded
+     and the serif font is ready, or after 3 s at most, so a first visit never misses it ---------- */
+  const cover = document.querySelector(".cover");
+  const coverImg = cover && cover.querySelector(".cover-art .base");
+  if (coverImg) {
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      requestAnimationFrame(() => cover.classList.add("is-ready"));
+    };
+    const loaded = coverImg.complete && coverImg.naturalWidth
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          coverImg.addEventListener("load", resolve, { once: true });
+          coverImg.addEventListener("error", resolve, { once: true });
+        });
+    const decoded = loaded.then(() => (coverImg.decode ? coverImg.decode().catch(() => {}) : undefined));
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    Promise.all([decoded, fonts]).then(start);
+    setTimeout(start, 3000);
+  }
+
   /* ---------- header: clear over the painting at the very top, on paper as soon as the page moves,
      so headings never slide underneath the menu; the cover's drift pauses once it is out of view ---------- */
   const header = document.querySelector(".site-header");
