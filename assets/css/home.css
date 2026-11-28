@@ -43,7 +43,7 @@ p { margin: 0; }
 .cover { position: relative; isolation: isolate; overflow: hidden; min-height: min(100svh, 62rem); display: grid; align-items: end; }
 .cover-art { position: absolute; inset: 0; z-index: -2; }
 .cover-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.cover-art .base { animation: focus 1800ms var(--ease-out) both, drift 38s ease-in-out 1800ms infinite alternate; }
+.cover-art .base { animation: focus 1800ms var(--ease-out) both, drift 38s ease-in-out 1800ms infinite alternate backwards; }
 .cover-art::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(253, 252, 249, .55) 0%, rgba(253, 252, 249, 0) 22%),
               linear-gradient(90deg, rgba(253, 252, 249, .5), rgba(253, 252, 249, 0) 60%); }
@@ -194,6 +194,14 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 .contact .btn.light { box-shadow: 3px 3px 0 #050d24; }
 .sheet > section.strata { padding-block: var(--pt) clamp(130px, 13vw, 200px); }
 .cover.is-off .cover-art .base, .cover.is-off .cue { animation-play-state: paused; }
+/* once-only reveals, as on the other pages (painted.js adds .is-in when a section reaches the screen).
+   An animation rather than a transition, so the sector cards keep their quick hover lift afterwards. */
+.js [data-reveal]:not(.strata):not(.is-in) { opacity: 0; }
+.js [data-reveal]:not(.strata).is-in { animation: rise-in 800ms var(--ease-out) backwards; animation-delay: calc(var(--k, 0) * 90ms); }
+@keyframes rise-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+/* rows that site.js draws later (the ledger) arrive with their wrapper, which reveals as one */
+.js .orig [data-reveal]:not(.is-in) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .js [data-reveal]:not(.strata).is-in { animation: fade-in 200ms ease backwards; animation-delay: 0s; } }
 .strata-art { contain: paint; }
 /* the phone menu is opened by site.js; while it is open the page behind stays put */
 html:has(.nav.open) { overflow: hidden; }
