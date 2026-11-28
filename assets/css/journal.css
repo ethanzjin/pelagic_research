@@ -6,7 +6,7 @@
    plates, a sticky margin column that logs each section's ocean
    depth, a ruled ledger of reports, an index card with a rating
    stamp, graph-paper and grain surfaces. Every hook motion.js
-   animates (.hero-media img, .hero-content, [data-reveal],
+   animates (.hero-canvas img, .hero-content, [data-reveal],
    .steps, .chips, [data-sheet], .site-header) is kept.
    Rules in .ux-profile.md.
    ========================================================= */
@@ -93,21 +93,34 @@ h4 { font-family: var(--sans); }
   .nav a { font-size: var(--text-secondary); border-bottom-color: var(--line); }
 }
 
-/* ---------- Home hero: cover line, headline, and a mounted figure plate ---------- */
+/* ---------- Home hero: the nameplate set in a painted sky ----------
+   Courbet's The Calm Sea (1869, The Met, public domain) fills the cover. The name and lede sit in
+   its pale sky, and the beach fades into the paper so the page carries on below without an edge. */
 
-.hero { background: transparent; color: var(--ink); }
-.hero-grid {
-  position: relative;
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: var(--space-12); align-items: center;
-  padding-top: var(--space-12); padding-bottom: var(--space-16);
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; align-items: start;
+  min-height: min(calc(100svh - var(--nav-h)), 60rem);
+  background: transparent; color: var(--ink);
 }
-/* the closing double rule of the cover, drawn on load */
-.hero-grid::after {
-  content: ""; position: absolute; left: var(--space-6); right: var(--space-6); bottom: 0;
-  height: 4px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
-  transform-origin: 0 50%; animation: rule-draw 900ms var(--ease-out) 200ms both;
+.hero-canvas { position: absolute; inset: 0; z-index: -2; margin: 0; }
+.hero-canvas img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, #000 82%, transparent);
+  /* the kept parallax: the painting sinks slightly as the cover scrolls away */
+  transform: translate3d(0, calc(var(--hero-p, 0) * 8vh), 0);
 }
-.hero-content { min-height: 0; padding: 0; display: block; }
+/* a wash of paper behind the text, so the ink reads over the brushwork */
+.hero-canvas::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(253, 252, 249, .62), rgba(253, 252, 249, .15) 55%, transparent 75%);
+}
+.hero-content { min-height: 0; padding: var(--space-12) 0 var(--space-24); display: block; }
+.hero-credit {
+  position: absolute; right: var(--space-6); bottom: var(--space-4); margin: 0;
+  font-size: var(--text-meta); line-height: 1.4; color: var(--muted);
+}
 .masthead-strip {
   display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;
   margin: 0 0 var(--space-8); padding-bottom: var(--space-2); border-bottom: 1px solid var(--ink);
@@ -128,37 +141,27 @@ h4 { font-family: var(--sans); }
   line-height: 1.5; color: var(--ink-soft);
 }
 .plate figcaption .fig-no { margin-right: var(--space-2); }
-.hero-plate .hero-media {
-  position: relative; inset: auto; z-index: auto;
-  aspect-ratio: 4 / 5; overflow: hidden; background: var(--raised);
-  border: 1px solid var(--ink); box-shadow: var(--stack);
-}
-.hero-plate .hero-media::after { background: none; }
-/* The kept parallax, scaled to the plate: the photo drifts down and in as the cover scrolls away. */
-.hero-plate .hero-media img {
-  position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; object-position: 50% 50%;
-  transform: translate3d(0, calc(var(--hero-p, 0) * 10%), 0) scale(calc(1 + var(--hero-p, 0) * .08));
-}
 
-/* Entrance, once per visit: words rise, the cover line and lede follow, the plate develops. */
+/* Entrance, once per visit: the painting comes into focus as the words rise; the cover line,
+   lede and buttons follow. */
 h1.is-split .word { display: inline-block; animation: word-rise 700ms var(--ease-out) both; animation-delay: calc(120ms + var(--w) * 45ms); }
 .masthead-strip { animation: fade-up 500ms var(--ease-out) both; }
 .hero .lede { animation: fade-up 600ms var(--ease-out) 520ms both; }
 .hero .hero-actions { animation: fade-up 600ms var(--ease-out) 620ms both; }
-/* The plate develops only once its photo has loaded (index.html adds is-ready), never half-drawn. */
-.hero-plate.is-waiting .hero-media { clip-path: inset(100% 0 0 0); }
-.hero-plate.is-ready .hero-media { animation: develop 1100ms var(--ease-out) 120ms both; }
-.hero-plate figcaption { animation: fade-up 600ms var(--ease-out) 900ms both; }
+/* The painting waits until it has loaded (index.html adds is-ready), never half-drawn. */
+.hero-canvas.is-waiting img { opacity: 0; }
+.hero-canvas.is-ready img { animation: canvas-focus 1600ms var(--ease-out) both; }
+.hero-credit { animation: fade-in 600ms var(--ease-out) 900ms both; }
 
 @keyframes word-rise { from { opacity: 0; transform: translate3d(0, .45em, 0); } }
 @keyframes fade-up { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
-@keyframes develop { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes canvas-focus { from { opacity: 0; filter: blur(10px) saturate(.6); scale: 1.04; } }
 @keyframes rule-draw { from { transform: scaleX(0); } }
 
 @media (max-width: 899.98px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding-top: var(--space-8); padding-bottom: var(--space-12); }
-  .hero-plate .hero-media { aspect-ratio: 1 / 1; }
+  .hero-content { padding: var(--space-8) 0 var(--space-24); }
   .hero h1.nameplate { font-size: clamp(3rem, 15vw, 5rem); }
+  .hero-credit { left: var(--space-4); right: var(--space-4); }
 }
 
 /* ---------- The log: a sticky margin column for each section ---------- */
@@ -436,11 +439,9 @@ canvas.snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 
 
 @media (prefers-reduced-motion: reduce) {
   /* keep the fades, drop the movement */
-  h1.is-split .word, .masthead-strip, .hero .lede, .hero .hero-actions, .hero-plate figcaption, .page-hero h1 { animation-name: fade-in; }
-  .hero-plate.is-waiting .hero-media { clip-path: none; opacity: 0; }
-  .hero-plate.is-ready .hero-media { animation: fade-in 300ms ease both; }
-  .hero-grid::after, .page-hero .container::after { animation: none; }
-  .hero-plate .hero-media img { transform: none; }
+  h1.is-split .word, .masthead-strip, .hero .lede, .hero .hero-actions, .page-hero h1 { animation-name: fade-in; }
+  .hero-canvas.is-ready img { animation: fade-in 300ms ease both; transform: none; }
+  .page-hero .container::after { animation: none; }
   .zone::before, .range-gap { transition: none; }
   html.js-reveal [data-reveal]:not(.is-revealed) .stamp { opacity: 1; }
   .btn-primary:active { transform: none; }
@@ -455,7 +456,7 @@ canvas.snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 
 }
 
 @media print {
-  h1.is-split .word, .hero-plate .hero-media { animation: none !important; clip-path: none !important; }
+  h1.is-split .word, .hero-canvas img { animation: none !important; clip-path: none !important; }
 }
 
 /* The pitch deck that came before a full report: a quieter, outlined button beside the report. */
