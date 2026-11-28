@@ -95,8 +95,22 @@ def double_rule(draw, y, x0, x1):
     draw.line([(x0, y + 4), (x1, y + 4)], fill=INK, width=1)
 
 
+def background(r):
+    """The report's own painting (its `plate`), softened with paper so the panel reads; else the site's card."""
+    plate = r.get("plate") or {}
+    wide = ROOT / f"{plate.get('wide', '')}-2400.jpg"
+    if not plate or not wide.exists():
+        return Image.open(ROOT / "assets" / "img" / "og-card.png").convert("RGB")
+    art = Image.open(wide).convert("RGB")
+    scale = max(W / art.width, H / art.height)
+    art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
+    left, top = (art.width - W) // 2, (art.height - H) // 2
+    art = art.crop((left, top, left + W, top + H))
+    return Image.blend(art, Image.new("RGB", (W, H), PAPER), 0.28)
+
+
 def card(r):
-    img = Image.open(ROOT / "assets" / "img" / "og-card.png").convert("RGB")
+    img = background(r)
     draw = ImageDraw.Draw(img)
     x0, y0, x1, y1 = PANEL
     draw.rectangle((x0 + 10, y0 + 10, x1 + 10, y1 + 10), fill=SHADE, outline=INK, width=1)

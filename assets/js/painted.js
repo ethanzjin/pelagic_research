@@ -78,6 +78,50 @@
     });
   }
 
+  /* ---------- footers credit the paintings on the report cards, straight from reports.js ---------- */
+  const credits = (window.PELAGIC_REPORTS || []).filter((r) => r.plate && r.plate.credit).map((r) => r.plate.credit);
+  document.querySelectorAll("[data-plate-credits]").forEach((el) => {
+    if (credits.length) el.innerHTML = `Report paintings: ${credits.join("; ")}, public domain, courtesy of The Metropolitan Museum of Art. `;
+  });
+
+  /* ---------- the call's numbers count up once, the first time they come into view ---------- */
+  // site.js draws the latest-report card and the report header on DOMContentLoaded; this runs right after it.
+  document.addEventListener("DOMContentLoaded", () => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const NUM = /^([^\d+\-−]*)([+\-−]?)(\d[\d,]*)(\.\d+)?(%?)$/;
+    const figures = [...document.querySelectorAll("#latest .specimen dd, #report-hero .call-fig b")]
+      .filter((el) => NUM.test(el.textContent.trim()));
+    if (still || !figures.length || !("IntersectionObserver" in window)) return;
+    const count = (el) => {
+      const final = el.textContent.trim();
+      const [, pre, sign, whole, frac = "", post] = final.match(NUM);
+      const value = parseFloat((whole + frac).replace(/,/g, ""));
+      const places = frac ? frac.length - 1 : 0;
+      // screen readers get the final figure at once; only the visible copy counts
+      const shown = document.createElement("span");
+      const spoken = document.createElement("span");
+      shown.setAttribute("aria-hidden", "true");
+      spoken.className = "visually-hidden";
+      spoken.textContent = final;
+      el.replaceChildren(shown, spoken);
+      el.style.fontVariantNumeric = "tabular-nums";
+      const fmt = (v) => pre + sign + v.toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places }) + post;
+      const start = performance.now();
+      const DURATION = 1100;
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / DURATION);
+        shown.textContent = fmt(value * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = final;
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { count(e.target); io.unobserve(e.target); } });
+    }, { threshold: 0.6 });
+    figures.forEach((el) => io.observe(el));
+  });
+
   /* ---------- research filters: the ink line slides to the chosen sector (site.js sets aria-pressed) ---------- */
   const tabs = document.querySelector(".tabs");
   const ink = tabs && tabs.querySelector(".tab-ink");
