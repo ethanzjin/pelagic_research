@@ -28,15 +28,18 @@
     }
   }
 
-  /* ---------- header: on the painting, then on paper; the cover pauses once out of view ---------- */
+  /* ---------- header: clear over the painting at the very top, on paper as soon as the page moves,
+     so headings never slide underneath the menu; the cover's drift pauses once it is out of view ---------- */
   const header = document.querySelector(".site-header");
   const top = document.querySelector(".banner, .cover");
-  if (header && top && "IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      const past = !entries[0].isIntersecting;
-      header.classList.toggle("on-paper", past);
-      top.classList.toggle("is-off", past);
-    }, { rootMargin: `-${header.offsetHeight || 72}px 0px 0px 0px` }).observe(top);
+  if (header) {
+    let ticking = false;
+    const paper = () => { ticking = false; header.classList.toggle("on-paper", scrollY > 8); };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(paper); } }, { passive: true });
+    paper();
+  }
+  if (top && "IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => { top.classList.toggle("is-off", !entries[0].isIntersecting); }).observe(top);
   }
 
   /* ---------- once-only reveals: anything already on screen shows at once ---------- */
