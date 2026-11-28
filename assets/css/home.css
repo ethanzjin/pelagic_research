@@ -258,3 +258,16 @@ html:has(.nav.open) { overflow: hidden; }
 /* the sheet's grid fades in under the cover instead of starting at a hard line */
 .sheet::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: clamp(200px, 22vw, 320px); z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, var(--paper) 0%, rgba(253, 252, 249, .7) 45%, rgba(253, 252, 249, 0) 100%); }
+
+/* the ocean runs the full width of the intro: the widened reef painting fills the section, fading into the paper
+   above and below, with the manta kept on the right and a paper wash behind the words on the left */
+.intro-art { left: 0; width: auto; -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .45) 10%, #000 24%, #000 74%, rgba(0, 0, 0, .45) 88%, transparent 100%); -webkit-mask-composite: source-over;
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .45) 10%, #000 24%, #000 74%, rgba(0, 0, 0, .45) 88%, transparent 100%); mask-composite: add; }
+.intro-art img { object-position: 88% 55%; opacity: 1; }
+.intro-art::after { background: linear-gradient(90deg, rgba(253, 252, 249, .84) 0%, rgba(253, 252, 249, .74) 30%, rgba(253, 252, 249, .38) 50%, rgba(253, 252, 249, .08) 66%, rgba(253, 252, 249, 0) 76%); }
+@media (max-width: 899.98px) {
+  .intro-art { left: auto; aspect-ratio: 2600 / 1450; margin-top: -60px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .18) 14%, rgba(0, 0, 0, .55) 30%, #000 46%, #000 72%, rgba(0, 0, 0, .45) 88%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .18) 14%, rgba(0, 0, 0, .55) 30%, #000 46%, #000 72%, rgba(0, 0, 0, .45) 88%, transparent 100%); }
+  .intro-art img { object-position: 82% 55%; }
+  .intro-art::after { background: none; }
+}
