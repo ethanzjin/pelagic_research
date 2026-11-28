@@ -437,7 +437,12 @@ function renderReport() {
     <a class="back-link" href="research.html">← All reports</a>
     <div class="meta">${issueTag(r)} ${sectorTag(r.sector)} ${formatTag(r)} ${sampleTag(r)}<span>${fmtDate(r.date)}</span>${r.author ? `<span>by ${esc(r.author)}</span>` : ""}</div>
     <h1>${esc(r.title)}</h1>
-    <p><span class="ticker">${esc(r.ticker)}</span> &nbsp;·&nbsp; ${esc(r.company)}</p>
+    <p class="who"><span class="ticker">${esc(r.ticker)}</span> &nbsp;·&nbsp; ${esc(r.company)}</p>
+    <div class="call">
+      <span class="stamp ${ratingClass(r.rating)}"><span class="visually-hidden">Rating: </span>${esc(r.rating || "Not Rated")}</span>
+      ${r.target > 0 ? `<span class="call-fig"><span>12-month target</span><b>${fmtMoney(r.target, r.currency)}</b></span>` : ""}
+      ${upside(r) !== null ? `<span class="call-fig"><span>Upside</span><b class="upside ${up.cls}">${up.text}</b></span>` : ""}
+    </div>
     ${r.pdf ? `<div class="hero-actions report-hero-actions">${sheetButton(r)}${tearsheetLink(r, "btn btn-light")}</div>` : ""}`;
 
   const list = (items, cls = "") =>

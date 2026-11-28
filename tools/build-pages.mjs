@@ -96,6 +96,16 @@ function reportPage(template, r) {
     html = setHead(html, /<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${image}">`);
   }
   html = setHead(html, /<\/head>/, `${structuredData(r, url, description)}</head>`);
+  if (r.plate) {
+    for (const w of [1200, 2400]) {
+      if (!existsSync(join(ROOT, `${r.plate.wide}-${w}.jpg`))) throw new Error(`report "${r.id}": plate ${r.plate.wide}-${w}.jpg is missing`);
+    }
+    const src = `${attr(r.plate.wide)}-1200.jpg`;
+    html = setHead(html, /<img data-plate [^>]*>/,
+      `<img data-plate src="${src}" srcset="${src} 1200w, ${attr(r.plate.wide)}-2400.jpg 2400w" sizes="100vw" alt="" width="2400" height="1000">`);
+    html = setHead(html, /<span data-plate-credit>[^<]*(?:<i>[^<]*<\/i>[^<]*)*<\/span>/,
+      `<span data-plate-credit>Painting: ${r.plate.credit}, public domain, courtesy of The Metropolitan Museum of Art.</span>`);
+  }
   return html.replace("<!doctype html>", "<!doctype html>\n<!-- Built by tools/build-pages.mjs from report.html and assets/js/reports.js. Edit those, not this file. -->");
 }
 
@@ -162,17 +172,15 @@ function notFoundPage(template) {
   const [head, rest] = template.split('<main id="main">');
   const foot = rest.split("</main>")[1];
   const main = `<main id="main">
-<section class="page-hero">
-  <div class="container">
-    <h1>Page not found</h1>
-    <p>This page doesn't exist, or it has moved. Every report is still on the research page.</p>
+  <section class="banner">
+    <div class="banner-art" aria-hidden="true"><img src="assets/img/paintings/banner-research-1200.jpg" srcset="assets/img/paintings/banner-research-1200.jpg 1200w, assets/img/paintings/banner-research-2400.jpg 2400w" sizes="100vw" alt="" width="2400" height="1000"></div>
+    <div class="wrap"><h1>Page not found</h1><p class="sub">This page doesn't exist, or it has moved. Every report is still on the research page.</p></div>
+  </section>
+  <div class="sheet">
+    <section class="block">
+      <div class="wrap"><p><a class="btn" href="research.html">See all reports</a></p></div>
+    </section>
   </div>
-</section>
-<section class="tight">
-  <div class="container">
-    <p><a class="btn btn-primary" href="research.html">See all reports</a></p>
-  </div>
-</section>
 </main>`;
   const redirect = `<script>
     // A report-<id>.html link with no built page falls back to the page that reads the id itself.
@@ -232,7 +240,7 @@ function tearsheetPage(r, t) {
   <title>${text(r.company)} tear sheet | Pelagic Research</title>
   <meta name="description" content="${attr(`One-page summary of the Pelagic Research report on ${r.company} (${r.ticker}): ${callLine(r)}.`)}">
   <link rel="canonical" href="${reportUrl}">
-  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261108">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261130b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
