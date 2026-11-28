@@ -233,14 +233,15 @@ html:has(.nav.open) { overflow: hidden; }
    A paper wash on its left keeps the heading clear where the two meet. */
 .sheet > section.intro { position: relative; isolation: isolate; padding-block: clamp(110px, 12vw, 180px) clamp(80px, 9vw, 130px); }
 .intro-head { max-width: 40rem; }
-.intro-art { position: absolute; z-index: -1; right: 0; top: 50%; translate: 0 -50%; width: min(64vw, 1000px); aspect-ratio: 2000 / 1304; pointer-events: none;
+/* the painting stays inside the section, so its soft top edge always shows, on any screen width */
+.intro-art { position: absolute; z-index: -1; right: 0; top: clamp(24px, 3vw, 56px); bottom: 0; width: min(64vw, 1180px); pointer-events: none;
   /* two soft fades, across and down, multiplied together: the painting melts into the paper at every edge */
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .35) 16%, rgba(0, 0, 0, .85) 34%, #000 46%, #000 74%, rgba(0, 0, 0, .6) 88%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 14%, #000 30%, #000 62%, rgba(0, 0, 0, .5) 80%, transparent 100%); -webkit-mask-composite: source-in;
           mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .35) 16%, rgba(0, 0, 0, .85) 34%, #000 46%, #000 74%, rgba(0, 0, 0, .6) 88%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 14%, #000 30%, #000 62%, rgba(0, 0, 0, .5) 80%, transparent 100%); mask-composite: intersect; }
 .intro-art img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .92; }
 .intro-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(253, 252, 249, .8) 0%, rgba(253, 252, 249, .3) 30%, rgba(253, 252, 249, 0) 55%); }
 @media (max-width: 899.98px) {
-  .intro-art { position: relative; right: auto; top: auto; translate: none; width: calc(100% + 32px); margin: -24px -16px -8px; }
+  .intro-art { position: relative; right: auto; top: auto; bottom: auto; width: calc(100% + 32px); aspect-ratio: 2000 / 1304; margin: -24px -16px -8px; }
   .intro-art::after { background: none; }
 }
 /* the intro manta's entrance: it surfaces out of the paper, drifting a little as it comes into focus */
@@ -253,3 +254,7 @@ html:has(.nav.open) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .js .intro-art[data-reveal].is-in, .js .contact-art[data-reveal].is-in { animation: fade-in 200ms ease backwards; animation-delay: 0s; }
 }
+
+/* the sheet's grid fades in under the cover instead of starting at a hard line */
+.sheet::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: clamp(200px, 22vw, 320px); z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, var(--paper) 0%, rgba(253, 252, 249, .7) 45%, rgba(253, 252, 249, 0) 100%); }
