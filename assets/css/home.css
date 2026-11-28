@@ -229,24 +229,27 @@ html:has(.nav.open) { overflow: hidden; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 16px; top: 12px; z-index: 70; background: var(--paper); padding: 8px 12px; }
 
-/* the manta print beside the intro: mounted like the sector cards, tilted a touch */
-.intro-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-.manta-plate { margin: 0; justify-self: end; width: min(100%, 380px); padding: 12px 12px 0; background: #fff; border: 1px solid rgba(22, 24, 29, .8); border-radius: 2px;
-  box-shadow: 6px 6px 0 -1px var(--paper), 6px 6px 0 0 rgba(22, 24, 29, .3); transform: rotate(1.2deg); }
-.plate-art { overflow: hidden; aspect-ratio: 4 / 5; }
-.plate-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
-.manta-plate figcaption { padding: 12px 2px 14px; font-family: var(--serif); font-style: italic; font-size: .95rem; color: var(--ink-soft); }
-.manta-plate .fig-no { margin-right: 8px; font-family: var(--sans); font-style: normal; font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #b4472e; }
-@media (max-width: 899.98px) { .intro-grid { grid-template-columns: minmax(0, 1fr); } .manta-plate { justify-self: start; width: min(100%, 300px); } }
-
+/* the intro manta: a painting with no frame, dissolving into the paper behind the right of the section.
+   A paper wash on its left keeps the heading clear where the two meet. */
+.sheet > section.intro { position: relative; isolation: isolate; padding-block: clamp(110px, 12vw, 180px) clamp(80px, 9vw, 130px); }
+.intro-head { max-width: 40rem; }
+.intro-art { position: absolute; z-index: -1; right: 0; top: 50%; translate: 0 -50%; width: min(64vw, 1000px); aspect-ratio: 2000 / 1304; pointer-events: none;
+  /* two soft fades, across and down, multiplied together: the painting melts into the paper at every edge */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .35) 16%, rgba(0, 0, 0, .85) 34%, #000 46%, #000 74%, rgba(0, 0, 0, .6) 88%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 14%, #000 30%, #000 62%, rgba(0, 0, 0, .5) 80%, transparent 100%); -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .35) 16%, rgba(0, 0, 0, .85) 34%, #000 46%, #000 74%, rgba(0, 0, 0, .6) 88%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 14%, #000 30%, #000 62%, rgba(0, 0, 0, .5) 80%, transparent 100%); mask-composite: intersect; }
+.intro-art img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+.intro-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(253, 252, 249, .8) 0%, rgba(253, 252, 249, .3) 30%, rgba(253, 252, 249, 0) 55%); }
+@media (max-width: 899.98px) {
+  .intro-art { position: relative; right: auto; top: auto; translate: none; width: calc(100% + 32px); margin: -24px -16px -8px; }
+  .intro-art::after { background: none; }
+}
+/* the intro manta's entrance: it surfaces out of the paper, drifting a little as it comes into focus */
+.js .intro-art[data-reveal].is-in { animation: art-in 2400ms var(--ease-out) backwards; animation-delay: 200ms; }
+@keyframes art-in { from { opacity: 0; transform: translate3d(4%, 3%, 0) scale(1.06); } }
 /* manta entrances: the print settles into place as its painting comes into focus; the big painting
    at the bottom fades up and glides in, as if the manta is swimming into view */
-.js .manta-plate[data-reveal].is-in { animation: plate-in 1300ms var(--ease-out) backwards; animation-delay: 180ms; }
-.manta-plate.is-in .plate-art img { animation: plate-focus 2000ms var(--ease-out) backwards; animation-delay: 180ms; }
-@keyframes plate-in { from { opacity: 0; transform: translate3d(0, 26px, 0) rotate(3deg); } }
-@keyframes plate-focus { from { transform: scale(1.12) translate3d(2%, 3%, 0); } }
 .js .contact-art[data-reveal].is-in { animation: manta-in 2600ms var(--ease-out) backwards; }
 @keyframes manta-in { from { opacity: 0; transform: translate3d(3%, 5%, 0) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) {
-  .js .manta-plate[data-reveal].is-in, .manta-plate.is-in .plate-art img, .js .contact-art[data-reveal].is-in { animation: fade-in 200ms ease backwards; animation-delay: 0s; }
+  .js .intro-art[data-reveal].is-in, .js .contact-art[data-reveal].is-in { animation: fade-in 200ms ease backwards; animation-delay: 0s; }
 }
