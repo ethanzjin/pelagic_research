@@ -381,6 +381,28 @@ html.album-open { overflow: hidden; }
 .album-coords { margin: 0px; font-family: var(--mono); font-size: var(--text-meta); letter-spacing: 0.06em; color: var(--muted); }
 .album-head h2 { margin: var(--space-1) 0 0; font-size: var(--step-4); color: var(--stamp-ink, var(--ink)); }
 .album-note { margin: var(--space-2) 0 0; font-family: var(--serif); font-style: italic; color: var(--ink-soft); }
+/* the stamp at the top of each trip album: the album opens outside the page section, so it gets the stamp styles here too.
+   :where() keeps these as light as the originals, so the album's own stamp sizing below still wins. */
+:where(dialog.trip-album) .trip-face { display: grid; place-items: center; align-content: center; gap: 2px; padding: var(--space-3); text-align: center; color: var(--stamp-ink, var(--ink)); border: 2px solid; outline: currentcolor solid 1px; outline-offset: 4px; opacity: 0.96; transform: rotate(var(--tilt, 0deg)); transition: transform var(--motion-200) var(--ease-out), opacity var(--motion-150) var(--ease-out); }
+:where(dialog.trip-album) .trip--round { width: 156px; height: 156px; border-radius: 50%; }
+:where(dialog.trip-album) .trip--oval { width: 186px; height: 140px; border-radius: 50%; }
+:where(dialog.trip-album) .trip--badge { width: 168px; height: 156px; border-radius: 28px; border-style: double; border-width: 4px; outline-offset: 5px; }
+:where(dialog.trip-album) .trip--post { width: 138px; height: 166px; border-radius: 2px; outline: currentcolor dotted 3px; outline-offset: 5px; }
+:where(dialog.trip-album) .trip-icon { width: 40px; height: 40px; margin-bottom: 2px; fill: none; stroke: currentcolor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:where(dialog.trip-album) .trip-icon .dot, :where(dialog.trip-album) .trip-icon .fill { fill: currentcolor; stroke: none; }
+:where(dialog.trip-album) .trip-icon .fill { fill-rule: evenodd; }
+:where(dialog.trip-album) .trip-country { max-width: 8em; font-family: var(--serif); font-size: var(--text-body); font-weight: 600; line-height: 1.15; letter-spacing: 0.05em; text-transform: uppercase; }
+:where(dialog.trip-album) .trip-coords { font-family: var(--mono); font-size: var(--text-meta); letter-spacing: 0.02em; }
+@media (max-width: 599.98px) {
+:where(dialog.trip-album) .trip-face { padding: var(--space-2); }
+:where(dialog.trip-album) .trip--round { width: 156px; height: 156px; }
+:where(dialog.trip-album) .trip--badge { width: 160px; height: 146px; }
+:where(dialog.trip-album) .trip--oval { width: 162px; height: 128px; }
+:where(dialog.trip-album) .trip--post { width: 142px; height: 158px; }
+:where(dialog.trip-album) .trip-icon { width: 34px; height: 34px; }
+:where(dialog.trip-album) .trip-country { font-size: 0.9rem; letter-spacing: 0.03em; }
+:where(dialog.trip-album) .trip-coords { white-space: nowrap; letter-spacing: 0px; }
+}
 .album-stamp-wrap { position: relative; width: 104px; height: 104px; }
 .album-stamp { position: absolute; top: 0px; right: 0px; color: var(--stamp-ink, var(--ink)); opacity: 0.9; transform-origin: right top; transform: rotate(var(--album-tilt, 0deg)) scale(.62); }
 .trip-album[open] .album-stamp { animation: o-album-stamp-press 520ms var(--ease-out) 260ms backwards; }
