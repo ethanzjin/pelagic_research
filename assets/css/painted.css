@@ -284,17 +284,19 @@ html:has(.nav.open) { overflow: hidden; }
 .p-about .portrait-old .polaroid { transform: rotate(-2deg); max-width: none; }
 .p-about .intro .big-serif { font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.36; color: var(--ink); text-wrap: pretty; }
 .p-about .intro .pelagic { margin-top: 20px; font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink-soft); }
-.p-about .facts { margin: clamp(48px, 6vw, 72px) 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.p-about .facts { margin: clamp(48px, 6vw, 72px) 0 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.15fr) minmax(0, .55fr) minmax(0, 1.2fr) minmax(0, 1.2fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+/* Studies lists one subject per line, so the three sit evenly instead of breaking mid-phrase */
+.p-about .fact-studies dd span { display: block; }
 .p-about .facts div { padding: 18px 20px 20px 0; }
 .p-about .facts div + div { padding-left: 20px; border-left: 1px solid var(--hair); }
 .p-about .facts dt { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .p-about .facts dd { margin: 8px 0 0; font-family: var(--serif); font-size: 1.1rem; line-height: 1.35; color: var(--ink); text-wrap: balance; }
-.p-about .story-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
-.p-about .pull { margin: 0; position: sticky; top: calc(var(--nav-h) + 40px); padding-top: 28px; border-top: 1px solid var(--ink); }
-.p-about .pull::before { content: "“"; display: block; height: .62em; margin-bottom: 8px; font-family: var(--serif); font-size: 5rem; line-height: 1; color: var(--pen); }
-.p-about .pull p { font-family: var(--serif); font-style: italic; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.3; color: var(--ink); text-wrap: balance; }
-.p-about .story .prose { font-size: 1.06rem; line-height: 1.75; }
-.p-about .story .prose + .prose { margin-top: 1.2em; }
+/* the story as a ledger: a numbered label in the margin, the paragraph beside it */
+.p-about .story-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 80px); padding: 32px 0 36px; border-top: 1px solid var(--hair); }
+.p-about .story-row:first-child { border-top-color: var(--ink); }
+.p-about .story-label { display: flex; align-items: baseline; gap: 14px; margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.55rem; line-height: 1.2; letter-spacing: 0; color: var(--ink); }
+.p-about .story-num { min-width: 1.6em; font-style: italic; font-size: 1.05rem; color: var(--pen); }
+.p-about .story-row .prose { max-width: 40em; font-size: 1.06rem; line-height: 1.75; }
 .p-about .logbook-old { margin-top: 40px; }
 .p-about .sub-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-top: 40px; padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
 .p-about .sub-head h3 { font-size: 1.6rem; }
@@ -309,12 +311,11 @@ html:has(.nav.open) { overflow: hidden; }
 @media (max-width: 899.98px) {
 .p-about .intro-grid { grid-template-columns: minmax(0, 1fr); }
 .p-about .portrait-old { width: min(100%, 260px); }
-.p-about .story-grid { grid-template-columns: minmax(0, 1fr); }
-.p-about .pull { position: static; }
+.p-about .story-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0 28px; }
 .p-about .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .p-about .facts div, .p-about .facts div + div { padding: 16px 16px 16px 0; border-left: 0; border-top: 1px solid var(--hair); }
 .p-about .facts div:first-child, .p-about .facts div:nth-child(2) { border-top: 0; }
-.p-about .facts div:nth-child(3) { grid-column: span 2; }
+.p-about .facts div:nth-child(5) { grid-column: span 2; }
 }
 .p-method .ratings-old { margin-top: 36px; }
 .p-method .ratings-old .stamp { transform: none; }
