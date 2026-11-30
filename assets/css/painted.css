@@ -284,7 +284,9 @@ html:has(.nav.open) { overflow: hidden; }
 .p-about .portrait-old .polaroid { transform: rotate(-2deg); max-width: none; }
 .p-about .intro .big-serif { font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.36; color: var(--ink); text-wrap: pretty; }
 .p-about .intro .pelagic { margin-top: 20px; font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink-soft); }
-.p-about .facts { margin: clamp(48px, 6vw, 72px) 0 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.15fr) minmax(0, .55fr) minmax(0, 1.2fr) minmax(0, 1.2fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.p-about .facts { margin: clamp(48px, 6vw, 72px) 0 0; display: grid; grid-template-columns: repeat(6, auto); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+/* one row of six: each column takes its text's width; only Field interests may wrap */
+.p-about .facts div:nth-child(-n+5) dd, .p-about .facts dd span { white-space: nowrap; }
 /* Studies lists one subject per line, so the three sit evenly instead of breaking mid-phrase */
 .p-about .fact-studies dd span { display: block; }
 .p-about .facts div { padding: 18px 20px 20px 0; }
@@ -303,8 +305,10 @@ html:has(.nav.open) { overflow: hidden; }
 .p-about .trips-old, .p-about .songs-old { margin-top: 24px; }
 .p-about .trips-old + .sub-head { margin-top: 64px; }
 .p-about .hint { color: var(--muted); font-size: .92rem; }
-@media (max-width: 1099.98px) {
+/* below 1200px the six facts fold into two rows of three, so none of them wraps awkwardly */
+@media (max-width: 1199.98px) {
 .p-about .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.p-about .facts div:nth-child(-n+5) dd, .p-about .facts dd span { white-space: normal; }
 .p-about .facts div:nth-child(4) { padding-left: 0; border-left: 0; }
 .p-about .facts div:nth-child(n+4) { border-top: 1px solid var(--hair); }
 }
@@ -315,7 +319,6 @@ html:has(.nav.open) { overflow: hidden; }
 .p-about .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .p-about .facts div, .p-about .facts div + div { padding: 16px 16px 16px 0; border-left: 0; border-top: 1px solid var(--hair); }
 .p-about .facts div:first-child, .p-about .facts div:nth-child(2) { border-top: 0; }
-.p-about .facts div:nth-child(5) { grid-column: span 2; }
 }
 .p-method .ratings-old { margin-top: 36px; }
 .p-method .ratings-old .stamp { transform: none; }
