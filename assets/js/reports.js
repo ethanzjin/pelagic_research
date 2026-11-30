@@ -78,7 +78,7 @@ window.PELAGIC_REPORTS = [
     tearsheet: true,
     image: "assets/img/paintings/plate-2026-11-ora-900.jpg",
     plate: { wide: "assets/img/paintings/plate-2026-11-ora-wide", credit: "Johan Christian Dahl, <i>An Eruption of Vesuvius</i> (1824)" },
-    title: "Ormat Technologies: The Right Story, the Wrong Timing",
+    title: "Ormat Technologies: A Hot Story That Pays Off Too Late",
     company: "Ormat Technologies",
     ticker: "NYSE: ORA",
     sector: "energy",
@@ -94,7 +94,7 @@ window.PELAGIC_REPORTS = [
     summary:
       "Ormat Technologies is a leading vertically integrated geothermal company headquartered in Reno, Nevada. The market has ORA's story right, but the timing wrong. Data center demand is lifting power prices, but most of ORA's large contracts expire too late for our model to account for and heavy capital expenditures delay cashflows. We rate ORA a Hold with a 12-month price target of $91.51, representing 7.54% upside to its November 23, 2026, closing price.",
     thesis: [
-      "Repricing is real, but it arrives too late. Management says contracts can be re-signed at $110 to $120/MWh against a current $92.6/MWh average, but only about 130MW of U.S. contracts expire through 2032. The larger wave expires from 2033 onwards, outside of our DCF's forecast period.",
+      "Repricing is real, but it arrives too late. Management says contracts can be re-signed at $110 to $120/MWh against a current $92.6/MWh average, but only about 130 MW of U.S. contracts expire through 2032. The larger wave expires from 2033 onwards, outside of our DCF's forecast period.",
       "Plant build-out keeps free cash flow negative until 2030. ORA plans about $675M of capex in 2026, around 57% of consensus revenue. Management also expects net debt to rise from about $2.9B to $3.5B by 2030. In our DCF, free cash flow only turns positive in 2030.",
       "Storage diversifies earnings, but 2026 margins look hard to repeat. ORA's storage revenue segment earned a 59.3% gross margin in the first nine months of 2026, but much of that came from strong PJM merchant prices that management expects to weaken. Full year guidance implies only $22M to $32M of Q4 storage revenue, versus $49.9M in Q3.",
       "We rate ORA a Hold with a 12-month price target of $91.51 and 7.54% implied upside. Our target is the base case of a five-year DCF using a 13.5x exit EV/EBITDA multiple, cross checked against peer multiples.",
