@@ -66,7 +66,8 @@ function callLine(r) {
   if (!(r.target > 0)) return r.rating;
   const sign = CURRENCY[r.currency || "USD"] ?? `${r.currency} `;
   const up = upside(r);
-  const upText = up === null ? "" : ` (${up > 0 ? "+" : ""}${up.toFixed(1)}%)`;
+  const shown = typeof r.upside === "number" ? String(r.upside) : up?.toFixed(1);
+  const upText = up === null ? "" : ` (${up > 0 ? "+" : ""}${shown}%)`;
   return `${r.rating} · 12-month target ${sign}${r.target.toFixed(2)}${upText}`;
 }
 

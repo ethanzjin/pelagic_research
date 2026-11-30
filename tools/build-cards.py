@@ -140,7 +140,8 @@ def card(r):
     if target:
         columns.append(("12-MONTH TARGET", f"{sign}{target:,.2f}", INK))
     if up is not None:
-        columns.append(("UPSIDE", f"{'+' if up > 0 else ''}{up:.1f}%", RATING_INK.get(rating, INK)))
+        shown = f"{r['upside']:g}" if isinstance(r.get("upside"), (int, float)) else f"{up:.1f}"
+        columns.append(("UPSIDE", f"{'+' if up > 0 else ''}{shown}%", RATING_INK.get(rating, INK)))
     col_w = (right - left) / 3
     label_font = font("seguisb.ttf", 16)
     # One size for all three values, shrunk until the widest (e.g. "Accumulate") clears its column.

@@ -1,5 +1,42 @@
 {
   "_about": "Tear-sheet content, one entry per report id. Every sentence and figure is copied from that report's PDF (page 1 summary and key data, the scenario exhibit, and the risks section); only line-break hyphens and [n] citation markers were removed. tools/build-pages.mjs turns each entry into tearsheet-<id>.html and reports/<id>-tearsheet.pdf.",
+  "2026-11-ora": {
+    "intro": "Ormat Technologies is a leading vertically integrated geothermal company headquartered in Reno, Nevada. The market has ORA’s story right, but the timing wrong. Data center demand is lifting power prices, but most of ORA’s large contracts expire too late for our model to account for and heavy capital expenditures delay cashflows. We rate ORA a Hold with a 12-month price target of $91.51, representing 7.54% upside to its November 23, 2026, closing price.",
+    "summary": [
+      { "lead": "Repricing is real, but it arrives too late.", "body": "Management says contracts can be re-signed at $110 to $120/MWh against a current $92.6/MWh average, but only about 130MW of U.S. contracts expire through 2032. The larger wave expires from 2033 onwards, outside of our DCF’s forecast period." },
+      { "lead": "Plant build-out keeps free cash flow negative until 2030.", "body": "ORA plans about $675M of capex in 2026, around 57% of consensus revenue. Management also expects net debt to rise from about $2.9B to $3.5B by 2030. In our DCF, free cash flow only turns positive in 2030." },
+      { "lead": "Storage diversifies earnings, but 2026 margins look hard to repeat.", "body": "ORA’s storage revenue segment earned a 59.3% gross margin in the first nine months of 2026, but much of that came from strong PJM merchant prices that management expects to weaken. Full year guidance implies only $22M to $32M of Q4 storage revenue, versus $49.9M in Q3." },
+      { "lead": "We rate ORA a Hold with a 12-month price target of $91.51 and 7.54% implied upside.", "body": "Our target is the base case of a five-year DCF using a 13.5x exit EV/EBITDA multiple, cross checked against peer multiples." }
+    ],
+    "lens": "Ormat Technologies produces round-the-clock, carbon-free power at scale. Its geothermal plants ran at an 84% capacity factor in 2025, versus 20% to 30% for wind and solar.",
+    "keyData": [
+      ["Rating", "Hold"],
+      ["12-month target", "$91.51"],
+      ["Price (as of 11/23/2026)", "$85.09"],
+      ["Implied upside", "7.54%"],
+      ["Bear / bull", "$45.18 / $136.52"],
+      ["Market cap", "$5.23B"],
+      ["Enterprise value", "$8.28B"],
+      ["Net debt", "$2.9B"],
+      ["52-week range", "$83.81 – $146.39"],
+      ["LTM EV/EBITDA", "14.8x"]
+    ],
+    "scenarios": {
+      "title": "Scenario analysis",
+      "rows": [
+        ["Valuation multiple", "12.5x", "13.5x", "15.0x"],
+        ["Target price", "$45.18", "$91.51", "$136.52"],
+        ["Upside / downside", "(46.9%)", "7.54%", "60.4%"]
+      ],
+      "source": "Source: Pelagic Estimates"
+    },
+    "risks": [
+      { "title": "Execution and guidance misses (High)", "body": "ORA has fallen short of its guidance targets before. Plants take two to three years from first well to operational status, so delays can push cash out while debt stays." },
+      { "title": "Higher rates and financing costs (Medium-High)", "body": "Net debt is about $2.9B and management expects $3.5B by 2030. Because ORA is so leveraged, higher financing costs hit the share price hard." },
+      { "title": "Storage margins normalize (Medium)", "body": "ORA’s nine-month storage gross margin of 59.3% heavily relied on PJM merchant prices that management expects to weaken over time. If margins fall back significantly before long-term tolling contracts like Denali (100MW / 400MWh by YE2028) come online, storage will add less than our model assumes." },
+      { "title": "Faster repricing, data center demand, or EGS (Upside risk)", "body": "Our base case excludes repricing after 2031. If ORA re-signs its 2033 and later contracts early at $110 to $120/MWh, or the Google / NV Energy deal is followed by more strong hyperscaler contracts, value could move toward our $136.52 bull case." }
+    ]
+  },
   "2026-11-fslr": {
     "intro": "FSLR is America’s leading photovoltaic (PV) solar technology manufacturing company, and the only U.S. headquartered company among the world’s largest solar manufacturers. Unlike its foreign competitors, FSLR’s modules contain 0% polysilicon and primarily consist of cadmium telluride (CdTe), reducing exposure to harsh tariffs and Foreign Entity of Concern (FEOC) classifications. We rate FSLR a Buy with a 12-month base-case target of $234.72, representing 36.9% upside on its November 13, 2026 closing price.",
     "summary": [
