@@ -66,7 +66,8 @@ function callLine(r) {
   if (!(r.target > 0)) return r.rating;
   const sign = CURRENCY[r.currency || "USD"] ?? `${r.currency} `;
   const up = upside(r);
-  const upText = up === null ? "" : ` (${up > 0 ? "+" : ""}${up.toFixed(1)}%)`;
+  const shown = typeof r.upside === "number" ? String(r.upside) : up?.toFixed(1);
+  const upText = up === null ? "" : ` (${up > 0 ? "+" : ""}${shown}%)`;
   return `${r.rating} · 12-month target ${sign}${r.target.toFixed(2)}${upText}`;
 }
 
@@ -120,7 +121,7 @@ function structuredData(r, url, description) {
     dateModified: r.date,
     url,
     mainEntityOfPage: url,
-    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card.png`],
+    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-cream.png`],
     author: r.author
       ? { "@type": "Person", name: r.author, url: `${SITE}/about-me.html` }
       : { "@id": `${SITE}/#org` },

@@ -1,7 +1,7 @@
 """Draws a 1200x630 link-preview card for each report: assets/img/cards/<id>.png.
 
 Called by tools/build-pages.mjs, which passes the reports as JSON on stdin. The card sits on
-the site's own preview background (assets/img/og-card.png) and shows the company, ticker,
+the site's own preview background (assets/img/og-card-cream.png) and shows the company, ticker,
 rating, 12-month target and upside, in the site's colours.
 
 Needs Pillow (pip install pillow). Fonts are the Windows system fonts Georgia, Segoe UI and
@@ -100,7 +100,7 @@ def background(r):
     plate = r.get("plate") or {}
     wide = ROOT / f"{plate.get('wide', '')}-2400.jpg"
     if not plate or not wide.exists():
-        return Image.open(ROOT / "assets" / "img" / "og-card.png").convert("RGB")
+        return Image.open(ROOT / "assets" / "img" / "og-card-cream.png").convert("RGB")
     art = Image.open(wide).convert("RGB")
     scale = max(W / art.width, H / art.height)
     art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
@@ -140,7 +140,8 @@ def card(r):
     if target:
         columns.append(("12-MONTH TARGET", f"{sign}{target:,.2f}", INK))
     if up is not None:
-        columns.append(("UPSIDE", f"{'+' if up > 0 else ''}{up:.1f}%", RATING_INK.get(rating, INK)))
+        shown = f"{r['upside']:g}" if isinstance(r.get("upside"), (int, float)) else f"{up:.1f}"
+        columns.append(("UPSIDE", f"{'+' if up > 0 else ''}{shown}%", RATING_INK.get(rating, INK)))
     col_w = (right - left) / 3
     label_font = font("seguisb.ttf", 16)
     # One size for all three values, shrunk until the widest (e.g. "Accumulate") clears its column.

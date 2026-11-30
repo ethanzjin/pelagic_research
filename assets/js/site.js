@@ -67,7 +67,9 @@ function upside(r) {
 function fmtUpside(r) {
   const u = upside(r);
   if (u === null) return { text: "—", cls: "" };
-  return { text: `${u >= 0 ? "+" : ""}${u.toFixed(1)}%`, cls: u >= 0 ? "up" : "down" };
+  // As published in the report (7.54 stays 7.54), otherwise worked out and rounded to one decimal.
+  const shown = typeof r.upside === "number" ? String(r.upside) : u.toFixed(1);
+  return { text: `${u >= 0 ? "+" : ""}${shown}%`, cls: u >= 0 ? "up" : "down" };
 }
 
 function ratingClass(rating = "") {
