@@ -379,22 +379,33 @@ html:has(.nav.open) { overflow: hidden; }
   .cover h1 { font-size: clamp(2.8rem, 13vw, 4.2rem); }
 }
 
-/* ---------- scrolling from the cover: the painting recedes into the paper while the engraved manta appears in its
-   place, then flies up and lands on the header logo. painted.js adds .is-live and drives it; without it (or with
-   reduced motion) the stage is just the cover. ---------- */
+/* ---------- leaving the cover: the first scroll starts a short timed sequence (painted.js adds .is-live, then
+   .is-playing and .is-flying). The words lift away and the painting fades into the paper while the engraved manta
+   appears with the tagline; it holds a moment, then flies up and lands on the header logo. It runs on time, not on
+   scroll distance, so it is seen in full however fast the reader scrolls. Without the script (or with reduced
+   motion) the stage is just the cover. ---------- */
 .stage { position: relative; background: var(--paper); }
-.stage.is-live { height: 170vh; }
+.stage.is-live { height: 140vh; }
 .cover { background: var(--paper); }
 .ink-manta, .manta-line { display: none; }
 .stage.is-live .ink-manta { display: block; position: fixed; z-index: 70; left: 0; top: 0; height: auto; max-width: none; opacity: 0;
-  transform-origin: 50% 50%; pointer-events: none; will-change: transform, opacity; }
-.stage.is-live .manta-line { display: block; position: absolute; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center; opacity: 0;
+  transform-origin: 50% 50%; pointer-events: none; will-change: transform, opacity;
+  transition: opacity 600ms ease 250ms, transform 700ms var(--ease-out) 250ms; }
+.stage.is-live .manta-line { display: block; position: fixed; z-index: 70; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center; opacity: 0;
   font-family: var(--serif); font-style: italic; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.45; color: var(--ink-soft);
-  text-wrap: balance; pointer-events: none; }
+  text-wrap: balance; pointer-events: none; transition: opacity 500ms ease 750ms; }
+.stage.is-live .cover-text, .stage.is-live .cue { transition: opacity 350ms ease, transform 450ms var(--ease-out), visibility 0s linear 450ms; }
+.stage.is-live .cover-art { will-change: opacity; transition: opacity 900ms ease; }
 /* during the sequence the painting holds still and unfiltered, so fading it is cheap */
-.stage.is-live .cover-art { will-change: opacity; }
 .stage.is-live .cover.is-ready .cover-art .base { filter: none; animation: focus 1400ms var(--ease-out) both; }
-/* the report starts rising while the manta is still flying, so there is no empty screen after it lands */
-.stage.is-live + .sheet { box-shadow: none; margin-top: -35vh; }
-/* after the sequence has played, heading back up: the painting and the words fade back in instead of replaying */
+.cover.is-playing .cover-text { opacity: 0; transform: translateY(-40px); visibility: hidden; }
+.cover.is-playing .cue { opacity: 0; visibility: hidden; }
+.cover.is-playing .cover-art { opacity: 0; }
+.cover.is-playing .ink-manta { opacity: 1; }
+.cover.is-playing .manta-line { opacity: 1; }
+.cover.is-flying .ink-manta { transition: transform 850ms cubic-bezier(.65, 0, .35, 1), opacity 120ms ease 800ms; opacity: 0; }
+.cover.is-flying .manta-line { opacity: 0; transition: opacity 250ms ease; }
+/* the report starts rising under the paper, so there is no empty screen after the manta lands */
+.stage.is-live + .sheet { box-shadow: none; margin-top: -25vh; }
+/* afterwards, heading back up: the painting and the words fade back in instead of replaying */
 .cover.is-settling .cover-art, .cover.is-settling .cover-text, .cover.is-settling .cue { animation: fade-in 700ms ease both; }
