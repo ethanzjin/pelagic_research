@@ -337,3 +337,44 @@ html:has(.nav.open) { overflow: hidden; }
   .contact { padding-bottom: 420px; }
   .contact-art img { left: -65%; width: 200%; }
 }
+
+/* ---------- the Heade cover: a sunlit bay with white words set low on the left ----------
+   Rio de Janeiro Bay carries its own deep tones (the left headland, the waves), so the tint only deepens
+   the corner behind the words and the foot; the sky and the right side stay bright. */
+.cover { position: sticky; top: 0; z-index: 0; min-height: 100svh; color: #fff; }
+.cover-art img { object-position: 8% 62%; }
+.cover-art .base { filter: saturate(.94); animation: focus 1400ms var(--ease-out) both, drift 60s ease-in-out 1400ms infinite alternate backwards; }
+.cover-art::after { background:
+  radial-gradient(ellipse 62% 55% at 14% 76%, rgba(5, 26, 30, .66), rgba(5, 26, 30, 0) 100%),
+  radial-gradient(ellipse 22% 20% at 4% 92%, rgba(5, 26, 30, .45), rgba(5, 26, 30, 0) 100%),
+  linear-gradient(180deg, rgba(5, 26, 30, .26) 0%, rgba(5, 26, 30, 0) 18%, rgba(5, 26, 30, 0) 52%, rgba(5, 26, 30, .3) 80%, rgba(5, 26, 30, .55) 100%); }
+.cover-fade { display: none; }
+.cover-text { align-self: end; padding-block: 0 clamp(72px, 11vh, 120px); }
+.cover h1 { font-size: clamp(3rem, 6.2vw, 6rem); line-height: 1; letter-spacing: -.02em; font-weight: 400; color: #fff; }
+.cover h1, .cover .line { text-shadow: 0 1px 24px rgba(5, 26, 30, .35); }
+.cover .line { margin-top: 22px; max-width: 30em; font-size: clamp(1.05rem, 1.4vw, 1.25rem); color: rgba(255, 255, 255, .88); }
+.cover .actions { margin-top: 32px; }
+/* one outlined button, the same shape as the nav's Contact box */
+.cover .btn { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .85); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .cover .btn:hover { background: #fff; color: #0b2226; } }
+.cover .btn:active { transform: translateY(1px); box-shadow: none; }
+.cover .btn:focus-visible, .cover .cue:focus-visible { outline-color: #fff; }
+.cover .cue { display: block; color: #fff; opacity: .75; }
+/* the header reads white over the painting, and turns back to ink on the paper or with the menu open */
+.site-header:not(.on-paper):not(:has(.nav.open)) .brand,
+.site-header:not(.on-paper):not(:has(.nav.open)) .nav-toggle { color: #fff; }
+.site-header:not(.on-paper):not(:has(.nav.open)) .brand img { filter: none; }
+@media (min-width: 900px) {
+  .site-header:not(.on-paper) .nav a { color: #fff; }
+  .site-header:not(.on-paper) .nav a:hover { color: rgba(255, 255, 255, .72); }
+  .site-header:not(.on-paper) .nav .contact-link { border-color: rgba(255, 255, 255, .85); }
+}
+/* the paper slides up over the painting, which stays put */
+.sheet { position: relative; z-index: 1; box-shadow: 0 -18px 40px -24px rgba(5, 26, 30, .45); }
+@media (max-width: 899.98px) {
+  .cover-art img { object-position: 46% 60%; }
+  .cover-art::after { background:
+    linear-gradient(180deg, rgba(5, 26, 30, .3) 0%, rgba(5, 26, 30, 0) 16%, rgba(5, 26, 30, 0) 42%, rgba(5, 26, 30, .5) 66%, rgba(5, 26, 30, .7) 100%); }
+  .cover-text { padding-bottom: clamp(88px, 14vh, 120px); }
+  .cover h1 { font-size: clamp(2.8rem, 13vw, 4.2rem); }
+}
