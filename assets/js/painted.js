@@ -256,6 +256,75 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { ink.style.transition = ""; }));
   }
 
+  /* ---------- route steps (homepage "How a report gets made"): on wide screens the section pins while the reader
+     scrolls through it; a curved line with a stop per step fills in, one step's words show at a time, and its panel
+     shows beside them. Phones, reduced motion and no script get the stacked list the markup already is. The styles
+     live in route.css. ---------- */
+  document.querySelectorAll("[data-route]").forEach((sec) => {
+    const steps = [...sec.querySelectorAll(".route-step")];
+    const n = steps.length;
+    const run = sec.querySelector(".route-run");
+    const frame = sec.querySelector(".route-frame");
+    const stops = sec.querySelector(".route-stops");
+    const done = sec.querySelector(".route-line .done");
+    const panels = steps.map((s) => s.querySelector(".route-panel"));
+    if (!n || !run || !frame || !stops || !done) return;
+    const wide = matchMedia("(min-width: 900px)");
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const at = steps.map((_, i) => (n === 1 ? 0.5 : 0.016 + (i * 0.968) / (n - 1))); // where each stop sits along the line
+    let live = false, current = -1, len = 0, built = false, pending = false;
+    const build = () => {      // the stops are placed on the drawn line, so they wait until it is shown
+      if (built) return;
+      built = true;
+      len = done.getTotalLength();
+      done.style.strokeDasharray = String(len);
+      steps.forEach((s, i) => {
+        const pt = done.getPointAtLength(len * at[i]);
+        const li = document.createElement("li");
+        li.style.left = `${pt.x / 5}%`;
+        li.style.top = `${pt.y}px`;
+        li.innerHTML = `<button type="button"><span class="dot"></span></button><span class="lab"></span>`;
+        li.querySelector("button").setAttribute("aria-label", `Step ${i + 1}: ${s.querySelector("h3").textContent}`);
+        li.querySelector(".lab").textContent = s.dataset.label || "";
+        li.querySelector("button").addEventListener("click", () => {
+          const span = run.offsetHeight - innerHeight;
+          scrollTo({ top: run.getBoundingClientRect().top + scrollY + span * ((i + 0.5) / n), behavior: "smooth" });
+        });
+        stops.appendChild(li);
+      });
+    };
+    const show = (k) => {
+      if (k === current) return;
+      current = k;
+      steps.forEach((s, i) => s.classList.toggle("is-on", i === k));
+      panels.forEach((p, i) => p && p.classList.toggle("is-on", i === k));
+      [...stops.children].forEach((li, i) => { li.classList.toggle("is-on", i === k); li.classList.toggle("is-done", i < k); });
+      done.style.strokeDashoffset = String(len * (1 - at[k]));
+    };
+    const update = () => {
+      pending = false;
+      if (!live) return;
+      const span = run.offsetHeight - innerHeight;
+      const p = Math.min(1, Math.max(0, -run.getBoundingClientRect().top / Math.max(span, 1)));
+      show(Math.min(n - 1, Math.floor(p * n)));
+    };
+    const setLive = (on) => {
+      if (on === live) return;
+      live = on;
+      sec.classList.toggle("is-live", on);
+      // each panel sits under its step in the stacked list, and in the frame beside the words when pinned
+      panels.forEach((p, i) => { if (p) (on ? frame : steps[i]).appendChild(p); });
+      current = -1;
+      if (on) { build(); update(); }
+      else { steps.forEach((s) => s.classList.remove("is-on")); panels.forEach((p) => p && p.classList.remove("is-on")); }
+    };
+    const decide = () => setLive(wide.matches && !still.matches);
+    addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(update); } }, { passive: true });
+    wide.addEventListener("change", decide);
+    still.addEventListener("change", decide);
+    decide();
+  });
+
   /* ---------- copy email: a short confirmation beside the button ---------- */
   document.querySelectorAll("[data-copy-email]").forEach((btn) => {
     let bubble, timer;
