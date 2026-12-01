@@ -53,38 +53,65 @@
 
   /* ---------- scrolling from the cover (homepage): the words lift away, the painting fades into the paper
      while the engraved manta appears in its place, then the manta flies up and lands on the header logo.
+     It plays once per visit: after the manta lands, the stage folds away (the page is shifted so nothing on
+     screen moves) and the cover goes back to an ordinary painted first screen, so scrolling back up shows the
+     painting instead of replaying, and later loads in the same browser session skip it entirely.
      The cover is pinned inside .stage, which is only made tall here, so without this script (or with reduced
-     motion) the cover is an ordinary first screen. Kept light: every size and position is measured once (and on
-     resize), and each scroll frame only changes opacity and transform, which the browser can do without layout. ---------- */
+     motion) the cover is an ordinary first screen. Kept light: sizes and positions are measured once (and on
+     resize), and each scroll frame only changes opacity and transform. ---------- */
   const stage = document.querySelector(".stage");
   const inkManta = stage && stage.querySelector(".ink-manta");
   const brandMark = document.querySelector(".site-header .brand img");
-  if (cover && inkManta && brandMark && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const PLAYED = "pr-cover-played";
+  const playedThisSession = () => { try { return sessionStorage.getItem(PLAYED) === "1"; } catch { return false; } };
+  if (cover && inkManta && brandMark && !playedThisSession() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     stage.classList.add("is-live");
     const coverArt = cover.querySelector(".cover-art");
     const words = cover.querySelector(".cover-text");
     const cue = cover.querySelector(".cue");
     const line = stage.querySelector(".manta-line");
+    const sheet = stage.nextElementSibling;
     const RATIO = 582 / 1200; // the engraving's height to width
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const out = (t) => 1 - Math.pow(1 - t, 3);
     const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const mix = (a, b, t) => a + (b - a) * t;
-    let m = null;   // measurements
-    let last = "";  // the last state drawn, so a frame that changes nothing writes nothing
+    let m = null;        // measurements
+    let last = "";       // the last state drawn, so a frame that changes nothing writes nothing
+    let landed = false;  // the manta has reached the logo at least once
+    let lastY = scrollY;
+    let pending = false;
     const measure = () => {
       const vw = root.clientWidth, vh = innerHeight;
       const big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.42, 640);
       const r = brandMark.getBoundingClientRect(); // the header is fixed, so this holds while scrolling
-      m = { vh, big, start: stage.offsetTop, run: stage.offsetHeight - vh,
+      m = { vh, big, start: stage.offsetTop, run: stage.offsetHeight - vh, sheetTop: sheet ? sheet.offsetTop : Infinity,
             x0: vw / 2, y0: vh * 0.44, x1: r.left + r.width / 2, y1: r.top + r.height / 2, s1: r.width / big };
       inkManta.style.width = `${big}px`;
       line.style.top = `${m.y0 + (big * RATIO) / 2 + 30}px`;
       last = "";
     };
+    // fold the stage away and give the cover back its painting; the page is shifted by exactly the height removed,
+    // so the report under the reader's eyes stays put
+    const settle = (fade) => {
+      removeEventListener("scroll", request);
+      removeEventListener("resize", onResize);
+      try { sessionStorage.setItem(PLAYED, "1"); } catch { /* private mode: it simply plays again next load */ }
+      const before = sheet ? sheet.getBoundingClientRect().top : 0;
+      if (fade) cover.classList.add("is-settling");
+      stage.classList.remove("is-live");
+      [words, cue, coverArt, inkManta, line, brandMark].forEach((el) => el.removeAttribute("style"));
+      const after = sheet ? sheet.getBoundingClientRect().top : 0;
+      scrollTo({ top: scrollY + (after - before), behavior: "instant" });
+    };
     const draw = () => {
       pending = false;
-      const p = clamp((scrollY - m.start) / m.run);
+      const y = scrollY, goingUp = y < lastY;
+      lastY = y;
+      const p = clamp((y - m.start) / m.run);
+      if (p >= 1) landed = true;
+      if (landed && y >= m.sheetTop) return settle(false);   // the cover is out of sight: fold it away unseen
+      if (landed && goingUp) return settle(true);             // heading back up: the painting fades back in, no replay
       const key = p.toFixed(4);
       if (key === last) return;
       last = key;
@@ -98,19 +125,19 @@
       // 3. the engraving appears large where the painting was, then flies up and lands on the header logo
       const appear = out(clamp((p - 0.1) / 0.28));
       const fly = inOut(clamp((p - 0.58) / 0.34));
-      const landed = fly > 0.97;
+      const home = fly > 0.97;
       const cx = mix(m.x0, m.x1, fly), cy = mix(m.y0, m.y1, fly) + 12 * (1 - appear);
       inkManta.style.transform = `translate3d(${cx - m.big / 2}px, ${cy - (m.big * RATIO) / 2}px, 0) scale(${mix(1, m.s1, fly)})`;
-      inkManta.style.opacity = String(landed ? 0 : appear);
-      brandMark.style.opacity = p > 0.1 && !landed ? "0" : "";
+      inkManta.style.opacity = String(home ? 0 : appear);
+      brandMark.style.opacity = p > 0.1 && !home ? "0" : "";
       // 4. the tagline settles under the engraving, and clears before it flies
       line.style.opacity = String(clamp((p - 0.32) / 0.14) * (1 - clamp((p - 0.56) / 0.08)));
     };
-    let pending = false;
     const request = () => { if (!pending) { pending = true; requestAnimationFrame(draw); } };
+    const onResize = () => { measure(); request(); };
     addEventListener("scroll", request, { passive: true });
-    addEventListener("resize", () => { measure(); request(); });
-    if (document.fonts) document.fonts.ready.then(() => { measure(); request(); });
+    addEventListener("resize", onResize);
+    if (document.fonts) document.fonts.ready.then(() => { if (stage.classList.contains("is-live")) onResize(); });
     measure();
     draw();
   }
