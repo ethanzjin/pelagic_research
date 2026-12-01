@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
   <link rel="stylesheet" href="assets/css/strata.css?v=20261201a">
+  <link rel="stylesheet" href="assets/css/route.css?v=20261201c">
   <link rel="stylesheet" href="assets/css/legacy.css?v=20261129a">
   <link rel="stylesheet" href="assets/css/painted.css?v=20261201b">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
@@ -59,8 +60,58 @@
         </dl>
       </div>
     </section>
-    <section class="strata n6" style="--n:6;--pos:50% 45%" data-reveal>
-      <div class="wrap"><div class="head"><h2>What goes into a report</h2></div><ol class="strata-steps"><li style="--k:0"><span class="strata-num">I</span><h3>Summary</h3><p>The rating, the 12-month price target and the investment case, all on the first page.</p></li><li style="--k:1"><span class="strata-num">II</span><h3>Business model</h3><p>How the company makes money, and how steady those earnings are.</p></li><li style="--k:2"><span class="strata-num">III</span><h3>The case</h3><p>The sections that build the thesis. These change with the company, since every thesis rests on different things, such as what drives growth, a policy advantage, the competition or the order book. Each section tests one part of the argument.</p></li><li style="--k:3"><span class="strata-num">IV</span><h3>Financials</h3><p>Our forecasts for revenue, earnings and cash flow, and what is really driving them. Where it helps, we compare them with consensus.</p></li><li style="--k:4"><span class="strata-num">V</span><h3>Valuation</h3><p>Multiples, and a discounted cash flow where it helps, with bull, base and bear cases behind the price target.</p></li><li style="--k:5"><span class="strata-num">VI</span><h3>Risks</h3><p>What could break the thesis, and how badly each risk would hurt it.</p></li></ol><p class="note">Not every report needs every section, so a report only covers what matters for that company. Each section opens with the question it answers, and every figure is cited to a numbered list of sources at the end.</p></div>
+    <section class="route-steps" data-route style="--n:6">
+      <div class="wrap">
+        <div class="route-head" data-reveal><h2>What goes into a report</h2></div>
+        <div class="route-run">
+          <div class="route-pin">
+            <div class="route-grid">
+              <div class="route-side">
+                <p class="route-eyebrow">Inside a report</p>
+                <h2 class="route-title" aria-hidden="true">What goes into a report</h2>
+                <div class="route-line" aria-hidden="true">
+                  <svg viewBox="0 0 500 64" preserveAspectRatio="none" focusable="false"><path class="track" d="M8,40 C90,8 160,8 170,30 S250,58 330,30 S430,6 492,30"/><path class="done" d="M8,40 C90,8 160,8 170,30 S250,58 330,30 S430,6 492,30"/></svg>
+                  <ol class="route-stops"></ol>
+                </div>
+                <ol class="route-list">
+                <li class="route-step" data-label="Summary">
+                  <span class="route-count"><b>01</b> / 06</span><h3>Summary</h3>
+                  <p>The rating, the 12-month price target and the investment case, all on the first page.</p>
+                  <div class="route-panel" aria-hidden="true"><p class="route-tag">Front page &middot; ORA</p><div class="route-rating"><span class="route-badge">Hold</span><span><small>12-month target</small><b>$91.51</b></span><span><small>Upside</small><b>+7.54%</b></span></div><p class="route-note">The call and the case, before anything else.</p></div>
+                </li>
+                <li class="route-step" data-label="Business">
+                  <span class="route-count"><b>02</b> / 06</span><h3>Business model</h3>
+                  <p>How the company makes money, and how steady those earnings are.</p>
+                  <div class="route-panel" aria-hidden="true"><p class="route-tag">Segments &middot; ORA</p><ul class="route-files"><li><b>01</b>Electricity</li><li><b>02</b>Product</li><li><b>03</b>Energy storage</li></ul><p class="route-note">Where the money comes from, and how steady it is.</p></div>
+                </li>
+                <li class="route-step" data-label="Case">
+                  <span class="route-count"><b>03</b> / 06</span><h3>The case</h3>
+                  <p>The sections that build the thesis. These change with the company, since every thesis rests on different things, such as what drives growth, a policy advantage, the competition or the order book. Each section tests one part of the argument.</p>
+                  <div class="route-panel" aria-hidden="true"><p class="route-tag">Thesis &middot; ORA</p><ol class="route-lines"><li>Repricing is real, but it arrives too late.</li><li>Plant build-out keeps free cash flow negative until 2030.</li><li>Storage diversifies earnings, but 2026 margins look hard to repeat.</li></ol><p class="route-note">Each section tests one part of the argument.</p></div>
+                </li>
+                <li class="route-step" data-label="Financials">
+                  <span class="route-count"><b>04</b> / 06</span><h3>Financials</h3>
+                  <p>Our forecasts for revenue, earnings and cash flow, and what is really driving them. Where it helps, we compare them with consensus.</p>
+                  <div class="route-panel" aria-hidden="true"><p class="route-tag">Forecasts &middot; ORA</p><dl class="route-kv"><div><dt>Capex, 2026</dt><dd>about $675M</dd></div><div><dt>Net debt</dt><dd>$2.9B &rarr; $3.5B by 2030</dd></div><div><dt>Free cash flow</dt><dd>positive from 2030</dd></div></dl><p class="route-note">What is really driving the numbers.</p></div>
+                </li>
+                <li class="route-step" data-label="Valuation">
+                  <span class="route-count"><b>05</b> / 06</span><h3>Valuation</h3>
+                  <p>Multiples, and a discounted cash flow where it helps, with bull, base and bear cases behind the price target.</p>
+                  <div class="route-panel" aria-hidden="true"><p class="route-tag">Valuation &middot; ORA</p><div class="route-range"><span class="bar"></span><span class="price" style="left:44.2%"></span><span class="target" style="left:50.8%"></span></div><div class="route-labels"><span>Bear<br><b>$45.18</b></span><span>Target<br><b>$91.51</b></span><span>Bull<br><b>$136.52</b></span></div><p class="route-note">Bull, base and bear cases behind the target.</p></div>
+                </li>
+                <li class="route-step" data-label="Risks">
+                  <span class="route-count"><b>06</b> / 06</span><h3>Risks</h3>
+                  <p>What could break the thesis, and how badly each risk would hurt it.</p>
+                  <div class="route-panel" aria-hidden="true"><p class="route-tag">Key risks &middot; ORA</p><dl class="route-kv is-risks"><div><dt>Execution and guidance misses</dt><dd>High</dd></div><div><dt>Higher rates and financing costs</dt><dd>Medium-high</dd></div><div><dt>Storage margins normalize</dt><dd>Medium</dd></div><div><dt>Faster repricing</dt><dd>Upside</dd></div></dl><p class="route-note">How badly each would hurt the thesis.</p></div>
+                </li>
+                </ol>
+              </div>
+              <div class="route-frame" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <p class="route-after">Not every report needs every section, so a report only covers what matters for that company. Each section opens with the question it answers, and every figure is cited to a numbered list of sources at the end.</p>
+      </div>
     </section>
     <section class="block" style="padding-top:clamp(56px,7vw,104px)">
       <div class="wrap">
@@ -124,6 +175,6 @@
 </footer>
 <script src="assets/js/reports.js?v=20261129b"></script>
 <script src="assets/js/site.js?v=20261129b"></script>
-<script src="assets/js/painted.js?v=20261201j"></script>
+<script src="assets/js/painted.js?v=20261201k"></script>
 </body>
 </html>

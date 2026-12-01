@@ -1,0 +1,115 @@
+/* Route steps: a step list shown as a route. On wide screens (painted.js adds .is-live) the section pins while the
+   reader scrolls through it: a gently curved ink line with a stop per step fills in, one step's words show at a time,
+   and a paper panel beside them shows the work that step produces. On phones, without the script, or with reduced
+   motion, it is a plain stacked list: each step with its panel beneath it.
+   Markup: section[data-route] > .wrap > .route-head, .route-run > .route-pin > .route-grid > (.route-side, .route-frame);
+   each li.route-step carries data-label (the stop's name) and its own .route-panel. Used on the homepage. */
+
+.route-steps { position: relative; padding-block: clamp(72px, 9vw, 120px); color: #16181d; }
+.route-steps h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.05; letter-spacing: -.015em; margin: 0; }
+.route-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; padding-bottom: 20px; border-bottom: 1px solid #16181d; }
+.route-steps .more { color: #16181d; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(22, 24, 29, .3); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .route-steps .more:hover { text-decoration-color: currentColor; } }
+
+/* ---------- the stacked list (phones, no script, reduced motion) ---------- */
+.route-eyebrow, .route-title, .route-line, .route-more, .route-frame { display: none; }
+.route-list { list-style: none; margin: clamp(28px, 3.4vw, 40px) 0 0; padding: 0; display: grid; gap: 44px; }
+.route-count { display: block; font: 500 .78rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .08em; color: #625f57; }
+.route-count b { color: #16181d; font-weight: 600; }
+.route-step h3 { margin: 10px 0 0; font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 2.2rem); line-height: 1.1; letter-spacing: -.01em; }
+.route-step p { margin: 10px 0 0; max-width: 32em; font-size: 1rem; line-height: 1.65; color: #3a3c42; text-wrap: pretty; }
+.route-step > .route-panel { position: relative; margin-top: 18px; min-height: 220px; }
+
+/* ---------- the work panels: paper, ink, a small label, a note at the foot ---------- */
+.route-panel { padding: clamp(24px, 3.2vw, 40px) clamp(22px, 3.2vw, 40px) clamp(56px, 6vw, 72px); background: #fffefb; border: 1px solid rgba(22, 24, 29, .45); border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(22, 24, 29, .05), 0 26px 46px -34px rgba(22, 24, 29, .5); }
+.route-tag { margin: 0 0 20px; font-size: .7rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #625f57; }
+.route-note { position: absolute; left: clamp(22px, 3.2vw, 40px); right: clamp(22px, 3.2vw, 40px); bottom: clamp(20px, 2.6vw, 30px); margin: 0;
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 1rem; color: #3a3c42; }
+/* 1. a short screening list, the chosen company circled in pen */
+.route-watch { width: 100%; border-collapse: collapse; font-size: .98rem; }
+.route-watch th { text-align: left; padding: 0 0 12px; border-bottom: 1px solid #16181d; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #625f57; }
+.route-watch td { padding: 14px 0; border-bottom: 1px solid rgba(22, 24, 29, .12); }
+.route-watch td:first-child { width: 22%; font: 600 .9rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .04em; }
+.route-watch .is-pick td { font-weight: 600; }
+.route-watch .is-pick td:first-child { position: relative; }
+.route-watch .is-pick td:first-child::before { content: ""; position: absolute; left: -10px; top: 50%; width: 58px; height: 34px; margin-top: -17px;
+  border: 1.5px solid #16181d; border-radius: 50%; transform: rotate(-4deg); }
+/* 2. the sources */
+.route-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.route-files li { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border: 1px solid rgba(22, 24, 29, .12); border-radius: 3px; background: #fdfcf9; font-size: .98rem; color: #3a3c42; }
+.route-files b { min-width: 3.4em; font: 600 .78rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .06em; color: #16181d; }
+/* 3. the valuation range: bear to bull, the price as a dot, the target as a red tick */
+.route-range { position: relative; height: 34px; margin-top: 36px; }
+.route-range .bar { position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: #16181d; }
+.route-range .bar::before, .route-range .bar::after { content: ""; position: absolute; top: -6px; width: 1.5px; height: 14px; background: #16181d; }
+.route-range .bar::before { left: 0; }
+.route-range .bar::after { right: 0; }
+.route-range .price { position: absolute; top: 10px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #16181d; }
+.route-range .target { position: absolute; top: 4px; width: 2px; height: 26px; margin-left: -1px; background: #b4472e; }
+.route-labels { display: flex; justify-content: space-between; margin-top: 14px; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: #625f57; }
+.route-labels b { display: inline-block; margin-top: 6px; font: 500 1.25rem/1 "Newsreader", Georgia, serif; letter-spacing: 0; text-transform: none; color: #16181d; }
+.route-labels span:nth-child(2) { text-align: center; }
+.route-labels span:last-child { text-align: right; }
+/* 4. the finished tear sheet */
+.route-panel.is-sheet { display: grid; place-items: center; padding: 18px; background: #f6f3ec; }
+.route-panel.is-sheet img { display: block; width: auto; max-width: 100%; height: auto; max-height: 360px; box-shadow: 0 10px 30px -16px rgba(22, 24, 29, .5); }
+
+/* ---------- pinned (wide screens with the script): the route ---------- */
+.route-steps.is-live .route-head { display: none; }
+.route-steps.is-live .route-run { position: relative; height: calc(100vh + (var(--n, 4) - 1) * 55vh); }
+.route-steps.is-live .route-pin { position: sticky; top: var(--nav-h, 72px); height: calc(100vh - var(--nav-h, 72px)); display: grid; align-content: center; }
+.route-steps.is-live .route-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+.route-steps.is-live .route-eyebrow { display: block; margin: 0; font: 500 .72rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: #625f57; }
+.route-steps.is-live .route-title { display: block; margin: 14px 0 36px; font-size: clamp(2.2rem, 3.6vw, 3.1rem); line-height: 1.04; }
+.route-steps.is-live .route-more { display: inline-block; margin-top: 8px; }
+/* the line and its stops */
+.route-steps.is-live .route-line { display: block; position: relative; height: 92px; }
+.route-line svg { position: absolute; inset: 0; width: 100%; height: 64px; overflow: visible; }
+.route-line .track { fill: none; stroke: rgba(22, 24, 29, .2); stroke-width: 1.25; }
+.route-line .done { fill: none; stroke: #16181d; stroke-width: 1.5; transition: stroke-dashoffset 600ms cubic-bezier(.23, 1, .32, 1); }
+.route-stops { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
+.route-stops li { position: absolute; transform: translate(-50%, -50%); }
+.route-stops button { display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.route-stops button:focus-visible { outline: 2px solid #16181d; outline-offset: 0; }
+.route-stops .dot { width: 11px; height: 11px; border-radius: 50%; background: #fdfcf9; border: 1.5px solid rgba(22, 24, 29, .45);
+  transition: background-color 300ms ease, border-color 300ms ease, transform 300ms cubic-bezier(.23, 1, .32, 1); }
+.route-stops .is-done .dot { background: #16181d; border-color: #16181d; }
+.route-stops .is-on .dot { background: #16181d; border-color: #16181d; transform: scale(1.35); box-shadow: 0 0 0 5px rgba(22, 24, 29, .08); }
+.route-stops .lab { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: .66rem; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase; color: #625f57; pointer-events: none; transition: color 300ms ease; }
+.route-stops .is-on .lab, .route-stops .is-done .lab { color: #16181d; }
+/* one step's words at a time */
+.route-steps.is-live .route-list { position: relative; display: block; margin-top: 36px; min-height: 12rem; }
+.route-steps.is-live .route-step { position: absolute; left: 0; top: 0; max-width: 30em; opacity: 0; transform: translateY(10px); pointer-events: none;
+  transition: opacity 380ms ease, transform 480ms cubic-bezier(.23, 1, .32, 1); }
+.route-steps.is-live .route-step.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.route-steps.is-live .route-step h3 { margin-top: 14px; font-size: clamp(1.9rem, 2.8vw, 2.5rem); line-height: 1.08; }
+.route-steps.is-live .route-step p { margin-top: 14px; font-size: 1.04rem; }
+/* the panel frame: the step's panel crossfades in */
+.route-steps.is-live .route-frame { display: block; position: relative; aspect-ratio: 4 / 3; }
+.route-frame .route-panel { position: absolute; inset: 0; margin: 0; opacity: 0; transform: translateY(8px);
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(.23, 1, .32, 1); }
+.route-frame .route-panel.is-on { opacity: 1; transform: none; }
+.route-frame .route-panel.is-sheet img { position: absolute; top: 18px; bottom: 18px; left: 50%; height: calc(100% - 36px); width: auto; max-width: none; max-height: none; transform: translateX(-50%); }
+
+/* ---------- more panel types (Methodology) ---------- */
+/* the front page: rating, target and upside */
+.route-rating { display: flex; align-items: center; gap: clamp(20px, 3vw, 40px); margin-top: 8px; }
+.route-badge { padding: 8px 14px; border: 1.5px solid #8a6d1f; color: #8a6d1f; font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.route-rating small { display: block; font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #625f57; }
+.route-rating b { display: block; margin-top: 6px; font: 500 1.9rem/1 "Newsreader", Georgia, serif; color: #16181d; }
+/* the thesis: numbered lines */
+.route-lines { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 12px; font-family: "Newsreader", Georgia, serif; font-size: 1.15rem; line-height: 1.35; color: #16181d; }
+.route-lines li::marker { font-style: italic; color: #625f57; }
+/* figures and risks: label and value rows */
+.route-kv { margin: 0; display: grid; }
+.route-kv div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(22, 24, 29, .12); }
+.route-kv div:first-child { border-top: 1px solid #16181d; }
+.route-kv dt { color: #3a3c42; }
+.route-kv dd { margin: 0; font-weight: 600; color: #16181d; text-align: right; }
+.route-kv.is-risks dd { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; }
+/* a closing note under the route */
+.route-after { margin: clamp(28px, 3.4vw, 40px) 0 0; max-width: 46em; color: #3a3c42; text-wrap: pretty; }
+/* the page sheet clips rather than hides its overflow, so the pinned panel can stick inside it */
+.sheet:has([data-route]) { overflow: clip; }
