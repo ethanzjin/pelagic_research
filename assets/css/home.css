@@ -396,3 +396,5 @@ html:has(.nav.open) { overflow: hidden; }
 .stage.is-live .cover.is-ready .cover-art .base { filter: none; animation: focus 1400ms var(--ease-out) both; }
 /* the report starts rising while the manta is still flying, so there is no empty screen after it lands */
 .stage.is-live + .sheet { box-shadow: none; margin-top: -35vh; }
+/* after the sequence has played, heading back up: the painting and the words fade back in instead of replaying */
+.cover.is-settling .cover-art, .cover.is-settling .cover-text, .cover.is-settling .cue { animation: fade-in 700ms ease both; }
