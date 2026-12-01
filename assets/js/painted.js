@@ -6,7 +6,7 @@
    - the banner painting fading in once it has loaded
    - the header turning to paper once the painting has scrolled away
    - once-only section reveals
-   - the homepage cover's scroll: the painting gives way to the engraved manta, which lands on the logo
+   - the homepage cover's scroll: the painting gives way to the engraved manta plate, which then fades away
    - the homepage cover's drift pausing while it is off screen
    - the sliding underline under the research filters
    - the "Copy email" confirmation on the contact page
@@ -63,8 +63,8 @@
   /* ---------- leaving the cover (homepage): the first scroll down plays a short sequence set as a natural-history
      plate, and the page holds still while it plays (as on aldaron.com), so it is seen in full however hard the reader
      scrolls. The words lift away and the painting fades into the paper while the engraved manta inks on, with a
-     dictionary entry for "pelagic" beneath it; then the manta swims up and lands on the header logo, the page is let
-     go, and it glides down to the latest report. The styles live in home.css (.is-playing, .is-flying). It plays once
+     dictionary entry for "pelagic" beneath it; then the plate fades away (the logo stays put in the header), the
+     page is let go, and it glides down to the latest report. The styles live in home.css (.is-playing, .is-leaving). It plays once
      per visit: once the cover is out of sight it gets its painting back, so scrolling up shows the painting, and later
      loads in the same browser session skip it. Without this script (or with reduced motion) the cover is an ordinary
      first screen. ---------- */
@@ -82,7 +82,7 @@
     const latest = document.getElementById("latest-section") || sheet;
     const RATIO = 582 / 1200;  // the engraving's height to width
     const HOLD = 2300;         // ms the plate shows before the manta swims off
-    const SWIM = 1000;         // ms, matches the swim transitions in home.css
+    const FADE = 700;          // ms, matches the fade-out in home.css
     const SAFETY = 6000;       // ms: the page is always let go by then, whatever happens
     const DOWN_KEYS = ["ArrowDown", "PageDown", "End", " ", "Spacebar"];
     let big = 0, phase = "waiting", touchY = null;
@@ -96,7 +96,7 @@
       caption.style.top = `${cy + (big * RATIO) / 2 + 28}px`;
     };
     // ---- holding the page still while it plays
-    const held = () => phase === "playing" || phase === "flying";
+    const held = () => phase === "playing" || phase === "leaving";
     const block = (e) => { if (held()) e.preventDefault(); };
     const hold = (on) => { root.style.overflow = on ? "hidden" : ""; };
     // ---- the cover gets its painting back once it is out of sight, so scrolling up later shows the painting
@@ -105,7 +105,7 @@
       if (fade) cover.classList.add("is-settling");
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);
-      [stage, cover].forEach((el) => el.classList.remove("is-playing", "is-flying"));
+      [stage, cover].forEach((el) => el.classList.remove("is-playing", "is-leaving"));
       stage.classList.remove("is-live");
       [swim, rise, inkManta, caption, brandMark].forEach((el) => el.removeAttribute("style"));
     };
@@ -113,32 +113,26 @@
       if (phase === "released" || phase === "done") return;
       phase = "released";
       hold(false);
-      brandMark.style.opacity = "";
       try { sessionStorage.setItem(PLAYED, "1"); } catch { /* private mode: it simply plays again next load */ }
       const nav = parseFloat(getComputedStyle(root).getPropertyValue("--nav-h")) || 72;
       scrollTo({ top: latest.getBoundingClientRect().top + scrollY - nav, behavior: "smooth" });
     };
-    const fly = () => {
+    const leave = () => {      // the manta and its caption fade away together, then the page is let go
       if (phase !== "playing") return;
-      phase = "flying";
-      const r = brandMark.getBoundingClientRect(); // the header is fixed, so this is where it lands
-      [stage, cover].forEach((el) => el.classList.add("is-flying"));
-      swim.style.translate = `${r.left + r.width / 2 - big / 2}px 0`;
-      rise.style.translate = `0 ${r.top + r.height / 2 - (big * RATIO) / 2}px`;
-      inkManta.style.scale = String(r.width / big);
-      setTimeout(release, SWIM); // the logo takes over the moment the manta arrives on it
+      phase = "leaving";
+      [stage, cover].forEach((el) => el.classList.add("is-leaving"));
+      setTimeout(release, FADE);
     };
     const play = () => {
       if (phase !== "waiting") return;
       phase = "playing";
       hold(true);
       if (scrollY) scrollTo({ top: 0, behavior: "instant" });
-      brandMark.style.opacity = "0";
       // the page is held at the top, so the header would stay white for the painting: put it on paper now
       document.querySelector(".site-header").classList.add("on-paper");
       place();
       [stage, cover].forEach((el) => el.classList.add("is-playing"));
-      setTimeout(fly, HOLD);
+      setTimeout(leave, HOLD);
       setTimeout(release, SAFETY);
     };
     // ---- what starts it: a scroll down by wheel, touch or keyboard (or the scrollbar, caught by the scroll event)
