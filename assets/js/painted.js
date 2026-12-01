@@ -51,14 +51,13 @@
     setTimeout(start, 3000);
   }
 
-  /* ---------- scrolling from the cover (homepage): the words lift away, the painting fades into the paper
-     while the engraved manta appears in its place, then the manta flies up and lands on the header logo.
-     It plays once per visit: after the manta lands, the stage folds away (the page is shifted so nothing on
-     screen moves) and the cover goes back to an ordinary painted first screen, so scrolling back up shows the
-     painting instead of replaying, and later loads in the same browser session skip it entirely.
-     The cover is pinned inside .stage, which is only made tall here, so without this script (or with reduced
-     motion) the cover is an ordinary first screen. Kept light: sizes and positions are measured once (and on
-     resize), and each scroll frame only changes opacity and transform. ---------- */
+  /* ---------- leaving the cover (homepage): the first scroll starts a short timed sequence. The words lift away and
+     the painting fades into the paper while the engraved manta appears with the tagline; it holds a moment, then flies
+     up and lands on the header logo. Timed rather than tied to scroll distance, so it is seen however fast the reader
+     scrolls; the styles live in home.css (.is-playing, .is-flying). It plays once per visit: afterwards the stage folds
+     away (the page is shifted so nothing on screen moves), scrolling back up shows the painting instead of replaying,
+     and later loads in the same browser session skip it. Without this script (or with reduced motion) the cover is an
+     ordinary first screen. ---------- */
   const stage = document.querySelector(".stage");
   const inkManta = stage && stage.querySelector(".ink-manta");
   const brandMark = document.querySelector(".site-header .brand img");
@@ -66,80 +65,74 @@
   const playedThisSession = () => { try { return sessionStorage.getItem(PLAYED) === "1"; } catch { return false; } };
   if (cover && inkManta && brandMark && !playedThisSession() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     stage.classList.add("is-live");
-    const coverArt = cover.querySelector(".cover-art");
-    const words = cover.querySelector(".cover-text");
-    const cue = cover.querySelector(".cue");
     const line = stage.querySelector(".manta-line");
     const sheet = stage.nextElementSibling;
-    const RATIO = 582 / 1200; // the engraving's height to width
-    const clamp = (v) => Math.min(1, Math.max(0, v));
-    const out = (t) => 1 - Math.pow(1 - t, 3);
-    const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const mix = (a, b, t) => a + (b - a) * t;
-    let m = null;        // measurements
-    let last = "";       // the last state drawn, so a frame that changes nothing writes nothing
-    let landed = false;  // the manta has reached the logo at least once
-    let lastY = scrollY;
-    let pending = false;
-    const measure = () => {
+    const RATIO = 582 / 1200;  // the engraving's height to width
+    const HOLD = 1500;         // ms from the start until the manta flies, unless the report is about to reach it
+    const FLIGHT = 900;        // ms, a little longer than the flight transition, so it has landed
+    const START_AT = 12;       // px of scrolling that starts it
+    let big = 0, phase = "waiting", lastY = scrollY;
+    const place = () => {      // the engraving sits large in the middle, with the tagline beneath
       const vw = root.clientWidth, vh = innerHeight;
-      const big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.42, 640);
-      const r = brandMark.getBoundingClientRect(); // the header is fixed, so this holds while scrolling
-      m = { vh, big, start: stage.offsetTop, run: stage.offsetHeight - vh, sheetTop: sheet ? sheet.offsetTop : Infinity,
-            x0: vw / 2, y0: vh * 0.44, x1: r.left + r.width / 2, y1: r.top + r.height / 2, s1: r.width / big };
+      big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.42, 640);
       inkManta.style.width = `${big}px`;
-      line.style.top = `${m.y0 + (big * RATIO) / 2 + 30}px`;
-      last = "";
+      inkManta.style.transform = `translate3d(${vw / 2 - big / 2}px, ${vh * 0.44 - (big * RATIO) / 2 + (phase === "waiting" ? 14 : 0)}px, 0)`;
+      line.style.top = `${vh * 0.44 + (big * RATIO) / 2 + 30}px`;
     };
-    // fold the stage away and give the cover back its painting; the page is shifted by exactly the height removed,
-    // so the report under the reader's eyes stays put
+    // fold the stage away and give the cover back its painting; the page is shifted by exactly the height removed
     const settle = (fade) => {
-      removeEventListener("scroll", request);
+      phase = "done";
+      removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);
       try { sessionStorage.setItem(PLAYED, "1"); } catch { /* private mode: it simply plays again next load */ }
       const before = sheet ? sheet.getBoundingClientRect().top : 0;
       if (fade) cover.classList.add("is-settling");
+      cover.classList.remove("is-playing", "is-flying");
       stage.classList.remove("is-live");
-      [words, cue, coverArt, inkManta, line, brandMark].forEach((el) => el.removeAttribute("style"));
+      [inkManta, line, brandMark].forEach((el) => el.removeAttribute("style"));
       const after = sheet ? sheet.getBoundingClientRect().top : 0;
       scrollTo({ top: scrollY + (after - before), behavior: "instant" });
     };
-    const draw = () => {
-      pending = false;
+    const fly = () => {
+      if (phase !== "playing") return;
+      phase = "flying";
+      const r = brandMark.getBoundingClientRect(); // the header is fixed, so this is where it lands
+      cover.classList.add("is-flying");
+      inkManta.style.transform = `translate3d(${r.left + r.width / 2 - big / 2}px, ${r.top + r.height / 2 - (big * RATIO) / 2}px, 0) scale(${r.width / big})`;
+      setTimeout(() => {
+        phase = "landed";
+        brandMark.style.opacity = "";
+        if (sheet && sheet.getBoundingClientRect().top <= 0) settle(false);
+      }, FLIGHT);
+    };
+    const play = () => {
+      phase = "playing";
+      brandMark.style.opacity = "0";
+      place();
+      cover.classList.add("is-playing");
+      const flyAt = performance.now() + HOLD;
+      // fly early if the reader has already scrolled the report up towards the engraving
+      const watch = () => {
+        if (phase !== "playing") return;
+        const reportNear = sheet && sheet.getBoundingClientRect().top < innerHeight * 0.44 + (big * RATIO) / 2 + 80;
+        if (performance.now() >= flyAt || reportNear) fly(); else requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    };
+    const onScroll = () => {
       const y = scrollY, goingUp = y < lastY;
       lastY = y;
-      const p = clamp((y - m.start) / m.run);
-      if (p >= 1) landed = true;
-      if (landed && y >= m.sheetTop) return settle(false);   // the cover is out of sight: fold it away unseen
-      if (landed && goingUp) return settle(true);             // heading back up: the painting fades back in, no replay
-      const key = p.toFixed(4);
-      if (key === last) return;
-      last = key;
-      // 1. the words lift away first, and stop taking clicks once gone
-      const w = clamp(p / 0.16);
-      words.style.opacity = cue.style.opacity = String(1 - w);
-      words.style.visibility = cue.style.visibility = w >= 1 ? "hidden" : "";
-      words.style.transform = w ? `translate3d(0, ${-40 * w}px, 0)` : "";
-      // 2. the painting fades into the paper
-      coverArt.style.opacity = String(1 - out(clamp(p / 0.4)));
-      // 3. the engraving appears large where the painting was, then flies up and lands on the header logo
-      const appear = out(clamp((p - 0.1) / 0.28));
-      const fly = inOut(clamp((p - 0.58) / 0.34));
-      const home = fly > 0.97;
-      const cx = mix(m.x0, m.x1, fly), cy = mix(m.y0, m.y1, fly) + 12 * (1 - appear);
-      inkManta.style.transform = `translate3d(${cx - m.big / 2}px, ${cy - (m.big * RATIO) / 2}px, 0) scale(${mix(1, m.s1, fly)})`;
-      inkManta.style.opacity = String(home ? 0 : appear);
-      brandMark.style.opacity = p > 0.1 && !home ? "0" : "";
-      // 4. the tagline settles under the engraving, and clears before it flies
-      line.style.opacity = String(clamp((p - 0.32) / 0.14) * (1 - clamp((p - 0.56) / 0.08)));
+      if (phase === "waiting" && y > START_AT) play();
+      else if (phase === "landed") {
+        if (sheet && sheet.getBoundingClientRect().top <= 0) settle(false); // the cover is out of sight: fold it away unseen
+        else if (goingUp) settle(true);                                     // heading back up: the painting fades back in
+      }
     };
-    const request = () => { if (!pending) { pending = true; requestAnimationFrame(draw); } };
-    const onResize = () => { measure(); request(); };
-    addEventListener("scroll", request, { passive: true });
+    const onResize = () => { if (phase === "waiting" || phase === "playing") place(); };
+    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onResize);
-    if (document.fonts) document.fonts.ready.then(() => { if (stage.classList.contains("is-live")) onResize(); });
-    measure();
-    draw();
+    place();
+    if (scrollY > START_AT) play(); // a reload part-way down the page
   }
 
   /* ---------- header: clear over the painting at the very top, on paper as soon as the page moves,
