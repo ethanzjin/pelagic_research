@@ -51,33 +51,38 @@
     setTimeout(start, 3000);
   }
 
-  /* ---------- leaving the cover (homepage): the first scroll starts a short timed sequence. The words lift away and
-     the painting fades into the paper while the engraved manta appears with the tagline; it holds a moment, then flies
-     up and lands on the header logo. Timed rather than tied to scroll distance, so it is seen however fast the reader
-     scrolls; the styles live in home.css (.is-playing, .is-flying). It plays once per visit: afterwards the stage folds
-     away (the page is shifted so nothing on screen moves), scrolling back up shows the painting instead of replaying,
-     and later loads in the same browser session skip it. Without this script (or with reduced motion) the cover is an
-     ordinary first screen. ---------- */
+  /* ---------- leaving the cover (homepage): the first scroll starts a short timed sequence, set as a natural-history
+     plate. The words lift away and the painting fades into the paper while the engraved manta inks on, with a
+     dictionary entry for "pelagic" beneath it; it holds long enough to read, then swims up in a banking arc and lands
+     on the header logo. Timed rather than tied to scroll distance, so it is seen however fast the reader scrolls; the
+     styles live in home.css (.is-playing, .is-flying). It plays once per visit: afterwards the stage folds away (the
+     page is shifted so nothing on screen moves), scrolling back up shows the painting instead of replaying, and later
+     loads in the same browser session skip it. Without this script (or with reduced motion) the cover is an ordinary
+     first screen. ---------- */
   const stage = document.querySelector(".stage");
-  const inkManta = stage && stage.querySelector(".ink-manta");
+  const swim = stage && stage.querySelector(".ink-swim");
   const brandMark = document.querySelector(".site-header .brand img");
   const PLAYED = "pr-cover-played";
   const playedThisSession = () => { try { return sessionStorage.getItem(PLAYED) === "1"; } catch { return false; } };
-  if (cover && inkManta && brandMark && !playedThisSession() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (cover && swim && brandMark && !playedThisSession() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     stage.classList.add("is-live");
-    const line = stage.querySelector(".manta-line");
+    const rise = swim.querySelector(".ink-rise");
+    const inkManta = swim.querySelector(".ink-manta");
+    const caption = stage.querySelector(".plate-caption");
     const sheet = stage.nextElementSibling;
     const RATIO = 582 / 1200;  // the engraving's height to width
-    const HOLD = 1500;         // ms from the start until the manta flies, unless the report is about to reach it
-    const FLIGHT = 900;        // ms, a little longer than the flight transition, so it has landed
+    const HOLD = 2300;         // ms from the start until the manta swims off, unless the report is about to reach it
+    const FLIGHT = 1050;       // ms, a little longer than the swim, so it has landed
     const START_AT = 12;       // px of scrolling that starts it
     let big = 0, phase = "waiting", lastY = scrollY;
-    const place = () => {      // the engraving sits large in the middle, with the tagline beneath
+    const place = () => {      // the engraving sits large, a little above the middle, with the plate caption beneath
       const vw = root.clientWidth, vh = innerHeight;
-      big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.42, 640);
+      big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.4, 600);
+      const cy = vh * 0.4;
       inkManta.style.width = `${big}px`;
-      inkManta.style.transform = `translate3d(${vw / 2 - big / 2}px, ${vh * 0.44 - (big * RATIO) / 2 + (phase === "waiting" ? 14 : 0)}px, 0)`;
-      line.style.top = `${vh * 0.44 + (big * RATIO) / 2 + 30}px`;
+      swim.style.translate = `${vw / 2 - big / 2}px 0`;
+      rise.style.translate = `0 ${cy - (big * RATIO) / 2}px`;
+      caption.style.top = `${cy + (big * RATIO) / 2 + 28}px`;
     };
     // fold the stage away and give the cover back its painting; the page is shifted by exactly the height removed
     const settle = (fade) => {
@@ -89,7 +94,7 @@
       if (fade) cover.classList.add("is-settling");
       cover.classList.remove("is-playing", "is-flying");
       stage.classList.remove("is-live");
-      [inkManta, line, brandMark].forEach((el) => el.removeAttribute("style"));
+      [swim, rise, inkManta, caption, brandMark].forEach((el) => el.removeAttribute("style"));
       const after = sheet ? sheet.getBoundingClientRect().top : 0;
       scrollTo({ top: scrollY + (after - before), behavior: "instant" });
     };
@@ -98,7 +103,9 @@
       phase = "flying";
       const r = brandMark.getBoundingClientRect(); // the header is fixed, so this is where it lands
       cover.classList.add("is-flying");
-      inkManta.style.transform = `translate3d(${r.left + r.width / 2 - big / 2}px, ${r.top + r.height / 2 - (big * RATIO) / 2}px, 0) scale(${r.width / big})`;
+      swim.style.translate = `${r.left + r.width / 2 - big / 2}px 0`;
+      rise.style.translate = `0 ${r.top + r.height / 2 - (big * RATIO) / 2}px`;
+      inkManta.style.scale = String(r.width / big);
       setTimeout(() => {
         phase = "landed";
         brandMark.style.opacity = "";
@@ -111,10 +118,10 @@
       place();
       cover.classList.add("is-playing");
       const flyAt = performance.now() + HOLD;
-      // fly early if the reader has already scrolled the report up towards the engraving
+      // swim off early if the reader has already scrolled the report up towards the plate
       const watch = () => {
         if (phase !== "playing") return;
-        const reportNear = sheet && sheet.getBoundingClientRect().top < innerHeight * 0.44 + (big * RATIO) / 2 + 80;
+        const reportNear = sheet && sheet.getBoundingClientRect().top < caption.getBoundingClientRect().bottom + 40;
         if (performance.now() >= flyAt || reportNear) fly(); else requestAnimationFrame(watch);
       };
       requestAnimationFrame(watch);

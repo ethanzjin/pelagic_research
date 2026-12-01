@@ -379,21 +379,45 @@ html:has(.nav.open) { overflow: hidden; }
   .cover h1 { font-size: clamp(2.8rem, 13vw, 4.2rem); }
 }
 
-/* ---------- leaving the cover: the first scroll starts a short timed sequence (painted.js adds .is-live, then
-   .is-playing and .is-flying). The words lift away and the painting fades into the paper while the engraved manta
-   appears with the tagline; it holds a moment, then flies up and lands on the header logo. It runs on time, not on
-   scroll distance, so it is seen in full however fast the reader scrolls. Without the script (or with reduced
-   motion) the stage is just the cover. ---------- */
+/* ---------- leaving the cover: the first scroll starts a short timed sequence, set as a natural-history plate
+   (painted.js adds .is-live, then .is-playing and .is-flying). The words lift away and the painting fades into the
+   paper while the engraved manta inks on from head to tail, with a dictionary entry for "pelagic" beneath it; it
+   holds long enough to read, then swims up in a banking arc and lands on the header logo. Timed, not tied to scroll
+   distance, so it is seen however fast the reader scrolls. Without the script (or with reduced motion) the stage is
+   just the cover. ---------- */
 .stage { position: relative; background: var(--paper); }
 .stage.is-live { height: 140vh; }
 .cover { background: var(--paper); }
-.ink-manta, .manta-line { display: none; }
-.stage.is-live .ink-manta { display: block; position: fixed; z-index: 70; left: 0; top: 0; height: auto; max-width: none; opacity: 0;
-  transform-origin: 50% 50%; pointer-events: none; will-change: transform, opacity;
-  transition: opacity 600ms ease 250ms, transform 700ms var(--ease-out) 250ms; }
-.stage.is-live .manta-line { display: block; position: fixed; z-index: 70; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center; opacity: 0;
-  font-family: var(--serif); font-style: italic; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.45; color: var(--ink-soft);
-  text-wrap: balance; pointer-events: none; transition: opacity 500ms ease 750ms; }
+.ink-swim, .plate-caption { display: none; }
+.stage.is-live .ink-swim { display: block; position: fixed; z-index: 70; left: 0; top: 0; pointer-events: none; will-change: translate; }
+.stage.is-live .ink-rise { will-change: translate; }
+.stage.is-live .ink-manta { display: block; height: auto; max-width: none; transform-origin: 50% 50%; opacity: 0; will-change: scale, rotate, opacity;
+  /* the ink sweeps on from the head (left) to the tail */
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%); mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0; mask-position: 100% 0;
+  transition: opacity 200ms ease 200ms, -webkit-mask-position 900ms cubic-bezier(.33, 0, .2, 1) 200ms, mask-position 900ms cubic-bezier(.33, 0, .2, 1) 200ms; }
+.cover.is-playing .ink-manta { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; }
+/* the plate caption: a small label, the headword with its pronunciation, then the sense, each a beat after the last */
+.stage.is-live .plate-caption { display: block; position: fixed; z-index: 70; left: 0; right: 0; padding: 0 24px; text-align: center; pointer-events: none; }
+.plate-caption p { margin: 0; opacity: 0; transform: translateY(6px); transition: opacity 500ms ease, transform 600ms var(--ease-out); }
+.plate-no { font-size: .7rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.plate-no::before, .plate-no::after { content: ""; display: inline-block; width: 28px; height: 1px; margin: 0 12px; vertical-align: middle; background: currentColor; opacity: .5; }
+.plate-entry { margin-top: 14px !important; font-family: var(--serif); font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.3; color: var(--ink); }
+.plate-entry b { font-weight: 600; letter-spacing: .01em; }
+.plate-ipa { margin: 0 .35em; color: var(--muted); font-size: .82em; }
+.plate-entry i { color: var(--ink-soft); font-size: .82em; }
+.plate-sense { margin-top: 6px !important; font-family: var(--serif); font-style: italic; font-size: clamp(1.05rem, 1.5vw, 1.25rem); color: var(--ink-soft); }
+.cover.is-playing .plate-caption p { opacity: 1; transform: none; }
+.cover.is-playing .plate-no { transition-delay: 650ms; }
+.cover.is-playing .plate-entry { transition-delay: 800ms; }
+.cover.is-playing .plate-sense { transition-delay: 1000ms; }
+.cover.is-flying .plate-caption p { opacity: 0; transform: none; transition: opacity 250ms ease; transition-delay: 0ms; }
+/* the swim: across and up on different curves, so the path arcs, banking into the turn and shrinking onto the logo */
+.cover.is-flying .ink-swim { transition: translate 1000ms cubic-bezier(.4, 0, .3, 1); }
+.cover.is-flying .ink-rise { transition: translate 1000ms cubic-bezier(.7, 0, .4, 1); }
+.cover.is-flying .ink-manta { transition: scale 1000ms cubic-bezier(.6, 0, .3, 1), opacity 120ms ease 940ms; opacity: 0; animation: bank 1000ms ease-in-out both; }
+@keyframes bank { 0% { rotate: 0deg; } 45% { rotate: -9deg; } 100% { rotate: 0deg; } }
 .stage.is-live .cover-text, .stage.is-live .cue { transition: opacity 350ms ease, transform 450ms var(--ease-out), visibility 0s linear 450ms; }
 .stage.is-live .cover-art { will-change: opacity; transition: opacity 900ms ease; }
 /* during the sequence the painting holds still and unfiltered, so fading it is cheap */
@@ -401,11 +425,12 @@ html:has(.nav.open) { overflow: hidden; }
 .cover.is-playing .cover-text { opacity: 0; transform: translateY(-40px); visibility: hidden; }
 .cover.is-playing .cue { opacity: 0; visibility: hidden; }
 .cover.is-playing .cover-art { opacity: 0; }
-.cover.is-playing .ink-manta { opacity: 1; }
-.cover.is-playing .manta-line { opacity: 1; }
-.cover.is-flying .ink-manta { transition: transform 850ms cubic-bezier(.65, 0, .35, 1), opacity 120ms ease 800ms; opacity: 0; }
-.cover.is-flying .manta-line { opacity: 0; transition: opacity 250ms ease; }
 /* the report starts rising under the paper, so there is no empty screen after the manta lands */
 .stage.is-live + .sheet { box-shadow: none; margin-top: -25vh; }
 /* afterwards, heading back up: the painting and the words fade back in instead of replaying */
 .cover.is-settling .cover-art, .cover.is-settling .cover-text, .cover.is-settling .cue { animation: fade-in 700ms ease both; }
+@media (max-width: 899.98px) {
+  .plate-entry { font-size: 1.2rem; }
+  .plate-entry b { display: block; margin-bottom: 2px; }
+  .plate-ipa { margin: 0 .3em 0 0; }
+}
