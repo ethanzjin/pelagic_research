@@ -386,7 +386,6 @@ html:has(.nav.open) { overflow: hidden; }
    distance, so it is seen however fast the reader scrolls. Without the script (or with reduced motion) the stage is
    just the cover. ---------- */
 .stage { position: relative; background: var(--paper); }
-.stage.is-live { height: 140vh; }
 .cover { background: var(--paper); }
 .ink-swim, .plate-caption { display: none; }
 .stage.is-live .ink-swim { display: block; position: fixed; z-index: 70; left: 0; top: 0; pointer-events: none; will-change: translate; }
@@ -425,12 +424,12 @@ html:has(.nav.open) { overflow: hidden; }
 .cover.is-playing .cover-text { opacity: 0; transform: translateY(-40px); visibility: hidden; }
 .cover.is-playing .cue { opacity: 0; visibility: hidden; }
 .cover.is-playing .cover-art { opacity: 0; }
-/* the report starts rising under the paper, so there is no empty screen after the manta lands */
-.stage.is-live + .sheet { box-shadow: none; margin-top: -25vh; }
-/* afterwards, heading back up: the painting and the words fade back in instead of replaying */
-.cover.is-settling .cover-art, .cover.is-settling .cover-text, .cover.is-settling .cue { animation: fade-in 700ms ease both; }
+/* the report follows straight on from the cover */
+.stage.is-live + .sheet { box-shadow: none; }
 @media (max-width: 899.98px) {
   .plate-entry { font-size: 1.2rem; }
   .plate-entry b { display: block; margin-bottom: 2px; }
   .plate-ipa { margin: 0 .3em 0 0; }
 }
+/* heading back up before the page has finished gliding down: the painting and the words fade back in */
+.cover.is-settling .cover-art, .cover.is-settling .cover-text, .cover.is-settling .cue { animation: fade-in 700ms ease both; }
