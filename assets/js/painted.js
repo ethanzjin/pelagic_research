@@ -51,6 +51,14 @@
     setTimeout(start, 3000);
   }
 
+  /* ---------- the homepage always reloads at the top: a reload is a fresh look at the cover, not a return to the
+     spot where the last visit's glide stopped. Back and forward still return the reader to where they were. ---------- */
+  if (cover && "scrollRestoration" in history) {
+    const how = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (how && how.type === "reload") { history.scrollRestoration = "manual"; scrollTo(0, 0); }
+    addEventListener("pagehide", () => { history.scrollRestoration = "auto"; });
+  }
+
   /* ---------- leaving the cover (homepage): the first scroll down plays a short sequence set as a natural-history
      plate, and the page holds still while it plays (as on aldaron.com), so it is seen in full however hard the reader
      scrolls. The words lift away and the painting fades into the paper while the engraved manta inks on, with a
