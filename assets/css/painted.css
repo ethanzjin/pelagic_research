@@ -328,3 +328,22 @@ html:has(.nav.open) { overflow: hidden; }
 .p-method .rates { flex-direction: column; min-height: 0; }
 .p-method .rate { min-height: 180px; }
 }
+
+/* ---------- buttons and links in ink, matching the cover: no electric blue, no hard offset shadow ---------- */
+.btn, .btn.light, .btn-primary, .orig .btn-primary { background: var(--ink); color: var(--paper); box-shadow: none; }
+.btn:active, .btn.light:active, .btn-primary:active, .orig .btn-primary:active { transform: translateY(1px); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, .btn.light:hover, .btn-primary:hover, .orig .btn-primary:hover { background: #2c2f36; color: var(--paper); }
+}
+.more, .orig .more, .orig .report-card .more { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: rgba(22, 24, 29, .3); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .more:hover, .orig .more:hover { text-decoration-color: currentColor; } }
+/* ---------- tap targets: footer links and "more" links get a comfortable height on phones, without looking different ---------- */
+@media (max-width: 899.98px) {
+  .footer-grid ul { gap: 0; }
+  .footer-grid li a { display: inline-block; padding: 9px 0; }
+  .more { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* the travel-map pins on About me: a bigger invisible target around each small dot */
+.orig .map-dot::after, .orig .map-group::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }

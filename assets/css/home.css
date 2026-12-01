@@ -433,3 +433,29 @@ html:has(.nav.open) { overflow: hidden; }
 }
 /* heading back up before the page has finished gliding down: the painting and the words fade back in */
 .cover.is-settling .cover-art, .cover.is-settling .cover-text, .cover.is-settling .cue { animation: fade-in 700ms ease both; }
+
+/* ---------- buttons and links in ink, matching the cover: no electric blue, no hard offset shadow ---------- */
+.btn, .btn.light, .btn-primary, .orig .btn-primary { background: var(--ink); color: var(--paper); box-shadow: none; }
+.btn:active, .btn.light:active, .btn-primary:active, .orig .btn-primary:active { transform: translateY(1px); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, .btn.light:hover, .btn-primary:hover, .orig .btn-primary:hover { background: #2c2f36; color: var(--paper); }
+}
+.more, .orig .more, .orig .report-card .more { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: rgba(22, 24, 29, .3); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .more:hover, .orig .more:hover { text-decoration-color: currentColor; } }
+/* ---------- tap targets: footer links and "more" links get a comfortable height on phones, without looking different ---------- */
+@media (max-width: 899.98px) {
+  .footer-grid ul { gap: 0; }
+  .footer-grid li a { display: inline-block; padding: 9px 0; }
+  .more { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* on the dark contact band the main button is paper on navy, and its link stays light */
+.contact .btn.light { background: var(--paper); color: var(--ink); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .contact .btn.light:hover { background: #fff; color: var(--ink); } }
+.contact .more { color: var(--on-deep); text-decoration-color: rgba(238, 240, 248, .4); }
+/* ---------- the cover fades into the paper at its foot, instead of the painting ending on a hard line ---------- */
+.cover-fade { display: block; height: clamp(90px, 14vh, 170px); z-index: -1;
+  background: linear-gradient(180deg, rgba(253, 252, 249, 0) 0%, rgba(253, 252, 249, .55) 55%, var(--paper) 100%); }
+/* the little down-arrow on the cover: a bigger invisible target */
+.cover .cue::after { content: ""; position: absolute; inset: -8px; }
