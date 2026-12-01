@@ -92,7 +92,7 @@
       try { sessionStorage.setItem(PLAYED, "1"); } catch { /* private mode: it simply plays again next load */ }
       const before = sheet ? sheet.getBoundingClientRect().top : 0;
       if (fade) cover.classList.add("is-settling");
-      cover.classList.remove("is-playing", "is-flying");
+      [stage, cover].forEach((el) => el.classList.remove("is-playing", "is-flying"));
       stage.classList.remove("is-live");
       [swim, rise, inkManta, caption, brandMark].forEach((el) => el.removeAttribute("style"));
       const after = sheet ? sheet.getBoundingClientRect().top : 0;
@@ -102,7 +102,8 @@
       if (phase !== "playing") return;
       phase = "flying";
       const r = brandMark.getBoundingClientRect(); // the header is fixed, so this is where it lands
-      cover.classList.add("is-flying");
+      [stage, cover].forEach((el) => el.classList.add("is-flying"));
+      setTimeout(() => { brandMark.style.opacity = ""; }, 1000); // the logo takes over the moment the manta arrives on it
       swim.style.translate = `${r.left + r.width / 2 - big / 2}px 0`;
       rise.style.translate = `0 ${r.top + r.height / 2 - (big * RATIO) / 2}px`;
       inkManta.style.scale = String(r.width / big);
@@ -116,7 +117,7 @@
       phase = "playing";
       brandMark.style.opacity = "0";
       place();
-      cover.classList.add("is-playing");
+      [stage, cover].forEach((el) => el.classList.add("is-playing"));
       const flyAt = performance.now() + HOLD;
       // swim off early if the reader has already scrolled the report up towards the plate
       const watch = () => {
