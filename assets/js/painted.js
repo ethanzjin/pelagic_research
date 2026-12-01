@@ -51,10 +51,11 @@
     setTimeout(start, 3000);
   }
 
-  /* ---------- scrolling from the cover (homepage): the words lift away, the painting recedes into the paper
+  /* ---------- scrolling from the cover (homepage): the words lift away, the painting fades into the paper
      while the engraved manta appears in its place, then the manta flies up and lands on the header logo.
      The cover is pinned inside .stage, which is only made tall here, so without this script (or with reduced
-     motion) the cover is an ordinary first screen. ---------- */
+     motion) the cover is an ordinary first screen. Kept light: every size and position is measured once (and on
+     resize), and each scroll frame only changes opacity and transform, which the browser can do without layout. ---------- */
   const stage = document.querySelector(".stage");
   const inkManta = stage && stage.querySelector(".ink-manta");
   const brandMark = document.querySelector(".site-header .brand img");
@@ -69,41 +70,48 @@
     const out = (t) => 1 - Math.pow(1 - t, 3);
     const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const mix = (a, b, t) => a + (b - a) * t;
-    let pending = false;
+    let m = null;   // measurements
+    let last = "";  // the last state drawn, so a frame that changes nothing writes nothing
+    const measure = () => {
+      const vw = root.clientWidth, vh = innerHeight;
+      const big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.42, 640);
+      const r = brandMark.getBoundingClientRect(); // the header is fixed, so this holds while scrolling
+      m = { vh, big, start: stage.offsetTop, run: stage.offsetHeight - vh,
+            x0: vw / 2, y0: vh * 0.44, x1: r.left + r.width / 2, y1: r.top + r.height / 2, s1: r.width / big };
+      inkManta.style.width = `${big}px`;
+      line.style.top = `${m.y0 + (big * RATIO) / 2 + 30}px`;
+      last = "";
+    };
     const draw = () => {
       pending = false;
-      const vw = root.clientWidth, vh = innerHeight;
-      const p = clamp(-stage.getBoundingClientRect().top / (stage.offsetHeight - vh));
+      const p = clamp((scrollY - m.start) / m.run);
+      const key = p.toFixed(4);
+      if (key === last) return;
+      last = key;
       // 1. the words lift away first, and stop taking clicks once gone
       const w = clamp(p / 0.16);
-      [words, cue].forEach((el) => {
-        el.style.opacity = String(1 - w);
-        el.style.visibility = w >= 1 ? "hidden" : "";
-      });
+      words.style.opacity = cue.style.opacity = String(1 - w);
+      words.style.visibility = cue.style.visibility = w >= 1 ? "hidden" : "";
       words.style.transform = w ? `translate3d(0, ${-40 * w}px, 0)` : "";
-      // 2. the painting recedes into the paper
-      const a = out(clamp(p / 0.45));
-      coverArt.style.opacity = String(1 - a);
-      coverArt.style.transform = a ? `scale(${1 - 0.06 * a})` : "";
+      // 2. the painting fades into the paper
+      coverArt.style.opacity = String(1 - out(clamp(p / 0.4)));
       // 3. the engraving appears large where the painting was, then flies up and lands on the header logo
-      const big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.42, 640);
-      const appear = out(clamp((p - 0.12) / 0.3));
-      const fly = inOut(clamp((p - 0.62) / 0.33));
-      const mark = brandMark.getBoundingClientRect();
-      const cx = mix(vw / 2, mark.left + mark.width / 2, fly);
-      const cy = mix(vh * 0.44, mark.top + mark.height / 2, fly) + 12 * (1 - appear);
+      const appear = out(clamp((p - 0.1) / 0.28));
+      const fly = inOut(clamp((p - 0.58) / 0.34));
       const landed = fly > 0.97;
-      inkManta.style.width = `${big}px`;
-      inkManta.style.transform = `translate3d(${cx - big / 2}px, ${cy - (big * RATIO) / 2}px, 0) scale(${mix(1, mark.width / big, fly)})`;
+      const cx = mix(m.x0, m.x1, fly), cy = mix(m.y0, m.y1, fly) + 12 * (1 - appear);
+      inkManta.style.transform = `translate3d(${cx - m.big / 2}px, ${cy - (m.big * RATIO) / 2}px, 0) scale(${mix(1, m.s1, fly)})`;
       inkManta.style.opacity = String(landed ? 0 : appear);
-      brandMark.style.opacity = p > 0.12 && !landed ? "0" : "";
+      brandMark.style.opacity = p > 0.1 && !landed ? "0" : "";
       // 4. the tagline settles under the engraving, and clears before it flies
-      line.style.opacity = String(clamp((p - 0.36) / 0.14) * (1 - clamp((p - 0.6) / 0.08)));
-      line.style.top = `${vh * 0.44 + (big * RATIO) / 2 + 30}px`;
+      line.style.opacity = String(clamp((p - 0.32) / 0.14) * (1 - clamp((p - 0.56) / 0.08)));
     };
+    let pending = false;
     const request = () => { if (!pending) { pending = true; requestAnimationFrame(draw); } };
     addEventListener("scroll", request, { passive: true });
-    addEventListener("resize", request);
+    addEventListener("resize", () => { measure(); request(); });
+    if (document.fonts) document.fonts.ready.then(() => { measure(); request(); });
+    measure();
     draw();
   }
 
