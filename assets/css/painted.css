@@ -26,7 +26,7 @@ p { margin: 0; }
 .skip:focus { left: 16px; top: 12px; z-index: 50; background: var(--paper); padding: 8px 12px; }
 
 /* ---------- header: white on the painting, ink on paper once you scroll past it ---------- */
-.site-header { position: fixed; z-index: 60; top: 0; left: 0; right: 0; color: var(--ink); view-transition-name: site-header;
+.site-header { position: fixed; z-index: 60; top: 0; left: 0; right: 0; color: var(--ink);
   transition: background-color 220ms var(--ease-ui), color 220ms var(--ease-ui), box-shadow 220ms var(--ease-ui); }
 .site-header.on-paper { background: var(--paper); color: var(--ink); box-shadow: 0 1px 0 var(--hair); }
 .site-header .wrap { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -48,6 +48,8 @@ p { margin: 0; }
 .banner-art { position: absolute; inset: 0; z-index: -2; contain: paint; }
 .banner-art img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity 1000ms ease, transform 2400ms var(--ease-out); }
 .banner-art.is-ready img { opacity: 1; transform: none; }
+/* already in the browser (a page visited before): the painting is simply there, with no second fade */
+.banner-art.is-instant img { transition: none; }
 .banner::before { content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgba(253, 252, 249, 0) 46%, rgba(253, 252, 249, .5) 70%, var(--paper) 100%),
               linear-gradient(180deg, rgba(253, 252, 249, .62) 0%, rgba(253, 252, 249, 0) 28%),
@@ -204,18 +206,13 @@ figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; fo
   transition: opacity 220ms var(--ease-ui), transform 320ms var(--ease-out); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* soft crossfade between pages, where the browser supports it */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: 200ms ease both vt-out; }
-::view-transition-new(root) { animation: 420ms var(--ease-out) both vt-in; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; } }
+/* no crossfade between pages: the old page fading out while the new one faded in let the blank paper show
+   through in between, which read as a flash, and the new page then played its own entrance on top */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 160ms !important; transition-delay: 0ms !important; }
   .js [data-reveal], .stops li { transform: none !important; }
   .deep::before { animation: none; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 /* the phone menu: a button in the header opens a panel of page links below it */
 .nav-toggle { display: none; }

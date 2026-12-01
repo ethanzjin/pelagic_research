@@ -15,12 +15,13 @@
 (function () {
   const root = document.documentElement;
 
-  /* ---------- the banner painting fades in only once it has loaded ---------- */
+  /* ---------- the banner painting fades in only when it has to load; if the browser already has it (a page
+     visited before), it is simply there from the first frame, so moving between pages shows no second flash ---------- */
   const art = document.querySelector(".banner-art");
   const artImg = art && art.querySelector("img");
   if (artImg) {
     const ready = () => art.classList.add("is-ready");
-    if (artImg.complete && artImg.naturalWidth) requestAnimationFrame(ready);
+    if (artImg.complete && artImg.naturalWidth) art.classList.add("is-ready", "is-instant");
     else {
       artImg.addEventListener("load", ready, { once: true });
       artImg.addEventListener("error", ready, { once: true });
