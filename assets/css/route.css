@@ -92,3 +92,24 @@
   transition: opacity 420ms ease, transform 520ms cubic-bezier(.23, 1, .32, 1); }
 .route-frame .route-panel.is-on { opacity: 1; transform: none; }
 .route-frame .route-panel.is-sheet img { position: absolute; top: 18px; bottom: 18px; left: 50%; height: calc(100% - 36px); width: auto; max-width: none; max-height: none; transform: translateX(-50%); }
+
+/* ---------- more panel types (Methodology) ---------- */
+/* the front page: rating, target and upside */
+.route-rating { display: flex; align-items: center; gap: clamp(20px, 3vw, 40px); margin-top: 8px; }
+.route-badge { padding: 8px 14px; border: 1.5px solid #8a6d1f; color: #8a6d1f; font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.route-rating small { display: block; font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #625f57; }
+.route-rating b { display: block; margin-top: 6px; font: 500 1.9rem/1 "Newsreader", Georgia, serif; color: #16181d; }
+/* the thesis: numbered lines */
+.route-lines { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 12px; font-family: "Newsreader", Georgia, serif; font-size: 1.15rem; line-height: 1.35; color: #16181d; }
+.route-lines li::marker { font-style: italic; color: #625f57; }
+/* figures and risks: label and value rows */
+.route-kv { margin: 0; display: grid; }
+.route-kv div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(22, 24, 29, .12); }
+.route-kv div:first-child { border-top: 1px solid #16181d; }
+.route-kv dt { color: #3a3c42; }
+.route-kv dd { margin: 0; font-weight: 600; color: #16181d; text-align: right; }
+.route-kv.is-risks dd { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; }
+/* a closing note under the route */
+.route-after { margin: clamp(28px, 3.4vw, 40px) 0 0; max-width: 46em; color: #3a3c42; text-wrap: pretty; }
+/* the page sheet clips rather than hides its overflow, so the pinned panel can stick inside it */
+.sheet:has([data-route]) { overflow: clip; }
