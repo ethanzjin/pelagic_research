@@ -378,3 +378,19 @@ html:has(.nav.open) { overflow: hidden; }
   .cover-text { padding-bottom: clamp(88px, 14vh, 120px); }
   .cover h1 { font-size: clamp(2.8rem, 13vw, 4.2rem); }
 }
+
+/* ---------- scrolling from the cover: the painting recedes into the paper while the engraved manta appears in its
+   place, then flies up and lands on the header logo. painted.js adds .is-live and drives it; without it (or with
+   reduced motion) the stage is just the cover. ---------- */
+.stage { position: relative; background: var(--paper); }
+.stage.is-live { height: 200vh; }
+.cover { background: var(--paper); }
+.ink-manta, .manta-line { display: none; }
+.stage.is-live .ink-manta { display: block; position: fixed; z-index: 70; left: 0; top: 0; height: auto; max-width: none; opacity: 0;
+  transform-origin: 50% 50%; pointer-events: none; filter: invert(1) brightness(.18); will-change: transform, opacity; }
+.stage.is-live .manta-line { display: block; position: absolute; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center; opacity: 0;
+  font-family: var(--serif); font-style: italic; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.45; color: var(--ink-soft);
+  text-wrap: balance; pointer-events: none; }
+.stage.is-live .cover-art { transform-origin: 50% 45%; will-change: opacity, transform; }
+/* the report starts rising while the manta is still flying, so there is no empty screen after it lands */
+.stage.is-live + .sheet { box-shadow: none; margin-top: -40vh; }
