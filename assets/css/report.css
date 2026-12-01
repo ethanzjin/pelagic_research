@@ -299,3 +299,13 @@
 }
 .orig .report-hero-actions { gap: var(--space-3); margin-top: var(--space-6); }
 .orig .report-hero-actions .btn-light { box-shadow: inset 0 0 0 1.5px var(--brand-deep); }
+
+/* ---------- buttons and links in ink, matching the rest of the site: no electric blue, no hard offset shadow ---------- */
+.orig .btn-primary { background: var(--ink); color: var(--paper); box-shadow: none; }
+.orig .btn-primary:active { transform: translateY(1px); box-shadow: none; }
+.orig .btn-light { background: transparent; color: var(--ink); border-color: var(--ink); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .orig .btn-primary:hover { background: #2c2f36; color: var(--paper); }
+  .orig .btn-light:hover { background: var(--ink); color: var(--paper); }
+}
+.p-report #report-hero .back-link { color: var(--ink); }

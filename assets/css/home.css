@@ -370,7 +370,7 @@ html:has(.nav.open) { overflow: hidden; }
   .site-header:not(.on-paper) .nav .contact-link { border-color: rgba(255, 255, 255, .85); }
 }
 /* the paper slides up over the painting, which stays put */
-.sheet { position: relative; z-index: 1; box-shadow: 0 -18px 40px -24px rgba(5, 26, 30, .45); }
+.sheet { position: relative; z-index: 1; }
 @media (max-width: 899.98px) {
   .cover-art img { object-position: 46% 60%; }
   .cover-art::after { background:
@@ -380,10 +380,10 @@ html:has(.nav.open) { overflow: hidden; }
 }
 
 /* ---------- leaving the cover: the first scroll starts a short timed sequence, set as a natural-history plate
-   (painted.js adds .is-live, then .is-playing and .is-flying). The words lift away and the painting fades into the
-   paper while the engraved manta inks on from head to tail, with a dictionary entry for "pelagic" beneath it; it
-   holds long enough to read, then swims up in a banking arc and lands on the header logo. Timed, not tied to scroll
-   distance, so it is seen however fast the reader scrolls. Without the script (or with reduced motion) the stage is
+   (painted.js adds .is-live, then .is-playing and .is-leaving, and holds the page still while it plays). The words
+   lift away and the painting fades into the paper while the engraved manta inks on from head to tail, with a
+   dictionary entry for "pelagic" beneath it; it holds long enough to read, then the plate fades away in place. The
+   logo in the header stays put throughout. Without the script (or with reduced motion) the stage is
    just the cover. ---------- */
 .stage { position: relative; background: var(--paper); }
 .cover { background: var(--paper); }
@@ -411,12 +411,8 @@ html:has(.nav.open) { overflow: hidden; }
 .stage.is-playing .plate-no { transition-delay: 650ms; }
 .stage.is-playing .plate-entry { transition-delay: 800ms; }
 .stage.is-playing .plate-sense { transition-delay: 1000ms; }
-.stage.is-flying .plate-caption p { opacity: 0; transform: none; transition: opacity 250ms ease; transition-delay: 0ms; }
-/* the swim: across and up on different curves, so the path arcs, banking into the turn and shrinking onto the logo */
-.stage.is-flying .ink-swim { transition: translate 1000ms cubic-bezier(.4, 0, .3, 1); }
-.stage.is-flying .ink-rise { transition: translate 1000ms cubic-bezier(.7, 0, .4, 1); }
-.stage.is-flying .ink-manta { transition: scale 1000ms cubic-bezier(.6, 0, .3, 1), opacity 60ms linear 990ms; opacity: 0; animation: bank 1000ms ease-in-out both; }
-@keyframes bank { 0% { rotate: 0deg; } 45% { rotate: -9deg; } 100% { rotate: 0deg; } }
+/* then the plate fades away in place, the manta with its caption; the logo in the header never moves */
+.stage.is-leaving .ink-manta, .stage.is-leaving .plate-caption p { opacity: 0; transform: none; transition: opacity 700ms ease; transition-delay: 0ms; }
 .stage.is-live .cover-text, .stage.is-live .cue { transition: opacity 350ms ease, transform 450ms var(--ease-out), visibility 0s linear 450ms; }
 .stage.is-live .cover-art { will-change: opacity; transition: opacity 900ms ease; }
 /* during the sequence the painting holds still and unfiltered, so fading it is cheap */
@@ -433,3 +429,29 @@ html:has(.nav.open) { overflow: hidden; }
 }
 /* heading back up before the page has finished gliding down: the painting and the words fade back in */
 .cover.is-settling .cover-art, .cover.is-settling .cover-text, .cover.is-settling .cue { animation: fade-in 700ms ease both; }
+
+/* ---------- buttons and links in ink, matching the cover: no electric blue, no hard offset shadow ---------- */
+.btn, .btn.light, .btn-primary, .orig .btn-primary { background: var(--ink); color: var(--paper); box-shadow: none; }
+.btn:active, .btn.light:active, .btn-primary:active, .orig .btn-primary:active { transform: translateY(1px); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, .btn.light:hover, .btn-primary:hover, .orig .btn-primary:hover { background: #2c2f36; color: var(--paper); }
+}
+.more, .orig .more, .orig .report-card .more { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: rgba(22, 24, 29, .3); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .more:hover, .orig .more:hover { text-decoration-color: currentColor; } }
+/* ---------- tap targets: footer links and "more" links get a comfortable height on phones, without looking different ---------- */
+@media (max-width: 899.98px) {
+  .footer-grid ul { gap: 0; }
+  .footer-grid li a { display: inline-block; padding: 9px 0; }
+  .more { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* on the dark contact band the main button is paper on navy, and its link stays light */
+.contact .btn.light { background: var(--paper); color: var(--ink); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .contact .btn.light:hover { background: #fff; color: var(--ink); } }
+.contact .more { color: var(--on-deep); text-decoration-color: rgba(238, 240, 248, .4); }
+/* ---------- the cover fades into the paper at its foot, instead of the painting ending on a hard line ---------- */
+.cover-fade { display: block; height: clamp(90px, 14vh, 170px); z-index: -1;
+  background: linear-gradient(180deg, rgba(253, 252, 249, 0) 0%, rgba(253, 252, 249, .55) 55%, var(--paper) 100%); }
+/* the little down-arrow on the cover: a bigger invisible target */
+.cover .cue::after { content: ""; position: absolute; inset: -8px; }
