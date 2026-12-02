@@ -387,7 +387,7 @@ html:has(.nav.open) { overflow: hidden; }
 .stage { position: relative; background: var(--paper); }
 .cover { background: var(--paper); }
 .entry-bit { display: none; }
-.stage.has-entry { height: 200svh; }
+.stage.has-entry { height: 280svh; }
 :root:has(.stage.has-entry) { scroll-snap-type: y proximity; }
 .stage.has-entry + .sheet { scroll-snap-align: start; scroll-margin-top: var(--nav-h, 72px); }
 /* once the reader starts scrolling, the entrance animations step aside so the scroll can move the words */
