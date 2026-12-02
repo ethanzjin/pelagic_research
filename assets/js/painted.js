@@ -278,6 +278,13 @@
       built = true;
       len = done.getTotalLength();
       done.style.strokeDasharray = String(len);
+      // a resting point in the middle of each step's stretch of scrolling (route.css snaps to them)
+      steps.forEach((_, i) => {
+        const mark = document.createElement("span");
+        mark.className = "route-snap";
+        mark.style.top = `calc((100% - 100vh) * ${(i + 0.5) / n})`;
+        run.appendChild(mark);
+      });
       steps.forEach((s, i) => {
         const pt = done.getPointAtLength(len * at[i]);
         const li = document.createElement("li");
