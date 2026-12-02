@@ -57,7 +57,7 @@
 
 /* ---------- pinned (wide screens with the script): the route ---------- */
 .route-steps.is-live .route-head { display: none; }
-.route-steps.is-live .route-run { position: relative; height: calc(100vh + (var(--n, 4) - 1) * 55vh); }
+.route-steps.is-live .route-run { position: relative; height: calc(100vh + (var(--n, 4) - 1) * 72vh); }
 .route-steps.is-live .route-pin { position: sticky; top: var(--nav-h, 72px); height: calc(100vh - var(--nav-h, 72px)); display: grid; align-content: center; }
 .route-steps.is-live .route-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
 .route-steps.is-live .route-eyebrow { display: block; margin: 0; font: 500 .72rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: #625f57; }
@@ -145,3 +145,9 @@
 .route-steps.is-stack .route-frame .route-panel:nth-child(2) { --tilt: 2.2deg; --dx: 12px; --dy: -4px; }
 .route-steps.is-stack .route-frame .route-panel:nth-child(3) { --tilt: -1.2deg; --dx: -6px; --dy: 6px; }
 .route-steps.is-stack .route-frame .route-panel:nth-child(4) { --tilt: .8deg; --dx: 4px; --dy: -2px; }
+
+/* ---------- pacing: each step is a resting point. The page gently settles on a step when a scroll ends near it, so a
+   quick flick lands on the next step rather than flying past all of them; keep scrolling and it lets you through ---------- */
+:root:has(.route-steps.is-live) { scroll-snap-type: y proximity; }
+.route-snap { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; }
+.route-steps:not(.is-live) .route-snap { display: none; }
