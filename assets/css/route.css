@@ -109,7 +109,39 @@
 .route-kv dt { color: #3a3c42; }
 .route-kv dd { margin: 0; font-weight: 600; color: #16181d; text-align: right; }
 .route-kv.is-risks dd { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; }
-/* a closing note under the route */
-.route-after { margin: clamp(28px, 3.4vw, 40px) 0 0; max-width: 46em; color: #3a3c42; text-wrap: pretty; }
 /* the page sheet clips rather than hides its overflow, so the pinned panel can stick inside it */
 .sheet:has([data-route]) { overflow: clip; }
+
+/* ---------- a lede under the heading (Methodology's note on which sections a report needs) ---------- */
+.route-lede { margin: 18px 0 0; max-width: 34em; color: #3a3c42; line-height: 1.6; text-wrap: pretty; }
+.route-steps.is-live .route-title { margin-bottom: 14px; }
+.route-steps.is-live .route-lede { margin: 0 0 30px; font-size: .95rem; }
+
+/* ---------- the pile (Write with us): each step's paper lands on the ones before it ---------- */
+.route-form { display: grid; gap: 14px; }
+.route-form div { display: grid; grid-template-columns: 11.5em minmax(0, 1fr); align-items: end; gap: 12px; }
+.route-form span { font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #625f57; }
+.route-form b { display: block; padding-bottom: 3px; border-bottom: 1px solid rgba(22, 24, 29, .35); font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 1.05rem; line-height: 1.2; color: #16181d; }
+.route-form i { display: block; height: 1.3em; border-bottom: 1px solid rgba(22, 24, 29, .35); }
+.route-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; font-family: "Newsreader", Georgia, serif; font-size: 1.15rem; color: #16181d; }
+.route-checks li { display: flex; align-items: center; gap: 14px; }
+.route-checks li::before { content: ""; flex: none; width: 20px; height: 20px; border: 1.5px solid #16181d; border-radius: 3px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4l2.4 2.4 5.2-5.6' fill='none' stroke='%2316181d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px 13px no-repeat; }
+.route-draft { position: relative; display: grid; gap: 12px; padding-right: 4.5em; }
+.route-draft i { display: block; height: 7px; border-radius: 4px; background: rgba(22, 24, 29, .14); }
+.route-draft i.is-marked { background: rgba(22, 24, 29, .14); box-shadow: 0 6px 0 -4px #b4472e; }
+.route-pen { position: absolute; right: 0; top: 30px; font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 1.05rem; color: #b4472e; transform: rotate(-6deg); }
+.route-byline { display: grid; gap: 8px; padding-top: 4px; border-top: 1px solid #16181d; }
+.route-byline small { padding-top: 12px; font-size: .66rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #625f57; }
+.route-byline b { font: 500 1.7rem/1.15 "Newsreader", Georgia, serif; color: #16181d; }
+.route-byline span { font-size: .98rem; color: #3a3c42; }
+.route-byline em { font-family: "Newsreader", Georgia, serif; font-size: 1.08rem; color: #16181d; }
+/* pinned: the papers stack, each a little askew, the newest on top */
+.route-steps.is-stack.is-live .route-frame .route-panel { inset: 5% 7%; opacity: 0;
+  transform: translate(var(--dx, 0), calc(var(--dy, 0px) + 46px)) rotate(var(--tilt, 0deg));
+  transition: opacity 360ms ease, transform 640ms cubic-bezier(.23, 1, .32, 1); }
+.route-steps.is-stack.is-live .route-frame .route-panel.is-on,
+.route-steps.is-stack.is-live .route-frame .route-panel.is-past { opacity: 1; transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 0deg)); }
+.route-steps.is-stack .route-frame .route-panel:nth-child(1) { --tilt: -3deg; --dx: -16px; --dy: 14px; }
+.route-steps.is-stack .route-frame .route-panel:nth-child(2) { --tilt: 2.2deg; --dx: 12px; --dy: -4px; }
+.route-steps.is-stack .route-frame .route-panel:nth-child(3) { --tilt: -1.2deg; --dx: -6px; --dy: 6px; }
+.route-steps.is-stack .route-frame .route-panel:nth-child(4) { --tilt: .8deg; --dx: 4px; --dy: -2px; }
