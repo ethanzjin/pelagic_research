@@ -141,12 +141,29 @@
     // resting points: once the scroll has been still for a moment partway through the cover, it glides on to the next
     // stop in the direction the reader was going. Done here rather than with CSS scroll-snap, because a snap point at
     // the top pulled a notched mouse wheel back after every notch, so the reader could never leave the cover.
-    let lastY = scrollY, heading = 1, settleTimer = 0;
+    // The glide is timed here rather than left to the browser's smooth scroll, which is quick and can't be slowed:
+    // an unhurried ease that takes longer the further it has to go, and lets go the moment the reader takes over.
+    const GLIDE_MIN = 900, GLIDE_MAX = 1400;   // ms, for the shortest and the longest glides
+    let lastY = scrollY, heading = 1, settleTimer = 0, glide = 0;
+    const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
+    const glideTo = (to) => {
+      stopGlide();
+      const from = scrollY, dist = to - from;
+      const ms = GLIDE_MIN + (GLIDE_MAX - GLIDE_MIN) * Math.min(1, Math.abs(dist) / (geo.run * REST));
+      const t0 = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / ms);
+        scrollTo({ top: Math.round(from + dist * easeInOut(t)), behavior: "instant" });
+        glide = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      glide = requestAnimationFrame(step);
+    };
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach((type) => addEventListener(type, stopGlide, { passive: true }));
     const settle = () => {
-      if (!geo) return;
+      if (!geo || glide) return;
       const restY = Math.round(geo.run * REST), y = scrollY;
       if (y <= 2 || y >= restY - 2) return;
-      scrollTo({ top: heading < 0 ? 0 : restY, behavior: "smooth" });
+      glideTo(heading < 0 ? 0 : restY);
     };
     addEventListener("scroll", () => {
       const y = scrollY;
