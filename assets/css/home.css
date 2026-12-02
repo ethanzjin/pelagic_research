@@ -381,7 +381,7 @@ html:has(.nav.open) { overflow: hidden; }
 
 /* ---------- leaving the cover: the first scroll starts a short timed sequence, set as a natural-history plate
    (painted.js adds .is-live, then .is-playing and .is-leaving, and holds the page still while it plays). The words
-   lift away and the painting fades into the paper while the engraved manta inks on from head to tail, with a
+   lift away and the painting drains into the paper, staying only inside the engraved manta's ink, with a
    dictionary entry for "pelagic" beneath it; it holds long enough to read, then the plate fades away in place. The
    logo in the header stays put throughout. Without the script (or with reduced motion) the stage is
    just the cover. ---------- */
@@ -390,13 +390,14 @@ html:has(.nav.open) { overflow: hidden; }
 .ink-swim, .plate-caption { display: none; }
 .stage.is-live .ink-swim { display: block; position: fixed; z-index: 70; left: 0; top: 0; pointer-events: none; will-change: translate; }
 .stage.is-live .ink-rise { will-change: translate; }
-.stage.is-live .ink-manta { display: block; height: auto; max-width: none; transform-origin: 50% 50%; opacity: 0; will-change: scale, rotate, opacity;
-  /* the ink sweeps on from the head (left) to the tail */
-  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%); mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
-  -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-position: 100% 0; mask-position: 100% 0;
-  transition: opacity 200ms ease 200ms, -webkit-mask-position 900ms cubic-bezier(.33, 0, .2, 1) 200ms, mask-position 900ms cubic-bezier(.33, 0, .2, 1) 200ms; }
-.stage.is-playing .ink-manta { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; }
+/* the manta is a window: the painting, lined up exactly with the cover, seen only through the engraving's ink.
+   It is there from the start, invisible against the painting itself, and appears as the painting drains away. */
+.stage.is-live .ink-manta { position: relative; overflow: hidden; opacity: 0;
+  -webkit-mask: url("../img/mark-ink-large.png") no-repeat 0 0 / 100% 100%; mask: url("../img/mark-ink-large.png") no-repeat 0 0 / 100% 100%; }
+.stage.is-live .ink-paint { position: absolute; max-width: none; object-fit: cover; filter: none; transition: filter 1600ms cubic-bezier(.45, 0, .55, 1); }
+.stage.is-playing .ink-manta { opacity: 1; }
+/* richer and a touch darker once it stands alone, so it holds against the paper */
+.stage.is-playing .ink-paint { filter: saturate(1.25) brightness(.78) contrast(1.15); }
 /* the plate caption: a small label, the headword with its pronunciation, then the sense, each a beat after the last */
 .stage.is-live .plate-caption { display: block; position: fixed; z-index: 70; left: 0; right: 0; padding: 0 24px; text-align: center; pointer-events: none; }
 .plate-caption p { margin: 0; opacity: 0; transform: translateY(6px); transition: opacity 500ms ease, transform 600ms var(--ease-out); }
@@ -408,13 +409,13 @@ html:has(.nav.open) { overflow: hidden; }
 .plate-entry i { color: var(--ink-soft); font-size: .82em; }
 .plate-sense { margin-top: 6px !important; font-family: var(--serif); font-style: italic; font-size: clamp(1.05rem, 1.5vw, 1.25rem); color: var(--ink-soft); }
 .stage.is-playing .plate-caption p { opacity: 1; transform: none; }
-.stage.is-playing .plate-no { transition-delay: 650ms; }
-.stage.is-playing .plate-entry { transition-delay: 800ms; }
-.stage.is-playing .plate-sense { transition-delay: 1000ms; }
+.stage.is-playing .plate-no { transition-delay: 1150ms; }
+.stage.is-playing .plate-entry { transition-delay: 1300ms; }
+.stage.is-playing .plate-sense { transition-delay: 1500ms; }
 /* then the plate fades away in place, the manta with its caption; the logo in the header never moves */
 .stage.is-leaving .ink-manta, .stage.is-leaving .plate-caption p { opacity: 0; transform: none; transition: opacity 700ms ease; transition-delay: 0ms; }
 .stage.is-live .cover-text, .stage.is-live .cue { transition: opacity 350ms ease, transform 450ms var(--ease-out), visibility 0s linear 450ms; }
-.stage.is-live .cover-art { will-change: opacity; transition: opacity 900ms ease; }
+.stage.is-live .cover-art { will-change: opacity; transition: opacity 1600ms cubic-bezier(.45, 0, .55, 1); }
 /* during the sequence the painting holds still and unfiltered, so fading it is cheap */
 .stage.is-live .cover.is-ready .cover-art .base { filter: none; animation: focus 1400ms var(--ease-out) both; }
 .cover.is-playing .cover-text { opacity: 0; transform: translateY(-40px); visibility: hidden; }
