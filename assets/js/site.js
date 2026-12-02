@@ -72,6 +72,78 @@ function fmtUpside(r) {
   return { text: `${u >= 0 ? "+" : ""}${shown}%`, cls: u >= 0 ? "up" : "down" };
 }
 
+// The scenario explorer on report pages: drag between the bear, base and bull cases (or tap one) to see the implied
+// price and the move from the reference price. It reads the report's own price, target, bear and bull, so every report
+// with a scenario range gets it with nothing to maintain. Styles live in report.css.
+function scenarioExplorer(r) {
+  if (!(r.price > 0 && r.target > 0 && r.bear > 0 && r.bull > r.bear)) return "";
+  const c = (v) => fmtMoney(v, r.currency);
+  return `
+        <section class="scn" aria-labelledby="scn-title">
+          <div class="scn-head"><h2 id="scn-title">Explore the scenarios</h2><p>Reference price ${c(r.price)}</p></div>
+          <div class="scn-read">
+            <div><small>Implied price</small><b class="scn-price" aria-live="polite"></b></div>
+            <div><small>From the reference price</small><b class="scn-move"></b></div>
+            <span class="scn-case"></span>
+          </div>
+          <div class="scn-scale">
+            <span class="scn-track"></span><span class="scn-fill"></span>
+            <span class="scn-tick" style="left:0"></span><span class="scn-tick scn-tick-base"></span><span class="scn-tick" style="left:100%"></span>
+            <span class="scn-today">Reference price</span>
+            <input type="range" min="0" max="1000" step="1" aria-label="Scenario, from the bear case to the bull case">
+            <span class="scn-handle"></span>
+          </div>
+          <div class="scn-cases" role="group" aria-label="Jump to a case">
+            <button type="button" data-case="bear"><span>Bear case</span><b>${c(r.bear)}</b></button>
+            <button type="button" data-case="base"><span>Base case &middot; target</span><b>${c(r.target)}</b></button>
+            <button type="button" data-case="bull"><span>Bull case</span><b>${c(r.bull)}</b></button>
+          </div>
+          <p class="scn-foot">Our 12-month target is the base case. Drag along the scale, or pick a case, to see what each outcome implies against the ${c(r.price)} reference price.</p>
+        </section>`;
+}
+
+function wireScenarioExplorer(root, r) {
+  const box = root.querySelector(".scn");
+  if (!box) return;
+  const scale = box.querySelector(".scn-scale");
+  const input = scale.querySelector("input");
+  const span = r.bull - r.bear;
+  const at = (p) => (p - r.bear) / span;            // where a price sits on the scale, 0 to 1
+  const cases = { bear: r.bear, base: r.target, bull: r.bull };
+  const name = (p) => {
+    const near = (v) => Math.abs(p - v) / span < 0.012;
+    if (near(r.bear)) return "Bear case";
+    if (near(r.target)) return "Base case";
+    if (near(r.bull)) return "Bull case";
+    return p < r.target ? "Between bear and base" : "Between base and bull";
+  };
+  const draw = (p) => {
+    const move = (p / r.price - 1) * 100;
+    // at the target itself, show the upside exactly as published in the report
+    const shown = Math.abs(p - r.target) < 0.005 ? fmtUpside(r).text : `${move >= 0 ? "+" : "−"}${Math.abs(move).toFixed(1)}%`;
+    box.querySelector(".scn-price").textContent = fmtMoney(p, r.currency);
+    const m = box.querySelector(".scn-move");
+    m.textContent = shown;
+    m.className = `scn-move ${move >= 0 ? "is-up" : "is-down"}`;
+    box.querySelector(".scn-case").textContent = name(p);
+    box.querySelector(".scn-handle").style.left = `${at(p) * 100}%`;
+    const a = Math.min(at(p), at(r.price)), b = Math.max(at(p), at(r.price));
+    const fill = box.querySelector(".scn-fill");
+    fill.style.left = `${a * 100}%`;
+    fill.style.width = `${(b - a) * 100}%`;
+    input.value = String(Math.round(at(p) * 1000));
+    box.querySelectorAll(".scn-cases button").forEach((btn) => btn.setAttribute("aria-pressed", String(Math.abs(cases[btn.dataset.case] - p) < 0.005)));
+  };
+  box.querySelector(".scn-tick-base").style.left = `${at(r.target) * 100}%`;
+  const today = box.querySelector(".scn-today");
+  today.style.left = `${Math.min(1, Math.max(0, at(r.price))) * 100}%`;
+  if (r.price < r.bear || r.price > r.bull) today.hidden = true; // a reference price outside the range has no place on the scale
+  input.addEventListener("input", () => { scale.classList.add("is-dragging"); draw(r.bear + (Number(input.value) / 1000) * span); });
+  input.addEventListener("change", () => scale.classList.remove("is-dragging"));
+  box.querySelectorAll(".scn-cases button").forEach((btn) => btn.addEventListener("click", () => draw(cases[btn.dataset.case])));
+  draw(r.target);
+}
+
 function ratingClass(rating = "") {
   const r = rating.toLowerCase();
   if (r.startsWith("buy") || r.includes("outperform")) return "buy";
@@ -456,6 +528,7 @@ function renderReport() {
         ${reportNote(r)}
         <h2 class="mt-0">Summary</h2>
         <p>${esc(r.summary)}</p>
+        ${scenarioExplorer(r)}
         ${r.thesis && r.thesis.length ? `<h2>Investment thesis</h2>${list(r.thesis)}` : ""}
         ${r.risks && r.risks.length ? `<h2>Key risks</h2>${list(r.risks, "risks")}` : ""}
         ${r.pdf
@@ -502,6 +575,7 @@ function renderReport() {
         </p>
       </aside>
     </div>`;
+  wireScenarioExplorer(el, r);
 }
 
 /* ---------- global bits ---------- */
