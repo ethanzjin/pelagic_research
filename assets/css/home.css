@@ -379,56 +379,31 @@ html:has(.nav.open) { overflow: hidden; }
   .cover h1 { font-size: clamp(2.8rem, 13vw, 4.2rem); }
 }
 
-/* ---------- leaving the cover: the first scroll starts a short timed sequence, set as a natural-history plate
-   (painted.js adds .is-live, then .is-playing and .is-leaving, and holds the page still while it plays). The words
-   lift away and the painting fades into the paper while the engraved manta inks on from head to tail, with a
-   dictionary entry for "pelagic" beneath it; it holds long enough to read, then the plate fades away in place. The
-   logo in the header stays put throughout. Without the script (or with reduced motion) the stage is
-   just the cover. ---------- */
+/* ---------- leaving the cover: the title becomes the dictionary entry (painted.js adds .has-entry and drives it
+   from the scroll position). The stage is a runway: the cover stays pinned while the painting drains into the paper,
+   "Research" fades, and "Pelagic" turns to ink, glides to the middle and is respelled pe·lag·ic, with its pronunciation
+   and sense rising in beneath. A soft resting point holds the finished entry; scrolling on, the report slides up over
+   it, and scrolling back up plays it in reverse. Without the script, or with reduced motion, it is an ordinary cover. ---------- */
 .stage { position: relative; background: var(--paper); }
 .cover { background: var(--paper); }
-.ink-swim, .plate-caption { display: none; }
-.stage.is-live .ink-swim { display: block; position: fixed; z-index: 70; left: 0; top: 0; pointer-events: none; will-change: translate; }
-.stage.is-live .ink-rise { will-change: translate; }
-.stage.is-live .ink-manta { display: block; height: auto; max-width: none; transform-origin: 50% 50%; opacity: 0; will-change: scale, rotate, opacity;
-  /* the ink sweeps on from the head (left) to the tail */
-  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%); mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
-  -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-position: 100% 0; mask-position: 100% 0;
-  transition: opacity 200ms ease 200ms, -webkit-mask-position 900ms cubic-bezier(.33, 0, .2, 1) 200ms, mask-position 900ms cubic-bezier(.33, 0, .2, 1) 200ms; }
-.stage.is-playing .ink-manta { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; }
-/* the plate caption: a small label, the headword with its pronunciation, then the sense, each a beat after the last */
-.stage.is-live .plate-caption { display: block; position: fixed; z-index: 70; left: 0; right: 0; padding: 0 24px; text-align: center; pointer-events: none; }
-.plate-caption p { margin: 0; opacity: 0; transform: translateY(6px); transition: opacity 500ms ease, transform 600ms var(--ease-out); }
-.plate-no { font-size: .7rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
-.plate-no::before, .plate-no::after { content: ""; display: inline-block; width: 28px; height: 1px; margin: 0 12px; vertical-align: middle; background: currentColor; opacity: .5; }
-.plate-entry { margin-top: 14px !important; font-family: var(--serif); font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.3; color: var(--ink); }
-.plate-entry b { font-weight: 600; letter-spacing: .01em; }
-.plate-ipa { margin: 0 .35em; color: var(--muted); font-size: .82em; }
-.plate-entry i { color: var(--ink-soft); font-size: .82em; }
-.plate-sense { margin-top: 6px !important; font-family: var(--serif); font-style: italic; font-size: clamp(1.05rem, 1.5vw, 1.25rem); color: var(--ink-soft); }
-.stage.is-playing .plate-caption p { opacity: 1; transform: none; }
-.stage.is-playing .plate-no { transition-delay: 650ms; }
-.stage.is-playing .plate-entry { transition-delay: 800ms; }
-.stage.is-playing .plate-sense { transition-delay: 1000ms; }
-/* then the plate fades away in place, the manta with its caption; the logo in the header never moves */
-.stage.is-leaving .ink-manta, .stage.is-leaving .plate-caption p { opacity: 0; transform: none; transition: opacity 700ms ease; transition-delay: 0ms; }
-.stage.is-live .cover-text, .stage.is-live .cue { transition: opacity 350ms ease, transform 450ms var(--ease-out), visibility 0s linear 450ms; }
-.stage.is-live .cover-art { will-change: opacity; transition: opacity 900ms ease; }
-/* during the sequence the painting holds still and unfiltered, so fading it is cheap */
-.stage.is-live .cover.is-ready .cover-art .base { filter: none; animation: focus 1400ms var(--ease-out) both; }
-.cover.is-playing .cover-text { opacity: 0; transform: translateY(-40px); visibility: hidden; }
-.cover.is-playing .cue { opacity: 0; visibility: hidden; }
-.cover.is-playing .cover-art { opacity: 0; }
-/* the report follows straight on from the cover */
-.stage.is-live + .sheet { box-shadow: none; }
-@media (max-width: 899.98px) {
-  .plate-entry { font-size: 1.2rem; }
-  .plate-entry b { display: block; margin-bottom: 2px; }
-  .plate-ipa { margin: 0 .3em 0 0; }
-}
-/* heading back up before the page has finished gliding down: the painting and the words fade back in */
-.cover.is-settling .cover-art, .cover.is-settling .cover-text, .cover.is-settling .cue { animation: fade-in 700ms ease both; }
+.entry-bit, .entry-rest { display: none; }
+.stage.has-entry { height: 200svh; }
+:root:has(.stage.has-entry) { scroll-snap-type: y proximity; }
+.stage.has-entry + .sheet { scroll-snap-align: start; scroll-margin-top: var(--nav-h, 72px); }
+.stage.has-entry .entry-rest { display: block; position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; pointer-events: none; }
+/* once the reader starts scrolling, the entrance animations step aside so the scroll can move the words */
+.cover.is-scrubbed h1 .word, .cover.is-scrubbed .line, .cover.is-scrubbed .actions, .cover.is-scrubbed .cue { animation: none; }
+/* the headword has both spellings stacked in one place, so one can give way to the other */
+.head-swap { position: relative; display: inline-block; transform-origin: 50% 50%; white-space: nowrap; }
+/* the new spelling sits centred over the old one and takes no room, so the cover title keeps its usual spacing */
+.head-b { position: absolute; left: 50%; top: 0; transform: translateX(-50%); opacity: 0; color: var(--ink); text-shadow: none; font-weight: 500; }
+.stage.has-entry .entry-bit { display: block; position: absolute; left: 0; right: 0; margin: 0; padding: 0 16px; text-align: center;
+  opacity: 0; pointer-events: none; text-shadow: none; }
+.entry-no { font-size: .7rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.entry-no::before, .entry-no::after { content: ""; display: inline-block; width: 28px; height: 1px; margin: 0 12px; vertical-align: middle; background: currentColor; opacity: .5; }
+.entry-ipa { font-family: var(--serif); font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.3; color: var(--muted); }
+.entry-ipa i { margin-left: .3em; color: var(--ink-soft); }
+.entry-sense { font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.4; color: var(--ink-soft); }
 
 /* ---------- buttons and links in ink, matching the cover: no electric blue, no hard offset shadow ---------- */
 .btn, .btn.light, .btn-primary, .orig .btn-primary { background: var(--ink); color: var(--paper); box-shadow: none; }
