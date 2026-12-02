@@ -192,17 +192,27 @@
   }
 
   /* ---------- once-only reveals: anything already on screen shows at once ---------- */
+  // Content is visible unless this script is watching it: only blocks below the fold get .is-pending (the CSS hides
+  // just those), and a scroll check backs up the observer, so nothing can stay hidden if the observer never reports.
   const items = [...document.querySelectorAll("[data-reveal]")];
   const show = (el) => el.classList.add("is-in");
-  if (!("IntersectionObserver" in window)) items.forEach(show);
+  const inView = (el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) items.forEach(show);
   else {
+    const pending = new Set();
+    const reveal = (el) => { show(el); pending.delete(el); io.unobserve(el); };
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
-    }, { rootMargin: "0px 0px -12% 0px" });
+      entries.forEach((e) => { if (e.isIntersecting) reveal(e.target); });
+    }, { rootMargin: "0px 0px -4% 0px" });
     items.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.top < innerHeight && r.bottom > 0) show(el); else io.observe(el);
+      if (inView(el)) { show(el); return; }
+      el.classList.add("is-pending");
+      pending.add(el);
+      io.observe(el);
     });
+    let sweepTimer = 0;
+    const sweep = () => pending.forEach((el) => { if (inView(el)) reveal(el); });
+    addEventListener("scroll", () => { clearTimeout(sweepTimer); sweepTimer = setTimeout(sweep, 120); }, { passive: true });
   }
 
   /* ---------- footers credit the paintings on the report cards, straight from reports.js ---------- */
@@ -220,6 +230,7 @@
       .filter((el) => NUM.test(el.textContent.trim()));
     if (still || !figures.length || !("IntersectionObserver" in window)) return;
     const count = (el) => {
+      if (document.hidden) return;   // nobody is watching: leave the real figure in place
       const final = el.textContent.trim();
       const [, pre, sign, whole, frac = "", post] = final.match(NUM);
       const value = parseFloat((whole + frac).replace(/,/g, ""));
@@ -235,13 +246,18 @@
       const fmt = (v) => pre + sign + v.toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places }) + post;
       const start = performance.now();
       const DURATION = 1100;
+      // The real figure is the page's own text (site.js and the build both write it); the count only ever ends on it.
+      // A timer finishes it too, in case animation frames stop (a background tab), so it can't stall partway.
+      let done = false;
+      const finish = () => { if (!done) { done = true; el.textContent = final; } };
       const step = (now) => {
+        if (done) return;
         const p = Math.min(1, (now - start) / DURATION);
         shown.textContent = fmt(value * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = final;
+        if (p < 1) requestAnimationFrame(step); else finish();
       };
       requestAnimationFrame(step);
+      setTimeout(finish, DURATION + 200);
     };
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) { count(e.target); io.unobserve(e.target); } });
