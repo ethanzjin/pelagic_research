@@ -6,7 +6,7 @@
    - the banner painting fading in once it has loaded
    - the header turning to paper once the painting has scrolled away
    - once-only section reveals
-   - the homepage cover's scroll: the painting gives way to the engraved manta plate, which then fades away
+   - the homepage cover's scroll: the title turns into the dictionary entry for "pelagic"
    - the homepage cover's drift pausing while it is off screen
    - the sliding underline under the research filters
    - the "Copy email" confirmation on the contact page
@@ -60,111 +60,87 @@
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; });
   }
 
-  /* ---------- leaving the cover (homepage): the first scroll down plays a short sequence set as a natural-history
-     plate, and the page holds still while it plays (as on aldaron.com), so it is seen in full however hard the reader
-     scrolls. The words lift away and the painting fades into the paper while the engraved manta inks on, with a
-     dictionary entry for "pelagic" beneath it; then the plate fades away (the logo stays put in the header), the
-     page is let go, and it glides down to the latest report. The styles live in home.css (.is-playing, .is-leaving). It plays once
-     per visit: once the cover is out of sight it gets its painting back, so scrolling up shows the painting, and later
-     loads in the same browser session skip it. Without this script (or with reduced motion) the cover is an ordinary
-     first screen. ---------- */
+  /* ---------- leaving the cover (homepage): the title becomes the dictionary entry. The stage is a runway the
+     cover stays pinned through, and everything follows the scroll position, so it can't be skipped or stall, and it
+     plays in reverse on the way back up. The painting drains into the paper and the line and button lift away;
+     "Research" fades; "Pelagic" turns from white to ink, glides to the middle and settles a little smaller, respelled
+     pe·lag·ic with a breath of blur; then the label, the pronunciation and the sense rise in. A soft scroll-snap point
+     rests on the finished entry, then the report slides up over it. Styles in home.css (.has-entry, .is-scrubbed).
+     Without this script, or with reduced motion, the cover is an ordinary cover. ---------- */
   const stage = document.querySelector(".stage");
-  const swim = stage && stage.querySelector(".ink-swim");
-  const brandMark = document.querySelector(".site-header .brand img");
-  const PLAYED = "pr-cover-played";
-  const playedThisSession = () => { try { return sessionStorage.getItem(PLAYED) === "1"; } catch { return false; } };
-  if (cover && swim && brandMark && scrollY < 10 && !playedThisSession() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    stage.classList.add("is-live");
-    const rise = swim.querySelector(".ink-rise");
-    const inkManta = swim.querySelector(".ink-manta");
-    const caption = stage.querySelector(".plate-caption");
-    const sheet = stage.nextElementSibling;
-    const latest = document.getElementById("latest-section") || sheet;
-    const RATIO = 582 / 1200;  // the engraving's height to width
-    const HOLD = 2300;         // ms the plate shows before the manta swims off
-    const FADE = 700;          // ms, matches the fade-out in home.css
-    const SAFETY = 6000;       // ms: the page is always let go by then, whatever happens
-    const DOWN_KEYS = ["ArrowDown", "PageDown", "End", " ", "Spacebar"];
-    let big = 0, phase = "waiting", touchY = null;
-    const place = () => {      // the engraving sits large, a little above the middle, with the plate caption beneath
+  const headSwap = stage && stage.querySelector(".head-swap");
+  if (cover && headSwap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    stage.classList.add("has-entry");
+    const coverArt = cover.querySelector(".cover-art");
+    const research = cover.querySelectorAll("h1 .word")[1];
+    const headA = headSwap.querySelector(".head-a"), headB = headSwap.querySelector(".head-b");
+    const lifting = [cover.querySelector(".line"), cover.querySelector(".actions")].filter(Boolean);
+    const cue = cover.querySelector(".cue");
+    const [entryNo, entryIpa, entrySense] = cover.querySelectorAll(".entry-bit");
+    const rest = stage.querySelector(".entry-rest");
+    const siteHeader = document.querySelector(".site-header");
+    const REST = 0.8;   // the resting point, as a share of the pinned scroll
+    const END = 0.92;   // the entry is complete a little before the cover lets go
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+    const span = (p, a, b) => clamp01((p - a) / (b - a));
+    const smooth = (t) => t * t * (3 - 2 * t);
+    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const inkMix = (t) => `rgb(${Math.round(255 - 233 * t)}, ${Math.round(255 - 231 * t)}, ${Math.round(255 - 226 * t)})`;
+    // position within the cover from offsets, which ignore the entrance animation's transforms
+    const offsetIn = (el) => {
+      let x = 0, y = 0;
+      for (let n = el; n && n !== cover; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+      return { x, y };
+    };
+    let geo = null, queued = false;
+    const measure = () => {
       const vw = root.clientWidth, vh = innerHeight;
-      big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.4, 600);
-      const cy = vh * 0.4;
-      inkManta.style.width = `${big}px`;
-      swim.style.translate = `${vw / 2 - big / 2}px 0`;
-      rise.style.translate = `0 ${cy - (big * RATIO) / 2}px`;
-      caption.style.top = `${cy + (big * RATIO) / 2 + 28}px`;
+      const at = offsetIn(headSwap), w = headSwap.offsetWidth, h = headSwap.offsetHeight;
+      const font = parseFloat(getComputedStyle(headSwap).fontSize);
+      const size = Math.min(font, Math.max(44, vw * 0.055), 72);
+      const cy = vh * 0.42;
+      geo = { dx: vw / 2 - (at.x + w / 2), dy: cy - (at.y + h / 2), s: size / font, run: Math.max(1, stage.offsetHeight - vh) };
+      entryNo.style.top = `${cy - size * 0.62 - 34}px`;
+      entryIpa.style.top = `${cy + size * 0.58 + 4}px`;
+      entrySense.style.top = `${cy + size * 0.58 + 44}px`;
+      rest.style.top = `${geo.run * REST}px`;
     };
-    // ---- holding the page still while it plays
-    const held = () => phase === "playing" || phase === "leaving";
-    const block = (e) => { if (held()) e.preventDefault(); };
-    const hold = (on) => { root.style.overflow = on ? "hidden" : ""; };
-    // ---- the cover gets its painting back once it is out of sight, so scrolling up later shows the painting
-    const settle = (fade) => {
-      phase = "done";
-      if (fade) cover.classList.add("is-settling");
-      removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onResize);
-      [stage, cover].forEach((el) => el.classList.remove("is-playing", "is-leaving"));
-      stage.classList.remove("is-live");
-      [swim, rise, inkManta, caption, brandMark].forEach((el) => el.removeAttribute("style"));
+    const rise = (el, t) => { el.style.opacity = t; el.style.transform = t < 1 ? `translateY(${((1 - t) * 8).toFixed(2)}px)` : ""; };
+    const draw = () => {
+      queued = false;
+      if (!geo) measure();
+      const p = clamp01(scrollY / (geo.run * END));
+      if (p > 0) cover.classList.add("is-scrubbed");
+      const fade = smooth(span(p, 0, 0.45));
+      coverArt.style.opacity = fade ? 1 - fade : "";
+      const lift = smooth(span(p, 0, 0.18));
+      lifting.forEach((el) => { el.style.opacity = lift ? 1 - lift : ""; el.style.transform = lift ? `translateY(${(-24 * lift).toFixed(2)}px)` : ""; });
+      if (cue) cue.style.opacity = lift ? 0.75 * (1 - lift) : "";
+      const gone = smooth(span(p, 0.05, 0.3));
+      research.style.opacity = gone ? 1 - gone : "";
+      const m = easeInOut(span(p, 0.12, 0.62));
+      headSwap.style.transform = m ? `translate(${(geo.dx * m).toFixed(2)}px, ${(geo.dy * m).toFixed(2)}px) scale(${(1 + (geo.s - 1) * m).toFixed(4)})` : "";
+      const ink = smooth(span(p, 0.12, 0.45));
+      headA.style.color = ink ? inkMix(ink) : "";
+      headA.style.textShadow = ink ? `0 1px 24px rgba(5, 26, 30, ${(0.35 * (1 - ink)).toFixed(3)})` : "";
+      const swap = smooth(span(p, 0.46, 0.62));
+      const blur = Math.sin(swap * Math.PI) * 2;          // a breath of blur while the spelling changes
+      headA.style.opacity = swap ? 1 - swap : "";
+      headB.style.opacity = swap || "";
+      headA.style.filter = headB.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
+      rise(entryNo, smooth(span(p, 0.5, 0.64)));
+      rise(entryIpa, smooth(span(p, 0.56, 0.7)));
+      rise(entrySense, smooth(span(p, 0.62, 0.76)));
+      // the header stays clear and white while the painting is still showing behind it
+      const painted = fade < 0.5;
+      root.classList.toggle("cover-painted", painted);
+      if (siteHeader) siteHeader.classList.toggle("on-paper", scrollY > 8 && !painted);
     };
-    const release = () => {
-      if (phase === "released" || phase === "done") return;
-      phase = "released";
-      hold(false);
-      try { sessionStorage.setItem(PLAYED, "1"); } catch { /* private mode: it simply plays again next load */ }
-      const nav = parseFloat(getComputedStyle(root).getPropertyValue("--nav-h")) || 72;
-      scrollTo({ top: latest.getBoundingClientRect().top + scrollY - nav, behavior: "smooth" });
-    };
-    const leave = () => {      // the manta and its caption fade away together, then the page is let go
-      if (phase !== "playing") return;
-      phase = "leaving";
-      [stage, cover].forEach((el) => el.classList.add("is-leaving"));
-      setTimeout(release, FADE);
-    };
-    const play = () => {
-      if (phase !== "waiting") return;
-      phase = "playing";
-      hold(true);
-      if (scrollY) scrollTo({ top: 0, behavior: "instant" });
-      // the page is held at the top, so the header would stay white for the painting: put it on paper now
-      document.querySelector(".site-header").classList.add("on-paper");
-      place();
-      [stage, cover].forEach((el) => el.classList.add("is-playing"));
-      setTimeout(leave, HOLD);
-      setTimeout(release, SAFETY);
-    };
-    // ---- what starts it: a scroll down by wheel, touch or keyboard (or the scrollbar, caught by the scroll event)
-    const onWheel = (e) => { if (phase === "waiting" && e.deltaY > 0) { e.preventDefault(); play(); } else block(e); };
-    const onTouchStart = (e) => { touchY = e.touches[0].clientY; };
-    const onTouchMove = (e) => {
-      if (phase === "waiting" && touchY !== null && touchY - e.touches[0].clientY > 8) { e.preventDefault(); play(); }
-      else block(e);
-    };
-    const onKey = (e) => {
-      if (!DOWN_KEYS.includes(e.key) || e.target.closest("input, textarea, select, [contenteditable]")) return;
-      if (phase === "waiting") { e.preventDefault(); play(); } else block(e);
-    };
-    let lastY = 0;
-    const onScroll = () => {
-      const y = scrollY, goingUp = y < lastY;
-      lastY = y;
-      if (phase === "waiting" && y > 12) play();
-      else if (phase === "released") {
-        const nav = parseFloat(getComputedStyle(root).getPropertyValue("--nav-h")) || 72;
-        if (sheet.getBoundingClientRect().top <= nav + 1) settle(false); // the cover is out of sight, under the header
-        else if (goingUp) settle(true);                                  // heading back up early: the painting fades back in
-      }
-    };
-    const onResize = () => { if (phase === "waiting" || phase === "playing") place(); };
-    addEventListener("wheel", onWheel, { passive: false });
-    addEventListener("touchstart", onTouchStart, { passive: true });
-    addEventListener("touchmove", onTouchMove, { passive: false });
-    addEventListener("keydown", onKey);
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onResize);
-    place();
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", () => { geo = null; queue(); });
+    if (document.fonts) document.fonts.ready.then(() => { geo = null; queue(); });
+    draw();
   }
 
   /* ---------- header: clear over the painting at the very top, on paper as soon as the page moves,
@@ -173,7 +149,7 @@
   const top = document.querySelector(".banner, .cover");
   if (header) {
     let ticking = false;
-    const paper = () => { ticking = false; header.classList.toggle("on-paper", scrollY > 8 || !!document.querySelector(".stage.is-playing")); };
+    const paper = () => { ticking = false; header.classList.toggle("on-paper", scrollY > 8 && !root.classList.contains("cover-painted")); };
     addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(paper); } }, { passive: true });
     paper();
   }
