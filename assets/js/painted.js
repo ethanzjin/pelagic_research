@@ -64,8 +64,9 @@
      cover stays pinned through, and everything follows the scroll position, so it can't be skipped or stall, and it
      plays in reverse on the way back up. The painting drains into the paper and the line and button lift away;
      "Research" fades; "Pelagic" turns from white to ink, glides to the middle and settles a little smaller, respelled
-     pe·lag·ic with a breath of blur; then the label, the pronunciation and the sense rise in. A soft scroll-snap point
-     rests on the finished entry, then the report slides up over it. Styles in home.css (.has-entry, .is-scrubbed).
+     pe·lag·ic with a breath of blur; then the label, the pronunciation and the sense rise in. When the scroll stops
+     partway it settles on the next resting point in the direction the reader was going (the full cover above, the
+     finished entry below), so the cover is never left half dissolved; then the report slides up over it. Styles in home.css (.has-entry, .is-scrubbed).
      Without this script, or with reduced motion, the cover is an ordinary cover. ---------- */
   const stage = document.querySelector(".stage");
   const headSwap = stage && stage.querySelector(".head-swap");
@@ -77,9 +78,9 @@
     const lifting = [cover.querySelector(".line"), cover.querySelector(".actions")].filter(Boolean);
     const cue = cover.querySelector(".cue");
     const [entryNo, entryIpa, entrySense] = cover.querySelectorAll(".entry-bit");
-    const rest = stage.querySelector(".entry-rest");
     const siteHeader = document.querySelector(".site-header");
-    const REST = 0.8;   // the resting point, as a share of the pinned scroll
+    const REST = 0.8;   // the resting point on the finished entry, as a share of the pinned scroll
+    const SETTLE_AFTER = 220;   // ms of stillness before a scroll stopped partway glides on to a resting point
     const END = 0.92;   // the entry is complete a little before the cover lets go
     const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const span = (p, a, b) => clamp01((p - a) / (b - a));
@@ -103,7 +104,6 @@
       entryNo.style.top = `${cy - size * 0.62 - 34}px`;
       entryIpa.style.top = `${cy + size * 0.58 + 4}px`;
       entrySense.style.top = `${cy + size * 0.58 + 44}px`;
-      rest.style.top = `${geo.run * REST}px`;
     };
     const rise = (el, t) => { el.style.opacity = t; el.style.transform = t < 1 ? `translateY(${((1 - t) * 8).toFixed(2)}px)` : ""; };
     const draw = () => {
@@ -138,6 +138,23 @@
     };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
     addEventListener("scroll", queue, { passive: true });
+    // resting points: once the scroll has been still for a moment partway through the cover, it glides on to the next
+    // stop in the direction the reader was going. Done here rather than with CSS scroll-snap, because a snap point at
+    // the top pulled a notched mouse wheel back after every notch, so the reader could never leave the cover.
+    let lastY = scrollY, heading = 1, settleTimer = 0;
+    const settle = () => {
+      if (!geo) return;
+      const restY = Math.round(geo.run * REST), y = scrollY;
+      if (y <= 2 || y >= restY - 2) return;
+      scrollTo({ top: heading < 0 ? 0 : restY, behavior: "smooth" });
+    };
+    addEventListener("scroll", () => {
+      const y = scrollY;
+      if (y !== lastY) heading = Math.sign(y - lastY);
+      lastY = y;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, SETTLE_AFTER);
+    }, { passive: true });
     addEventListener("resize", () => { geo = null; queue(); });
     if (document.fonts) document.fonts.ready.then(() => { geo = null; queue(); });
     draw();

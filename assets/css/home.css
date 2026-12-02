@@ -382,15 +382,14 @@ html:has(.nav.open) { overflow: hidden; }
 /* ---------- leaving the cover: the title becomes the dictionary entry (painted.js adds .has-entry and drives it
    from the scroll position). The stage is a runway: the cover stays pinned while the painting drains into the paper,
    "Research" fades, and "Pelagic" turns to ink, glides to the middle and is respelled pe·lag·ic, with its pronunciation
-   and sense rising in beneath. A soft resting point holds the finished entry; scrolling on, the report slides up over
-   it, and scrolling back up plays it in reverse. Without the script, or with reduced motion, it is an ordinary cover. ---------- */
+   and sense rising in beneath. When the scroll stops partway, painted.js settles it on the full cover or the finished
+   entry, whichever way the reader was heading; scrolling on, the report slides up over it, and back up plays it in reverse. Without the script, or with reduced motion, it is an ordinary cover. ---------- */
 .stage { position: relative; background: var(--paper); }
 .cover { background: var(--paper); }
-.entry-bit, .entry-rest { display: none; }
+.entry-bit { display: none; }
 .stage.has-entry { height: 200svh; }
 :root:has(.stage.has-entry) { scroll-snap-type: y proximity; }
 .stage.has-entry + .sheet { scroll-snap-align: start; scroll-margin-top: var(--nav-h, 72px); }
-.stage.has-entry .entry-rest { display: block; position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; pointer-events: none; }
 /* once the reader starts scrolling, the entrance animations step aside so the scroll can move the words */
 .cover.is-scrubbed h1 .word, .cover.is-scrubbed .line, .cover.is-scrubbed .actions, .cover.is-scrubbed .cue { animation: none; }
 /* the headword has both spellings stacked in one place, so one can give way to the other */
