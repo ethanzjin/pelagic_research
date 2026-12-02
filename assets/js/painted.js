@@ -62,7 +62,7 @@
 
   /* ---------- leaving the cover (homepage): the first scroll down plays a short sequence set as a natural-history
      plate, and the page holds still while it plays (as on aldaron.com), so it is seen in full however hard the reader
-     scrolls. The words lift away and the painting drains into the paper, staying only inside the engraved manta, with a
+     scrolls. The words lift away and the painting fades into the paper while the engraved manta inks on, with a
      dictionary entry for "pelagic" beneath it; then the plate fades away (the logo stays put in the header), the
      page is let go, and it glides down to the latest report. The styles live in home.css (.is-playing, .is-leaving). It plays once
      per visit: once the cover is out of sight it gets its painting back, so scrolling up shows the painting, and later
@@ -77,31 +77,22 @@
     stage.classList.add("is-live");
     const rise = swim.querySelector(".ink-rise");
     const inkManta = swim.querySelector(".ink-manta");
-    const inkPaint = inkManta.querySelector(".ink-paint");
-    const painting = cover.querySelector(".cover-art .base");
     const caption = stage.querySelector(".plate-caption");
     const sheet = stage.nextElementSibling;
     const latest = document.getElementById("latest-section") || sheet;
     const RATIO = 582 / 1200;  // the engraving's height to width
-    const HOLD = 3200;         // ms the plate shows before it fades: the painting drains for 1.6 s, then it is read
+    const HOLD = 2300;         // ms the plate shows before the manta swims off
     const FADE = 700;          // ms, matches the fade-out in home.css
-    const SAFETY = 7500;       // ms: the page is always let go by then, whatever happens
+    const SAFETY = 6000;       // ms: the page is always let go by then, whatever happens
     const DOWN_KEYS = ["ArrowDown", "PageDown", "End", " ", "Spacebar"];
     let big = 0, phase = "waiting", touchY = null;
     const place = () => {      // the engraving sits large, a little above the middle, with the plate caption beneath
       const vw = root.clientWidth, vh = innerHeight;
-      big = vw < 900 ? vw * 0.86 : Math.min(vw * 0.6, 900, vh);
+      big = vw < 900 ? vw * 0.8 : Math.min(vw * 0.4, 600);
       const cy = vh * 0.4;
-      const left = vw / 2 - big / 2, top = cy - (big * RATIO) / 2;
       inkManta.style.width = `${big}px`;
-      inkManta.style.height = `${big * RATIO}px`;
-      swim.style.translate = `${left}px 0`;
-      rise.style.translate = `0 ${top}px`;
-      // the painting inside the window sits exactly where the cover's painting is, so the two line up
-      const r = painting.getBoundingClientRect();
-      if (!inkPaint.src) inkPaint.src = painting.currentSrc || painting.src;
-      Object.assign(inkPaint.style, { left: `${r.left - left}px`, top: `${r.top - top}px`, width: `${r.width}px`, height: `${r.height}px`,
-        objectPosition: getComputedStyle(painting).objectPosition });
+      swim.style.translate = `${vw / 2 - big / 2}px 0`;
+      rise.style.translate = `0 ${cy - (big * RATIO) / 2}px`;
       caption.style.top = `${cy + (big * RATIO) / 2 + 28}px`;
     };
     // ---- holding the page still while it plays
@@ -116,7 +107,7 @@
       removeEventListener("resize", onResize);
       [stage, cover].forEach((el) => el.classList.remove("is-playing", "is-leaving"));
       stage.classList.remove("is-live");
-      [swim, rise, inkManta, inkPaint, caption, brandMark].forEach((el) => el.removeAttribute("style"));
+      [swim, rise, inkManta, caption, brandMark].forEach((el) => el.removeAttribute("style"));
     };
     const release = () => {
       if (phase === "released" || phase === "done") return;
