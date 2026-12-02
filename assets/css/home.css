@@ -210,7 +210,8 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 .js .cover:not(.is-ready) .actions, .js .cover:not(.is-ready) .cue { animation: none; opacity: 0; }
 /* once-only reveals, as on the other pages (painted.js adds .is-in when a section reaches the screen).
    An animation rather than a transition, so the sector cards keep their quick hover lift afterwards. */
-.js [data-reveal]:not(.strata):not(.is-in) { opacity: 0; }
+/* only blocks painted.js is watching start hidden (see painted.css), so nothing can be left blank */
+.js [data-reveal].is-pending:not(.strata):not(.is-in) { opacity: 0; }
 .js [data-reveal]:not(.strata).is-in { animation: rise-in 800ms var(--ease-out) backwards; animation-delay: calc(var(--k, 0) * 90ms); }
 @keyframes rise-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
 /* rows that site.js draws later (the ledger) arrive with their wrapper, which reveals as one */
@@ -302,7 +303,7 @@ html:has(.nav.open) { overflow: hidden; }
 .cover-fade { display: block; }
 .sheet { overflow: hidden; }
 /* the first thing under the cover is the latest report */
-.sheet > section.report:first-child { padding-top: clamp(64px, 8vw, 112px); }
+.sheet > section.report:first-child { padding-top: clamp(40px, 5vw, 72px); }
 /* the step section sits on plain paper */
 .sheet > section.strata.process { padding-block: clamp(72px, 9vw, 120px); }
 /* the contact band: the manta painting fades up out of the paper by itself */
@@ -390,6 +391,10 @@ html:has(.nav.open) { overflow: hidden; }
 .stage.has-entry { height: 280svh; }
 :root:has(.stage.has-entry) { scroll-snap-type: y proximity; }
 .stage.has-entry + .sheet { scroll-snap-align: start; scroll-margin-top: var(--nav-h, 72px); }
+/* the report rises into view straight after the resting point, rather than after a stretch of scrolling where nothing
+   moves: it overlaps the end of the runway by the part after the rest, (1 - REST) x (280svh - 100svh) = 36svh.
+   Keep in step with REST in painted.js and the runway height above. */
+.stage.has-entry + .sheet { margin-top: -36svh; }
 /* once the reader starts scrolling, the entrance animations step aside so the scroll can move the words */
 .cover.is-scrubbed h1 .word, .cover.is-scrubbed .line, .cover.is-scrubbed .actions, .cover.is-scrubbed .cue { animation: none; }
 /* the headword has both spellings stacked in one place, so one can give way to the other */
@@ -416,7 +421,7 @@ html:has(.nav.open) { overflow: hidden; }
 /* ---------- tap targets: footer links and "more" links get a comfortable height on phones, without looking different ---------- */
 @media (max-width: 899.98px) {
   .footer-grid ul { gap: 0; }
-  .footer-grid li a { display: inline-block; padding: 9px 0; }
+  .footer-grid li a { display: inline-block; padding: 11px 0; }
   .more { display: inline-flex; align-items: center; min-height: 44px; }
 }
 

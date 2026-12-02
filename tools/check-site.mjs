@@ -132,7 +132,30 @@ function checkBuilt(reports) {
     if (data.Rating && data.Rating !== r.rating) fail(`tear sheet ${r.id}: rating "${data.Rating}" differs from the site's "${r.rating}"`);
     const target = data["12-month target"] && Number(data["12-month target"].replace(/[^0-9.]/g, ""));
     if (target && target !== r.target) fail(`tear sheet ${r.id}: target ${data["12-month target"]} differs from the site's $${r.target}`);
+    // The tear sheet's text is copied from the PDF, so it is a second copy of the call; every figure must match reports.js.
+    const num = (s) => Number(String(s).replace(/[^0-9.]/g, ""));
+    const priceKey = Object.keys(data).find((k) => /^price \(as of/i.test(k));
+    if (priceKey) {
+      if (num(data[priceKey]) !== r.price) fail(`tear sheet ${r.id}: reference price ${data[priceKey]} differs from the site's ${r.price}`);
+      const [m, d, y] = (priceKey.match(/(\d+)\/(\d+)\/(\d{4})/) || []).slice(1);
+      if (y && `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}` !== r.priceDate) fail(`tear sheet ${r.id}: price date in "${priceKey}" differs from the site's ${r.priceDate}`);
+    }
+    const upKey = Object.keys(data).find((k) => /upside/i.test(k));
+    if (upKey && r.price > 0 && r.target > 0) {
+      const siteUp = typeof r.upside === "number" ? r.upside : Math.round((r.target / r.price - 1) * 1000) / 10;
+      if (Math.abs(num(data[upKey]) - siteUp) > 1e-9) fail(`tear sheet ${r.id}: upside ${data[upKey]} differs from the site's ${siteUp}%`);
+    }
+    const bbKey = Object.keys(data).find((k) => /^bear \/ bull/i.test(k));
+    if (bbKey) {
+      const [bear, bull] = data[bbKey].split(/[\/–-]/).map(num);
+      if (bear !== r.bear || bull !== r.bull) fail(`tear sheet ${r.id}: bear / bull ${data[bbKey]} differs from the site's $${r.bear} / $${r.bull}`);
+    }
   }
+  // The homepage's latest-report card is written into index.html by the build, for readers without JavaScript.
+  const newest = [...reports].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const home = read("index.html");
+  const card = home.slice(home.indexOf('id="latest"'), home.indexOf("<!-- /latest -->"));
+  if (newest && !(card.includes(newest.title.replace(/&/g, "&amp;").replace(/'/g, "&#39;")) && card.includes(newest.ticker))) rebuild.add("index.html's latest-report card is out of date");
   for (const msg of rebuild) fail(`${msg}: run node tools/build-pages.mjs`);
   if (problems.length === before) passed.push("Built files: report pages, feed, sitemap and tear sheets are up to date");
 }

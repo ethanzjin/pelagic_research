@@ -19,7 +19,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://pelagicresearch.org";
 const STATIC_PAGES = ["index.html", "research.html", "about.html", "about-me.html", "write.html", "contact.html"];
-const CURRENCY = { USD: "$", EUR: "€", GBP: "£", NOK: "NOK " };
 const TEARSHEET_CSS_VERSION = "20261120d"; // bump after editing assets/css/tearsheet.css
 
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
@@ -54,21 +53,41 @@ function buildCards(reports) {
   console.warn("Python was not found, so the report preview cards were not redrawn.");
 }
 
-function upside(r) {
-  if (typeof r.upside === "number") return r.upside;
-  if (r.price > 0 && r.target > 0) return Math.round((r.target / r.price - 1) * 1000) / 10;
-  return null;
+// The site's own drawing code, assets/js/site.js, run here as well, so every figure the build writes (link previews,
+// the feed, the homepage card) is formatted by the same functions the browser uses. reports.js stays the one source.
+function loadSite(reports) {
+  let latestHtml = "";
+  const latest = { style: {}, set innerHTML(v) { latestHtml = v; }, get innerHTML() { return latestHtml; } };
+  const document = { addEventListener() {}, querySelector: (sel) => (sel === "#latest" ? latest : null), querySelectorAll: () => [] };
+  const sandbox = { window: { PELAGIC_REPORTS: reports }, document, addEventListener() {} };
+  runInNewContext(read("assets/js/site.js"), sandbox);
+  for (const fn of ["fmtMoney", "fmtUpside", "upside", "renderLatest"]) {
+    if (typeof sandbox[fn] !== "function") throw new Error(`assets/js/site.js no longer defines ${fn}()`);
+  }
+  return { ...sandbox, latestCard: () => { sandbox.renderLatest(); return latestHtml; } };
 }
+let site; // set in main(), once the reports are loaded
 
 // "Buy · 12-month target $234.72 (+36.9%)", or just the rating when there is no target.
 function callLine(r) {
   if (!r.rating) return "";
   if (!(r.target > 0)) return r.rating;
-  const sign = CURRENCY[r.currency || "USD"] ?? `${r.currency} `;
-  const up = upside(r);
-  const shown = typeof r.upside === "number" ? String(r.upside) : up?.toFixed(1);
-  const upText = up === null ? "" : ` (${up > 0 ? "+" : ""}${shown}%)`;
-  return `${r.rating} · 12-month target ${sign}${r.target.toFixed(2)}${upText}`;
+  const upText = site.upside(r) === null ? "" : ` (${site.fmtUpside(r).text})`;
+  return `${r.rating} · 12-month target ${site.fmtMoney(r.target, r.currency)}${upText}`;
+}
+
+// The homepage's latest-report card, written into index.html so the real figures are there without JavaScript
+// (site.js draws the same card again when the page loads).
+const LATEST_OPEN = '<div class="feature" id="latest" aria-live="polite">';
+function homepage(html) {
+  const a = html.indexOf(LATEST_OPEN);
+  if (a < 0) throw new Error(`index.html has no ${LATEST_OPEN}`);
+  const start = a + LATEST_OPEN.length;
+  const end = html.indexOf("<!-- /latest --></div>", start);
+  const close = end < 0 ? html.indexOf("</div>", start) : end;
+  const tail = end < 0 ? "</div>" : "<!-- /latest --></div>";
+  const card = site.latestCard().replace(/\n\s*/g, "\n");
+  return html.slice(0, start) + card + "<!-- /latest --></div>" + html.slice(close + tail.length);
 }
 
 // Replaces one <meta> or <title> in the page head, and fails loudly if it is missing.
@@ -356,7 +375,9 @@ function sitemap(reports) {
 
 function main() {
   const reports = loadReports();
+  site = loadSite(reports);
   const template = read("report.html");
+  write("index.html", homepage(read("index.html")));
   buildCards(reports);
 
   // Remove pages for reports that no longer exist, so renamed or deleted reports don't linger.
