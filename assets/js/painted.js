@@ -297,7 +297,8 @@
       if (k === current) return;
       current = k;
       steps.forEach((s, i) => s.classList.toggle("is-on", i === k));
-      panels.forEach((p, i) => p && p.classList.toggle("is-on", i === k));
+      // the step's panel shows; on a pile (.is-stack) the earlier ones stay beneath it
+      panels.forEach((p, i) => { if (p) { p.classList.toggle("is-on", i === k); p.classList.toggle("is-past", i < k); } });
       [...stops.children].forEach((li, i) => { li.classList.toggle("is-on", i === k); li.classList.toggle("is-done", i < k); });
       done.style.strokeDashoffset = String(len * (1 - at[k]));
     };
@@ -316,7 +317,7 @@
       panels.forEach((p, i) => { if (p) (on ? frame : steps[i]).appendChild(p); });
       current = -1;
       if (on) { build(); update(); }
-      else { steps.forEach((s) => s.classList.remove("is-on")); panels.forEach((p) => p && p.classList.remove("is-on")); }
+      else { steps.forEach((s) => s.classList.remove("is-on")); panels.forEach((p) => p && p.classList.remove("is-on", "is-past")); }
     };
     const decide = () => setLive(wide.matches && !still.matches);
     addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(update); } }, { passive: true });
