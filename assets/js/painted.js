@@ -6,8 +6,7 @@
    - the banner painting fading in once it has loaded
    - the header turning to paper once the painting has scrolled away
    - once-only section reveals
-   - the homepage cover's scroll: the title turns into the dictionary entry for "pelagic"
-   - the homepage cover's drift pausing while it is off screen
+   - the homepage definition: pinned while the paper slides up over it, with resting points
    - the sliding underline under the research filters
    - the "Copy email" confirmation on the contact page
    ========================================================= */
@@ -29,127 +28,43 @@
     }
   }
 
-  /* ---------- the homepage cover: its entrance starts once the painting has loaded and decoded
-     and the serif font is ready, or after 3 s at most, so a first visit never misses it ---------- */
-  const cover = document.querySelector(".cover");
-  const coverImg = cover && cover.querySelector(".cover-art .base");
-  if (coverImg) {
-    let started = false;
-    const start = () => {
-      if (started) return;
-      started = true;
-      requestAnimationFrame(() => cover.classList.add("is-ready"));
-    };
-    const loaded = coverImg.complete && coverImg.naturalWidth
-      ? Promise.resolve()
-      : new Promise((resolve) => {
-          coverImg.addEventListener("load", resolve, { once: true });
-          coverImg.addEventListener("error", resolve, { once: true });
-        });
-    const decoded = loaded.then(() => (coverImg.decode ? coverImg.decode().catch(() => {}) : undefined));
-    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-    Promise.all([decoded, fonts]).then(start);
-    setTimeout(start, 3000);
-  }
-
-  /* ---------- the homepage always reloads at the top: a reload is a fresh look at the cover, not a return to the
+  /* ---------- the homepage always reloads at the top: a reload is a fresh look at the definition, not a return to the
      spot where the last visit's glide stopped. Back and forward still return the reader to where they were. ---------- */
-  if (cover && "scrollRestoration" in history) {
+  const entryHero = document.querySelector(".entry-hero");
+  if (entryHero && "scrollRestoration" in history) {
     const how = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
     if (how && how.type === "reload") { history.scrollRestoration = "manual"; scrollTo(0, 0); }
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; });
   }
 
-  /* ---------- leaving the cover (homepage): the title becomes the dictionary entry. The stage is a runway the
-     cover stays pinned through, and everything follows the scroll position, so it can't be skipped or stall, and it
-     plays in reverse on the way back up. The painting drains into the paper and the line and button lift away;
-     "Research" fades; "Pelagic" turns from white to ink, glides to the middle and settles a little smaller, respelled
-     pe·lag·ic with a breath of blur; then the label, the pronunciation and the sense rise in. When the scroll stops
-     partway it settles on the next resting point in the direction the reader was going (the full cover above, the
-     finished entry below), so the cover is never left half dissolved; then the report slides up over it. Styles in home.css (.has-entry, .is-scrubbed).
-     Without this script, or with reduced motion, the cover is an ordinary cover. ---------- */
-  const stage = document.querySelector(".stage");
-  const headSwap = stage && stage.querySelector(".head-swap");
-  if (cover && headSwap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    stage.classList.add("has-entry");
-    const coverArt = cover.querySelector(".cover-art");
-    const research = cover.querySelectorAll("h1 .word")[1];
-    const headA = headSwap.querySelector(".head-a"), headB = headSwap.querySelector(".head-b");
-    const lifting = [cover.querySelector(".line"), cover.querySelector(".actions")].filter(Boolean);
-    const cue = cover.querySelector(".cue");
-    const [entryNo, entryIpa, entrySense] = cover.querySelectorAll(".entry-bit");
-    const siteHeader = document.querySelector(".site-header");
-    const REST = 0.8;   // the resting point on the finished entry, as a share of the pinned scroll
-    const SETTLE_AFTER = 220;   // ms of stillness before a scroll stopped partway glides on to a resting point
-    const END = 0.92;   // the entry is complete a little before the cover lets go
-    const clamp01 = (v) => Math.min(1, Math.max(0, v));
-    const span = (p, a, b) => clamp01((p - a) / (b - a));
-    const smooth = (t) => t * t * (3 - 2 * t);
+  /* ---------- the homepage definition stays pinned while the paper slides up over it (the sticky part is in
+     home.css), dimming and lifting a little as it goes. When the scroll stops partway it glides on to the next resting
+     point in the direction the reader was going: the definition above, the first section below, so the page is never
+     left half covered. Done here rather than with CSS scroll-snap, because a snap point at the top pulled a notched
+     mouse wheel back after every notch, so the reader could never leave the top. The glide is an unhurried ease that
+     takes longer the further it has to go, and lets go the moment the reader takes over.
+     With reduced motion it is an ordinary page that scrolls. ---------- */
+  if (entryHero && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const entry = entryHero.querySelector(".entry");
+    const sheet = document.querySelector(".sheet");
+    const cue = entryHero.querySelector(".cue");
+    const SETTLE_AFTER = 160;               // ms of stillness before a scroll stopped partway glides on
+    const GLIDE_MIN = 650, GLIDE_MAX = 1000; // ms, for the shortest and the longest glides
     const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const inkMix = (t) => `rgb(${Math.round(255 - 233 * t)}, ${Math.round(255 - 231 * t)}, ${Math.round(255 - 226 * t)})`;
-    // position within the cover from offsets, which ignore the entrance animation's transforms
-    const offsetIn = (el) => {
-      let x = 0, y = 0;
-      for (let n = el; n && n !== cover; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-      return { x, y };
-    };
-    let geo = null, queued = false;
-    const measure = () => {
-      const vw = root.clientWidth, vh = innerHeight;
-      const at = offsetIn(headSwap), w = headSwap.offsetWidth, h = headSwap.offsetHeight;
-      const font = parseFloat(getComputedStyle(headSwap).fontSize);
-      const size = Math.min(font, Math.max(44, vw * 0.055), 72);
-      const cy = vh * 0.42;
-      geo = { dx: vw / 2 - (at.x + w / 2), dy: cy - (at.y + h / 2), s: size / font, run: Math.max(1, stage.offsetHeight - vh) };
-      entryNo.style.top = `${cy - size * 0.62 - 34}px`;
-      entryIpa.style.top = `${cy + size * 0.58 + 4}px`;
-      entrySense.style.top = `${cy + size * 0.58 + 44}px`;
-    };
-    const rise = (el, t) => { el.style.opacity = t; el.style.transform = t < 1 ? `translateY(${((1 - t) * 8).toFixed(2)}px)` : ""; };
+    const restY = () => (sheet ? sheet.offsetTop : entryHero.offsetHeight);
+    let ticking = false;
     const draw = () => {
-      queued = false;
-      if (!geo) measure();
-      const p = clamp01(scrollY / (geo.run * END));
-      if (p > 0) cover.classList.add("is-scrubbed");
-      const fade = smooth(span(p, 0, 0.45));
-      coverArt.style.opacity = fade ? 1 - fade : "";
-      const lift = smooth(span(p, 0, 0.18));
-      lifting.forEach((el) => { el.style.opacity = lift ? 1 - lift : ""; el.style.transform = lift ? `translateY(${(-24 * lift).toFixed(2)}px)` : ""; });
-      if (cue) cue.style.opacity = lift ? 0.75 * (1 - lift) : "";
-      const gone = smooth(span(p, 0.05, 0.3));
-      research.style.opacity = gone ? 1 - gone : "";
-      const m = easeInOut(span(p, 0.12, 0.62));
-      headSwap.style.transform = m ? `translate(${(geo.dx * m).toFixed(2)}px, ${(geo.dy * m).toFixed(2)}px) scale(${(1 + (geo.s - 1) * m).toFixed(4)})` : "";
-      const ink = smooth(span(p, 0.12, 0.45));
-      headA.style.color = ink ? inkMix(ink) : "";
-      headA.style.textShadow = ink ? `0 1px 24px rgba(5, 26, 30, ${(0.35 * (1 - ink)).toFixed(3)})` : "";
-      const swap = smooth(span(p, 0.46, 0.62));
-      const blur = Math.sin(swap * Math.PI) * 2;          // a breath of blur while the spelling changes
-      headA.style.opacity = swap ? 1 - swap : "";
-      headB.style.opacity = swap || "";
-      headA.style.filter = headB.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
-      rise(entryNo, smooth(span(p, 0.5, 0.64)));
-      rise(entryIpa, smooth(span(p, 0.56, 0.7)));
-      rise(entrySense, smooth(span(p, 0.62, 0.76)));
-      // the header stays clear and white while the painting is still showing behind it
-      const painted = fade < 0.5;
-      root.classList.toggle("cover-painted", painted);
-      if (siteHeader) siteHeader.classList.toggle("on-paper", scrollY > 8 && !painted);
+      ticking = false;
+      const p = Math.min(1, Math.max(0, scrollY / restY()));
+      entry.style.opacity = p ? String(1 - p * 0.75) : "";
+      entry.style.translate = p ? `0 ${(-p * 56).toFixed(1)}px` : "";
     };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
-    addEventListener("scroll", queue, { passive: true });
-    // resting points: once the scroll has been still for a moment partway through the cover, it glides on to the next
-    // stop in the direction the reader was going. Done here rather than with CSS scroll-snap, because a snap point at
-    // the top pulled a notched mouse wheel back after every notch, so the reader could never leave the cover.
-    // The glide is timed here rather than left to the browser's smooth scroll, which is quick and can't be slowed:
-    // an unhurried ease that takes longer the further it has to go, and lets go the moment the reader takes over.
-    const GLIDE_MIN = 900, GLIDE_MAX = 1400;   // ms, for the shortest and the longest glides
     let lastY = scrollY, heading = 1, settleTimer = 0, glide = 0;
     const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
     const glideTo = (to) => {
       stopGlide();
       const from = scrollY, dist = to - from;
-      const ms = GLIDE_MIN + (GLIDE_MAX - GLIDE_MIN) * Math.min(1, Math.abs(dist) / (geo.run * REST));
+      const ms = GLIDE_MIN + (GLIDE_MAX - GLIDE_MIN) * Math.min(1, Math.abs(dist) / restY());
       const t0 = performance.now();
       const step = (now) => {
         const t = Math.min(1, (now - t0) / ms);
@@ -160,30 +75,30 @@
     };
     ["wheel", "touchstart", "keydown", "mousedown"].forEach((type) => addEventListener(type, stopGlide, { passive: true }));
     const settle = () => {
-      if (!geo || glide) return;
-      const restY = Math.round(geo.run * REST), y = scrollY;
-      if (y <= 2 || y >= restY - 2) return;
-      glideTo(heading < 0 ? 0 : restY);
+      if (glide) return;
+      const rest = restY(), y = scrollY;
+      if (y <= 2 || y >= rest - 2) return;
+      glideTo(heading < 0 ? 0 : rest);
     };
     addEventListener("scroll", () => {
       const y = scrollY;
       if (y !== lastY) heading = Math.sign(y - lastY);
       lastY = y;
+      if (!ticking) { ticking = true; requestAnimationFrame(draw); }
       clearTimeout(settleTimer);
       settleTimer = setTimeout(settle, SETTLE_AFTER);
     }, { passive: true });
-    addEventListener("resize", () => { geo = null; queue(); });
-    if (document.fonts) document.fonts.ready.then(() => { geo = null; queue(); });
+    if (cue) cue.addEventListener("click", (e) => { e.preventDefault(); glideTo(restY()); });
     draw();
   }
 
-  /* ---------- header: clear over the painting at the very top, on paper as soon as the page moves,
-     so headings never slide underneath the menu; the cover's drift pauses once it is out of view ---------- */
+  /* ---------- header: clear at the very top, on paper as soon as the page moves,
+     so headings never slide underneath the menu ---------- */
   const header = document.querySelector(".site-header");
-  const top = document.querySelector(".banner, .cover");
+  const top = document.querySelector(".banner");
   if (header) {
     let ticking = false;
-    const paper = () => { ticking = false; header.classList.toggle("on-paper", scrollY > 8 && !root.classList.contains("cover-painted")); };
+    const paper = () => { ticking = false; header.classList.toggle("on-paper", scrollY > 8); };
     addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(paper); } }, { passive: true });
     paper();
   }

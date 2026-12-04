@@ -428,35 +428,46 @@ html:has(.nav.open) { overflow: hidden; }
 /* the sheet clips rather than hides its overflow, so the pinned route steps can stick inside it */
 .sheet { overflow: clip; }
 
-/* ---------- the definition: the homepage opens on the dictionary entry for "pelagic", on plain paper.
-   The header has no rule at the top of the page; painted.js adds .on-paper once the page moves, and the hairline fades in. ---------- */
+/* ---------- the definition: the homepage opens on the dictionary entry for "pelagic", on plain paper. It stays pinned
+   while the paper slides up over it (painted.js dims and lifts it on the way, and glides on to a resting point).
+   The header has no rule at the top of the page; painted.js adds .on-paper once the page moves. ---------- */
 .site-header { box-shadow: 0 1px 0 rgba(22, 24, 29, 0); }
-.entry-hero { display: grid; place-items: center; min-height: min(100svh, 62rem); padding: calc(var(--nav-h) + 24px) 16px 12svh; text-align: center; background: var(--paper); }
+.entry-hero { position: sticky; top: 0; z-index: 0; display: grid; place-items: center; min-height: 100svh;
+  padding: calc(var(--nav-h) + 24px) 16px 10svh; text-align: center; background: var(--paper); }
 .entry-hero .entry-no { margin: 0 0 10px; }
 .entry-hero h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.75rem, 2.1rem + 2.667vw, 4.5rem); line-height: 1; letter-spacing: -.01em; margin: 0 0 12px; }
+.entry-hero .syl > * { display: inline-block; }
+.entry-hero h1 b { font-weight: inherit; }
 .entry-hero .entry-ipa { margin: 0 0 6px; }
-@media (max-width: 899.98px) { .entry-hero { min-height: 68svh; padding-bottom: 4svh; } }
-@media (prefers-reduced-motion: no-preference) {
-  .entry-hero .entry > * { animation: fade-up 700ms var(--ease-out) both; }
-  .entry-hero .entry > :nth-child(2) { animation-delay: 60ms; }
-  .entry-hero .entry > :nth-child(3) { animation-delay: 140ms; }
-  .entry-hero .entry > :nth-child(4) { animation-delay: 200ms; }
-}
+.entry-hero .cue { opacity: .5; }
+.entry-hero .cue::after { content: ""; position: absolute; inset: -8px; }
+.sheet { box-shadow: 0 -1px 0 var(--hair); }
 
-/* ---------- What we do: one plain statement and four facts, ruled like the entry above it ---------- */
-.sheet > section.what-we-do { padding-block: clamp(72px, 9vw, 128px) clamp(40px, 5vw, 64px); }
-.wwd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 24px 48px; border-top: 1px solid var(--hair); padding-top: 28px; }
-.wwd-eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding-top: .55em; }
-.wwd-body h2 { font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem); line-height: 1.18; letter-spacing: -.01em; max-width: 24ch; }
-.wwd-body > p { margin-top: 18px; max-width: 58ch; color: var(--ink-soft); text-wrap: pretty; }
-.wwd-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 36px 0 28px; border-top: 1px solid var(--hair); }
-.wwd-facts > div { padding: 16px 20px 0 0; }
-.wwd-facts > div + div { padding-left: 20px; border-left: 1px solid var(--hair); }
-.wwd-facts dt { font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.wwd-facts dd { margin: 6px 0 0; font-family: var(--serif); font-size: 1.1rem; line-height: 1.35; text-wrap: balance; }
-@media (max-width: 899.98px) {
-  .wwd-grid { grid-template-columns: minmax(0, 1fr); }
-  .wwd-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wwd-facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .wwd-facts > div:nth-child(n + 3) { margin-top: 18px; border-top: 1px solid var(--hair); }
+/* the entrance, once, on load: the rules draw out from the label, the syllables rise out of a soft blur one after
+   another, the dots that split them fall into place, then the pronunciation and the sense follow, and last the cue */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rule-out { from { transform: scaleX(0); } }
+  @keyframes syl-rise { from { opacity: 0; transform: translate3d(0, .32em, 0); filter: blur(6px); } }
+  @keyframes dot-drop { from { opacity: 0; transform: translate3d(0, -.25em, 0); } }
+  .entry-hero .entry-no { animation: fade-in 500ms ease both; }
+  .entry-hero .entry-no::before { transform-origin: 100% 50%; animation: rule-out 700ms var(--ease-out) 120ms both; }
+  .entry-hero .entry-no::after { transform-origin: 0 50%; animation: rule-out 700ms var(--ease-out) 120ms both; }
+  .entry-hero .syl span { animation: syl-rise 900ms var(--ease-out) both; }
+  .entry-hero .syl span:nth-of-type(1) { animation-delay: 160ms; }
+  .entry-hero .syl span:nth-of-type(2) { animation-delay: 240ms; }
+  .entry-hero .syl span:nth-of-type(3) { animation-delay: 320ms; }
+  .entry-hero .syl b { animation: dot-drop 500ms var(--ease-out) 620ms both; }
+  .entry-hero .entry-ipa { animation: fade-up 700ms var(--ease-out) 700ms both; }
+  .entry-hero .entry-sense { animation: fade-up 700ms var(--ease-out) 800ms both; }
+  .entry-hero .cue { animation: fade-in 600ms ease 1300ms both, bob 2.4s ease-in-out 2s infinite; }
 }
+@media (prefers-reduced-motion: reduce) { .entry-hero { position: relative; } .entry-hero .cue { animation: none; } }
+
+/* ---------- What we do: set like the other sections, a big heading then a lede, plus the one thing said nowhere else on
+   the page, why these sectors ---------- */
+/* the page rests with this section's top under the header, so its padding starts below the header */
+.sheet > section.what-we-do { padding-block: calc(var(--nav-h) + clamp(40px, 6vw, 88px)) clamp(24px, 3vw, 48px); }
+.wwd { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 56px; align-items: start; margin-top: 28px; }
+.wwd .serif-lede { margin-top: 0; max-width: 26em; color: var(--ink); }
+.wwd-why { max-width: 36em; padding-top: .35em; color: var(--ink-soft); text-wrap: pretty; }
+@media (max-width: 899.98px) { .wwd { grid-template-columns: minmax(0, 1fr); } .wwd-why { padding-top: 0; } }
