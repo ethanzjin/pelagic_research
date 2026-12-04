@@ -361,15 +361,6 @@ html:has(.nav.open) { overflow: hidden; }
 .cover .btn:active { transform: translateY(1px); box-shadow: none; }
 .cover .btn:focus-visible, .cover .cue:focus-visible { outline-color: #fff; }
 .cover .cue { display: block; color: #fff; opacity: .75; }
-/* the header reads white over the painting, and turns back to ink on the paper or with the menu open */
-.site-header:not(.on-paper):not(:has(.nav.open)) .brand,
-.site-header:not(.on-paper):not(:has(.nav.open)) .nav-toggle { color: #fff; }
-.site-header:not(.on-paper):not(:has(.nav.open)) .brand img { filter: none; }
-@media (min-width: 900px) {
-  .site-header:not(.on-paper) .nav a { color: #fff; }
-  .site-header:not(.on-paper) .nav a:hover { color: rgba(255, 255, 255, .72); }
-  .site-header:not(.on-paper) .nav .contact-link { border-color: rgba(255, 255, 255, .85); }
-}
 /* the paper slides up over the painting, which stays put */
 .sheet { position: relative; z-index: 1; }
 @media (max-width: 899.98px) {
@@ -436,3 +427,59 @@ html:has(.nav.open) { overflow: hidden; }
 .cover .cue::after { content: ""; position: absolute; inset: -8px; }
 /* the sheet clips rather than hides its overflow, so the pinned route steps can stick inside it */
 .sheet { overflow: clip; }
+
+/* ---------- the definition: the homepage opens on the dictionary entry for "pelagic", on plain paper. It stays pinned
+   while the paper slides up over it (painted.js dims and lifts it on the way, and glides on to a resting point).
+   The header has no rule at the top of the page; painted.js adds .on-paper once the page moves. ---------- */
+.site-header { box-shadow: 0 1px 0 rgba(22, 24, 29, 0); }
+.entry-hero { position: sticky; top: 0; z-index: 0; display: grid; place-items: center; min-height: 100svh;
+  padding: calc(var(--nav-h) + 24px) 16px 10svh; text-align: center; background: var(--paper); }
+.entry-hero .entry-no { margin: 0 0 10px; }
+.entry-hero h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.75rem, 2.1rem + 2.667vw, 4.5rem); line-height: 1; letter-spacing: -.01em; margin: 0 0 12px; }
+.entry-hero .syl > * { display: inline-block; }
+.entry-hero h1 b { font-weight: inherit; }
+.entry-hero .entry-ipa { margin: 0 0 6px; }
+.entry-hero .cue { opacity: .5; }
+.entry-hero .cue::after { content: ""; position: absolute; inset: -8px; }
+.sheet { box-shadow: 0 -1px 0 var(--hair); }
+
+/* the entrance, once, on load: the rules draw out from the label, the syllables rise out of a soft blur one after
+   another, the dots that split them fall into place, then the pronunciation and the sense follow, and last the cue */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rule-out { from { transform: scaleX(0); } }
+  @keyframes syl-rise { from { opacity: 0; transform: translate3d(0, .32em, 0); filter: blur(6px); } }
+  @keyframes dot-drop { from { opacity: 0; transform: translate3d(0, -.25em, 0); } }
+  .entry-hero .entry-no { animation: fade-in 500ms ease both; }
+  .entry-hero .entry-no::before { transform-origin: 100% 50%; animation: rule-out 700ms var(--ease-out) 120ms both; }
+  .entry-hero .entry-no::after { transform-origin: 0 50%; animation: rule-out 700ms var(--ease-out) 120ms both; }
+  .entry-hero .syl span { animation: syl-rise 900ms var(--ease-out) both; }
+  .entry-hero .syl span:nth-of-type(1) { animation-delay: 160ms; }
+  .entry-hero .syl span:nth-of-type(2) { animation-delay: 240ms; }
+  .entry-hero .syl span:nth-of-type(3) { animation-delay: 320ms; }
+  .entry-hero .syl b { animation: dot-drop 500ms var(--ease-out) 620ms both; }
+  .entry-hero .entry-ipa { animation: fade-up 700ms var(--ease-out) 700ms both; }
+  .entry-hero .entry-sense { animation: fade-up 700ms var(--ease-out) 800ms both; }
+  .entry-hero .cue { animation: fade-in 600ms ease 1300ms both, bob 2.4s ease-in-out 2s infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .entry-hero { position: relative; } .entry-hero .cue { animation: none; } }
+
+/* ---------- What we do, after Aldaron: two quiet columns on the sheet's graph paper (a serif headline on the left,
+   the reason for the sectors and the sectors themselves on the right), then one solid ink bar with the call to action ---------- */
+/* the page rests with this section's top under the header, so its padding starts below the header */
+.sheet > section.what-we-do { padding-block: calc(var(--nav-h) + clamp(40px, 6vw, 88px)) clamp(24px, 3vw, 48px); }
+.wwd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 72px; align-items: start; padding-bottom: 44px; }
+.wwd-kicker { margin-bottom: 10px; font-family: var(--serif); font-size: 1.05rem; color: var(--muted); }
+.wwd-head { font-size: clamp(2.6rem, 1.6rem + 3.2vw, 4.6rem); line-height: 1.02; letter-spacing: -.02em; font-weight: 400; }
+.wwd-head em { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+.wwd-side { padding-top: 34px; }
+.wwd-side p { max-width: 34em; color: var(--ink-soft); text-wrap: pretty; }
+.wwd-side b { color: var(--ink); font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.wwd-list { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hair); }
+.wwd-list li { display: flex; align-items: baseline; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--hair); font-family: var(--serif); font-size: 1.2rem; }
+.wwd-list li::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--ink); translate: 0 -2px; }
+.wwd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding: 22px 28px; background: var(--ink); color: var(--paper); }
+.wwd-bar p { max-width: 34em; font-family: var(--serif); font-size: clamp(1.1rem, 1.5vw, 1.35rem); }
+.wwd-bar .btn.light { background: var(--paper); color: var(--ink); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .wwd-bar .btn.light:hover { background: #fff; color: var(--ink); } }
+.wwd-bar .btn:focus-visible { outline-color: var(--paper); }
+@media (max-width: 899.98px) { .wwd-grid { grid-template-columns: minmax(0, 1fr); padding-bottom: 32px; } .wwd-side { padding-top: 0; } }
