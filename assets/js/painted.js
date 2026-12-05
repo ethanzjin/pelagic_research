@@ -58,6 +58,7 @@
       const p = Math.min(1, Math.max(0, scrollY / restY()));
       entry.style.opacity = p ? String(1 - p * 0.75) : "";
       entry.style.translate = p ? `0 ${(-p * 56).toFixed(1)}px` : "";
+      entryHero.style.visibility = p >= 1 ? "hidden" : "";   // fully covered: nothing to show through
     };
     let lastY = scrollY, heading = 1, settleTimer = 0, glide = 0;
     const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };

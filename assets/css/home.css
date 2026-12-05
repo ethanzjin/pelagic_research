@@ -432,6 +432,9 @@ html:has(.nav.open) { overflow: hidden; }
    while the paper slides up over it (painted.js dims and lifts it on the way, and glides on to a resting point).
    The header has no rule at the top of the page; painted.js adds .on-paper once the page moves. ---------- */
 .site-header { box-shadow: 0 1px 0 rgba(22, 24, 29, 0); }
+/* the definition is pinned only while the sheet passes over it: the stage ends with the sheet, so it lets go before
+   the contact band, whose painting fades in at the top and would otherwise show it through */
+.entry-stage { position: relative; }
 .entry-hero { position: sticky; top: 0; z-index: 0; display: grid; place-items: center; min-height: 100svh;
   padding: calc(var(--nav-h) + 24px) 16px 10svh; text-align: center; background: var(--paper); }
 .entry-hero .entry-no { margin: 0 0 10px; }
@@ -471,10 +474,23 @@ html:has(.nav.open) { overflow: hidden; }
 .wwd-kicker { margin-bottom: 10px; font-family: var(--serif); font-size: 1.05rem; color: var(--muted); }
 .wwd-head { font-size: clamp(2.6rem, 1.6rem + 3.2vw, 4.6rem); line-height: 1.02; letter-spacing: -.02em; font-weight: 400; }
 .wwd-head em { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
-.wwd-side { padding-top: 34px; }
-.wwd-side p { max-width: 34em; color: var(--ink-soft); text-wrap: pretty; }
-.wwd-side b { color: var(--ink); font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.wwd-list { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hair); }
-.wwd-list li { display: flex; align-items: baseline; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--hair); font-family: var(--serif); font-size: 1.2rem; }
-.wwd-list li::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--ink); translate: 0 -2px; }
-@media (hover: hover) and (pointer: fine) { @media (max-width: 899.98px) { .wwd-grid { grid-template-columns: minmax(0, 1fr); } .wwd-side { padding-top: 0; } }
+.wwd-side { padding-top: 30px; }
+.wwd-label { font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.wwd-why { margin-top: 8px; max-width: 34em; color: var(--ink-soft); text-wrap: pretty; }
+/* the sectors as a numbered index: each row links to that sector's reports */
+.wwd-list { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.wwd-list a { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: baseline; min-height: 52px; padding: 13px 0;
+  border-bottom: 1px solid var(--hair); text-decoration: none; }
+.wwd-list .n { font-size: .74rem; font-weight: 600; letter-spacing: .08em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wwd-list .t { font-family: var(--serif); font-size: 1.25rem; line-height: 1.3; }
+.wwd-list a::after { content: "\2192"; color: var(--muted); transition: transform 160ms var(--ease-out), color 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .wwd-list a:hover::after { transform: translateX(4px); color: var(--ink); } }
+@media (max-width: 899.98px) {
+  .sheet > section.what-we-do { padding-top: calc(var(--nav-h) + 28px); }
+  .wwd-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .wwd-kicker { margin-bottom: 6px; }
+  .wwd-head { font-size: clamp(2.3rem, 10.5vw, 3rem); }
+  .wwd-side { padding-top: 0; }
+  .wwd-list { margin-top: 20px; }
+  .wwd-list .t { font-size: 1.15rem; }
+}
