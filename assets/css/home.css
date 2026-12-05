@@ -432,6 +432,9 @@ html:has(.nav.open) { overflow: hidden; }
    while the paper slides up over it (painted.js dims and lifts it on the way, and glides on to a resting point).
    The header has no rule at the top of the page; painted.js adds .on-paper once the page moves. ---------- */
 .site-header { box-shadow: 0 1px 0 rgba(22, 24, 29, 0); }
+/* the definition is pinned only while the sheet passes over it: the stage ends with the sheet, so it lets go before
+   the contact band, whose painting fades in at the top and would otherwise show it through */
+.entry-stage { position: relative; }
 .entry-hero { position: sticky; top: 0; z-index: 0; display: grid; place-items: center; min-height: 100svh;
   padding: calc(var(--nav-h) + 24px) 16px 10svh; text-align: center; background: var(--paper); }
 .entry-hero .entry-no { margin: 0 0 10px; }
