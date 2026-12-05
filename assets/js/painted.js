@@ -198,10 +198,10 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { ink.style.transition = ""; }));
   }
 
-  /* ---------- route steps (homepage "How a report gets made"): on wide screens the section pins while the reader
-     scrolls through it; a curved line with a stop per step fills in, one step's words show at a time, and its panel
-     shows beside them. Phones, reduced motion and no script get the stacked list the markup already is. The styles
-     live in route.css. ---------- */
+  /* ---------- route steps (homepage "How a report gets made"): the section pins while the reader scrolls through it;
+     a curved line with a stop per step fills in, one step's words show at a time, and its panel shows beside them
+     (below them on phones). Short landscape phones, reduced motion and no script get the stacked list the markup
+     already is. The styles live in route.css. ---------- */
   document.querySelectorAll("[data-route]").forEach((sec) => {
     const steps = [...sec.querySelectorAll(".route-step")];
     const n = steps.length;
@@ -211,7 +211,9 @@
     const done = sec.querySelector(".route-line .done");
     const panels = steps.map((s) => s.querySelector(".route-panel"));
     if (!n || !run || !frame || !stops || !done) return;
-    const wide = matchMedia("(min-width: 900px)");
+    const list = sec.querySelector(".route-list");
+    const wide = matchMedia("(min-width: 900px), (min-height: 540px)"); // phones held upright pin too
+    sec.classList.toggle("is-many", n > 4); // on phones a long route names only the step you are on
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const at = steps.map((_, i) => (n === 1 ? 0.5 : 0.016 + (i * 0.968) / (n - 1))); // where each stop sits along the line
     let live = false, current = -1, len = 0, built = false, pending = false;
@@ -251,6 +253,8 @@
       [...stops.children].forEach((li, i) => { li.classList.toggle("is-on", i === k); li.classList.toggle("is-done", i < k); });
       done.style.strokeDashoffset = String(len * (1 - at[k]));
     };
+    // the steps sit on top of one another while pinned, so the list keeps the height of the tallest one
+    const fit = () => { if (list) list.style.setProperty("--tallest", live ? `${Math.max(...steps.map((s) => s.offsetHeight))}px` : ""); };
     const update = () => {
       pending = false;
       if (!live) return;
@@ -267,12 +271,15 @@
       current = -1;
       if (on) { build(); update(); }
       else { steps.forEach((s) => s.classList.remove("is-on")); panels.forEach((p) => p && p.classList.remove("is-on", "is-past")); }
+      fit();
     };
     const decide = () => setLive(wide.matches && !still.matches);
     addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(update); } }, { passive: true });
     wide.addEventListener("change", decide);
     still.addEventListener("change", decide);
+    addEventListener("resize", fit);
     decide();
+    if (document.fonts) document.fonts.ready.then(fit);
   });
 
   /* ---------- copy email: a short confirmation beside the button ---------- */
