@@ -1,7 +1,8 @@
-/* Route steps: a step list shown as a route. On wide screens (painted.js adds .is-live) the section pins while the
+/* Route steps: a step list shown as a route. With the script (painted.js adds .is-live) the section pins while the
    reader scrolls through it: a gently curved ink line with a stop per step fills in, one step's words show at a time,
-   and a paper panel beside them shows the work that step produces. On phones, without the script, or with reduced
-   motion, it is a plain stacked list: each step with its panel beneath it.
+   and a paper panel beside them shows the work that step produces. A route marked data-route="phone" (the homepage)
+   also pins on upright phones, in one column. Elsewhere on phones, without the script, or with reduced motion, it is a
+   plain stacked list: each step with its panel beneath it.
    Markup: section[data-route] > .wrap > .route-head, .route-run > .route-pin > .route-grid > (.route-side, .route-frame);
    each li.route-step carries data-label (the stop's name) and its own .route-panel. Used on the homepage. */
 
@@ -80,7 +81,7 @@
   letter-spacing: .16em; text-transform: uppercase; color: #625f57; pointer-events: none; transition: color 300ms ease; }
 .route-stops .is-on .lab, .route-stops .is-done .lab { color: #16181d; }
 /* one step's words at a time */
-.route-steps.is-live .route-list { position: relative; display: block; margin-top: 36px; min-height: 12rem; }
+.route-steps.is-live .route-list { position: relative; display: block; margin-top: 36px; min-height: max(12rem, var(--tallest, 0px)); }
 .route-steps.is-live .route-step { position: absolute; left: 0; top: 0; max-width: 30em; opacity: 0; transform: translateY(10px); pointer-events: none;
   transition: opacity 380ms ease, transform 480ms cubic-bezier(.23, 1, .32, 1); }
 .route-steps.is-live .route-step.is-on { opacity: 1; transform: none; pointer-events: auto; }
@@ -92,6 +93,37 @@
   transition: opacity 420ms ease, transform 520ms cubic-bezier(.23, 1, .32, 1); }
 .route-frame .route-panel.is-on { opacity: 1; transform: none; }
 .route-frame .route-panel.is-sheet img { position: absolute; top: 18px; bottom: 18px; left: 50%; height: calc(100% - 36px); width: auto; max-width: none; max-height: none; transform: translateX(-50%); }
+
+/* ---------- pinned on phones: one column. The heading above scrolls away, then the line, the step's words and its
+   panel fill the screen below the nav; the panel takes the height that is left, up to 360px ---------- */
+@media (max-width: 899px) {
+  .route-steps.is-live { padding-bottom: 0; }
+  .route-steps.is-live .route-head { display: flex; }
+  .route-steps.is-live .route-run { height: calc(100svh + (var(--n, 4) - 1) * 80svh); }
+  .route-steps.is-live .route-pin { display: block; height: calc(100svh - var(--nav-h, 64px)); padding-block: 18px 22px; }
+  .route-steps.is-live .route-grid { height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 360px); align-content: center; gap: 18px; align-items: stretch; }
+  .route-steps.is-live .route-eyebrow, .route-steps.is-live .route-title, .route-steps.is-live .route-more { display: none; }
+  .route-steps.is-live .route-line { height: 82px; margin-inline: 4px; }
+  .route-steps.is-live .route-list { margin-top: 14px; min-height: var(--tallest, 12rem); }
+  .route-steps.is-live .route-step h3 { margin-top: 10px; font-size: 1.7rem; }
+  .route-steps.is-live .route-step p { margin-top: 8px; font-size: .98rem; line-height: 1.55; }
+  .route-steps.is-live .route-frame { aspect-ratio: auto; min-height: 0; }
+  .route-frame .route-panel { overflow: hidden; padding: 20px 20px 50px; }
+  .route-frame .route-tag { margin-bottom: 14px; }
+  .route-frame .route-files { gap: 8px; }
+  .route-frame .route-files li { padding: 9px 12px; }
+  .route-frame .route-checks { gap: 10px; font-size: 1.05rem; }
+  .route-frame .route-range { margin-top: 20px; }
+  .route-frame .route-note { left: 20px; right: 20px; bottom: 18px; }
+  /* the end labels tuck inside the line, so neither runs off the screen */
+  .route-stops li:first-child .lab { left: 20px; transform: translateX(-8px); }
+  .route-stops li:last-child .lab { left: auto; right: 20px; transform: translateX(8px); }
+}
+/* short phones: the panel's footnote gives its room to the panel's contents */
+@media (max-width: 899px) and (max-height: 720px) {
+  .route-frame .route-panel { padding-bottom: 20px; }
+  .route-frame .route-note { display: none; }
+}
 
 /* ---------- more panel types (Methodology) ---------- */
 /* the front page: rating, target and upside */
