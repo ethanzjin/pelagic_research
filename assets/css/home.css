@@ -161,12 +161,10 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 }
 .sheet { position: relative; isolation: isolate; overflow: hidden; background-color: var(--paper);
   background-image:
-    radial-gradient(56rem 40rem at 108% 18%, rgba(126, 196, 184, .24), transparent 70%),
     radial-gradient(48rem 36rem at -12% 52%, rgba(232, 206, 150, .26), transparent 70%),
-    radial-gradient(52rem 38rem at 110% 88%, rgba(126, 196, 184, .2), transparent 70%),
     linear-gradient(rgba(22, 24, 29, .045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(22, 24, 29, .045) 1px, transparent 1px);
-  background-size: auto, auto, auto, 96px 96px, 96px 96px; background-position: 0 0, 0 0, 0 0, center top, center top; }
+  background-size: auto, 96px 96px, 96px 96px; background-position: 0 0, center top, center top; }
 .sheet > section { background: none; padding-block: clamp(48px, 6vw, 88px); }
 .sheet > section:first-of-type { padding-top: clamp(72px, 9vw, 128px); }
 .sheet > section:last-of-type { padding-bottom: clamp(80px, 10vw, 140px); }
