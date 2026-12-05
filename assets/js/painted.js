@@ -200,8 +200,8 @@
 
   /* ---------- route steps (homepage "How a report gets made"): the section pins while the reader scrolls through it;
      a curved line with a stop per step fills in, one step's words show at a time, and its panel shows beside them
-     (below them on phones, for a route marked data-route="phone"). Other phones, short landscape phones, reduced
-     motion and no script get the stacked list the markup already is. The styles live in route.css. ---------- */
+     (below them on phones). Short landscape phones, reduced motion and no script get the stacked list the markup
+     already is. The styles live in route.css. ---------- */
   document.querySelectorAll("[data-route]").forEach((sec) => {
     const steps = [...sec.querySelectorAll(".route-step")];
     const n = steps.length;
@@ -212,8 +212,8 @@
     const panels = steps.map((s) => s.querySelector(".route-panel"));
     if (!n || !run || !frame || !stops || !done) return;
     const list = sec.querySelector(".route-list");
-    // data-route="phone" pins on phones held upright too; the longer routes (Methodology, Write with us) stay stacked there
-    const wide = matchMedia(sec.dataset.route === "phone" ? "(min-width: 900px), (min-height: 540px)" : "(min-width: 900px)");
+    const wide = matchMedia("(min-width: 900px), (min-height: 540px)"); // phones held upright pin too
+    sec.classList.toggle("is-many", n > 4); // on phones a long route names only the step you are on
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const at = steps.map((_, i) => (n === 1 ? 0.5 : 0.016 + (i * 0.968) / (n - 1))); // where each stop sits along the line
     let live = false, current = -1, len = 0, built = false, pending = false;
