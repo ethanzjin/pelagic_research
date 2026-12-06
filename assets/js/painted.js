@@ -93,6 +93,61 @@
     draw();
   }
 
+  /* ---------- homepage depth gauge: a hairline in the right margin that reads the page as a descent through the
+     ocean's zones (real zone depths), one zone per section. It appears once the cover is passed, only where the
+     margin is wide enough (polish.css), and is decorative, so screen readers skip it. ---------- */
+  if (entryHero) {
+    const ZONES = [
+      ["#what-we-do", "Epipelagic", 0, 200],
+      ["#recent-section", "Mesopelagic", 200, 1000],
+      [".coverage", "Bathypelagic", 1000, 4000],
+      ["#contact", "Abyssopelagic", 4000, 6000],
+    ].map(([sel, name, from, to]) => ({ el: document.querySelector(sel), name, from, to })).filter((z) => z.el);
+    const MAX_DEPTH = 6000;
+    if (ZONES.length) {
+      const gauge = document.createElement("div");
+      gauge.className = "depth";
+      gauge.setAttribute("aria-hidden", "true");
+      gauge.innerHTML = `<div class="depth-rail"><span class="depth-fill"></span>${ZONES.map(() => "<i></i>").join("")}`
+        + `<span class="depth-mark"><b class="depth-m"></b><span class="depth-zone"></span></span></div>`;
+      document.body.append(gauge);
+      const rail = gauge.querySelector(".depth-rail");
+      const fill = gauge.querySelector(".depth-fill");
+      const mark = gauge.querySelector(".depth-mark");
+      const metres = gauge.querySelector(".depth-m");
+      const zoneName = gauge.querySelector(".depth-zone");
+      const ticks = [...gauge.querySelectorAll("i")];
+      ZONES.forEach((z, i) => { ticks[i].style.top = `${(z.from / MAX_DEPTH) * 100}%`; });
+      let ticking = false;
+      const draw = () => {
+        ticking = false;
+        if (!rail.offsetHeight) return;   // hidden on narrower screens
+        const line = scrollY + innerHeight * 0.4;   // the reading line, a little above the middle of the screen
+        const tops = ZONES.map((z) => z.el.getBoundingClientRect().top + scrollY);
+        const end = document.documentElement.scrollHeight - innerHeight * 0.6;
+        let depth = 0, zone = null;
+        ZONES.forEach((z, i) => {
+          const from = tops[i], to = i + 1 < ZONES.length ? tops[i + 1] : end;
+          if (line >= from) { zone = z; depth = z.from + (z.to - z.from) * Math.min(1, (line - from) / Math.max(1, to - from)); }
+        });
+        const p = depth / MAX_DEPTH;
+        fill.style.transform = `scaleY(${p.toFixed(4)})`;
+        mark.style.transform = `translateY(${(p * rail.offsetHeight).toFixed(1)}px)`;
+        metres.textContent = `${Math.round(depth).toLocaleString("en-US")} m`;
+        zoneName.textContent = zone ? zone.name : "";
+        ticks.forEach((t, i) => t.classList.toggle("is-past", depth >= ZONES[i].from && zone !== null));
+        gauge.classList.toggle("is-on", zone !== null);
+        // over the dark manta painting (it fades in ~200px into the contact band) and the footer, the ink turns light
+        const dark = document.querySelector(".contact-art") || ZONES[ZONES.length - 1].el;
+        gauge.classList.toggle("is-dark", dark.getBoundingClientRect().top + 200 < innerHeight * 0.5);
+      };
+      addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
+      addEventListener("resize", draw);
+      addEventListener("load", draw);
+      draw();
+    }
+  }
+
   /* ---------- header: clear at the very top, on paper as soon as the page moves,
      so headings never slide underneath the menu ---------- */
   const header = document.querySelector(".site-header");
