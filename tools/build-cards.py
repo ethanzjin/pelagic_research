@@ -31,7 +31,7 @@ RATING_INK = {
     "Hold": (154, 107, 0),
     "Sell": (192, 57, 43),
 }
-SECTORS = {"marine": "Marine", "energy": "Energy", "sustainability": "Sustainability"}
+SECTORS = {"marine": "Marine", "energy": "Energy", "infrastructure": "Infrastructure"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 CURRENCY = {"USD": "$", "EUR": "€", "GBP": "£", "NOK": "NOK "}

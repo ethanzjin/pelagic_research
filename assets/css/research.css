@@ -10,7 +10,7 @@
 :root {
   --sector-marine: var(--pen);
   --sector-energy: var(--hold);
-  --sector-sustainability: var(--accumulate);
+  --sector-infrastructure: var(--accumulate);
 }
 
 /* ---------- Cover: an echo sounder with one blip per report ---------- */
@@ -29,7 +29,7 @@
 /* Each blip flares as the beam crosses it, then fades back to a faint echo. */
 .sonar-blip { fill: var(--pen); transform-box: fill-box; transform-origin: center; animation: sonar-blip 7s linear infinite; }
 .sonar-blip.energy { fill: var(--sector-energy); }
-.sonar-blip.sustainability { fill: var(--sector-sustainability); }
+.sonar-blip.infrastructure { fill: var(--sector-infrastructure); }
 @keyframes sonar-blip {
   0% { opacity: 1; transform: scale(1.5); }
   6% { transform: scale(1); }
@@ -71,8 +71,8 @@
 .sector-mark.energy {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M13.5 2 5 13.5h6.5L10 22l9-12h-6.5z'/%3E%3C/svg%3E");
 }
-.sector-mark.sustainability {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20C4 10 10 4 20 4c0 10-6 16-16 16z'/%3E%3Cpath d='M4 20 14 10'/%3E%3C/svg%3E");
+.sector-mark.infrastructure {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9h20M5 9v11M19 9v11M5 20a7 7 0 0 1 14 0'/%3E%3C/svg%3E");
 }
 
 /* ---------- Preferences ---------- */

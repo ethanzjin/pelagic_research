@@ -29,7 +29,7 @@ const warn = (msg) => warnings.push(msg);
 /* ---------- 1. Report data ---------- */
 
 const RATINGS = ["Buy", "Accumulate", "Hold", "Sell", "Not Rated"];
-const SECTORS = ["marine", "energy", "sustainability"];
+const SECTORS = ["marine", "energy", "infrastructure"];
 
 function loadReports() {
   const sandbox = { window: {} };
