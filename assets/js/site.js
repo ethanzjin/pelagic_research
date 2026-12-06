@@ -172,9 +172,9 @@ function scenarioRange(r, { compact = false } = {}) {
       <div class="range-track">
         ${hasCases ? `<span class="range-band" style="${span(r.bear, r.bull)}"></span>` : ""}
         <span class="range-gap ${up.cls}" style="${span(r.price, r.target)}"></span>
-        ${hasCases ? `<span class="range-end" style="--x:${pos(r.bear)}"></span><span class="range-end" style="--x:${pos(r.bull)}"></span>` : ""}
-        <span class="range-target" style="--x:${pos(r.target)}"></span>
-        <span class="range-price" style="--x:${pos(r.price)}"></span>
+        ${hasCases ? `<span class="range-end" style="--x:${pos(r.bear)}" data-tip="Bear" data-val="${money(r.bear)}"></span><span class="range-end" style="--x:${pos(r.bull)}" data-tip="Bull" data-val="${money(r.bull)}"></span>` : ""}
+        <span class="range-target" style="--x:${pos(r.target)}" data-tip="Target" data-val="${money(r.target)}"></span>
+        <span class="range-price" style="--x:${pos(r.price)}" data-tip="Price" data-val="${money(r.price)}"></span>
       </div>
       <div class="range-row range-below">
         ${at(r.target, "is-target", `Target <b>${money(r.target)}</b>`)}
@@ -331,7 +331,7 @@ function ledgerRow(r) {
       </span>
       <span class="ledger-call">
         <span class="stamp ${ratingClass(r.rating)}"><span class="visually-hidden">Rating: </span>${esc(r.rating || "Not Rated")}</span>
-        <span class="ledger-upside upside ${up.cls}">${up.text}<small>to ${fmtMoney(r.target, r.currency)} target</small></span>
+        <span class="ledger-upside upside ${up.cls}"><span class="lu-fig">${up.text}</span><small>to ${fmtMoney(r.target, r.currency)} target</small></span>
         ${ledgerRange(r)}
       </span>
       <span class="ledger-go" aria-hidden="true">›</span>

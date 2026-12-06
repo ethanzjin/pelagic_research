@@ -1,0 +1,89 @@
+/* =========================================================
+   Pelagic Research: finishing layer, loaded last on every main page and report page.
+   - Type: Switzer (Fontshare) for the sans, beside Newsreader. Every stylesheet keeps its own copy of the
+     font tokens, so the override is repeated here with a selector that outranks theirs.
+   - Figures: tabular numerals wherever numbers sit in columns or count up.
+   - Section headings rise in word by word the first time they are seen (painted.js splits them).
+   - The price range: hovering the bar names the nearest marker.
+   - Report pages: a reading-progress line under the menu and an "On this page" list in the side card.
+   ========================================================= */
+
+:root, :root .orig, :root dialog.trip-album {
+  --sans: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+body { font-family: var(--sans); font-kerning: normal; }
+
+/* ---------- figures line up, and don't jitter while they count ---------- */
+.specimen dd, .upside, .ledger-upside, .lr-ends, .range-label b, .range figcaption, .range-tip,
+.kv > span:last-child, .stat .value, .call-fig b, .report-toc, .ticker, .ledger-meta {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- section headings: words rise in once (painted.js adds .w spans and data-split) ---------- */
+h2[data-split] .w { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes word-rise { from { opacity: 0; transform: translate3d(0, .42em, 0); } }
+  .is-in h2[data-split] .w, h2[data-split].is-in .w {
+    animation: word-rise 720ms cubic-bezier(.23, 1, .32, 1) backwards;
+    animation-delay: calc(60ms + var(--i, 0) * 45ms);
+  }
+  .js .is-pending:not(.is-in) h2[data-split] .w, .js h2[data-split].is-pending:not(.is-in) .w { opacity: 0; }
+}
+
+/* ---------- price range: the nearest marker is named on hover ---------- */
+.range.has-tips .range-track { cursor: crosshair; }
+.range.has-tips .range-track::before { content: ""; position: absolute; left: -8px; right: -8px; top: -14px; bottom: -14px; }
+.range-tip {
+  position: absolute; z-index: 3; bottom: calc(100% + 12px); left: calc(var(--x, 0) * 1%);
+  padding: 3px 7px; border-radius: 2px; background: #16181d; color: #fdfcf9;
+  font: 500 12px/1.3 var(--sans); letter-spacing: .01em; white-space: nowrap; pointer-events: none;
+  opacity: 0; translate: -50% 3px; transition: opacity 140ms ease-out, translate 180ms cubic-bezier(.23, 1, .32, 1);
+}
+.range-tip b, .orig .range .range-tip b, .orig .feature-side .range .range-tip b { font-weight: 600; color: inherit; }
+.range.is-tipping .range-tip { opacity: 1; translate: -50% 0; }
+/* keep the chip inside the bar at either end */
+.range-tip.at-start { translate: 0 3px; } .range.is-tipping .range-tip.at-start { translate: 0 0; }
+.range-tip.at-end { translate: -100% 3px; } .range.is-tipping .range-tip.at-end { translate: -100% 0; }
+.range.is-tipping .range-row { opacity: .28; transition: opacity 140ms ease-out; }
+.range .range-row { transition: opacity 200ms ease-out; }
+.range [data-tip] { transition: scale 160ms cubic-bezier(.23, 1, .32, 1); }
+.range [data-tip].is-hot { scale: 1.35; }
+
+/* ---------- report pages: reading progress under the menu ---------- */
+.read-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: #16181d; transform-origin: left center; transform: scaleX(0);
+  opacity: 0; transition: opacity 200ms ease-out;
+}
+.site-header.on-paper .read-progress { opacity: 1; }
+
+/* ---------- report pages: "On this page" ---------- */
+/* the side column runs the full height of the article; the card scrolls away and the list stays */
+.orig .report-aside:has(.report-toc) { position: static; align-self: stretch; }
+.report-toc {
+  position: sticky; top: calc(var(--nav-h, 56px) + var(--space-8, 2rem)); margin-top: var(--space-8, 2rem);
+  padding-top: var(--space-4, 1rem); border-top: 1px solid var(--hairline, rgba(22, 24, 29, .12));
+}
+.report-toc p { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #625f57); }
+.report-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.report-toc a {
+  display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 2px 0;
+  color: var(--muted, #625f57); text-decoration: none; font-size: .9rem; line-height: 1.3;
+  transition: color 160ms ease;
+}
+.report-toc a::before {
+  content: ""; flex: none; width: 14px; height: 1px; background: currentColor; opacity: .5;
+  transform-origin: left center; transition: transform 220ms cubic-bezier(.23, 1, .32, 1), opacity 160ms ease;
+}
+.report-toc a[aria-current="true"] { color: var(--ink, #16181d); font-weight: 500; }
+.report-toc a[aria-current="true"]::before { transform: scaleX(1.7); opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .report-toc a:hover { color: var(--ink, #16181d); } }
+.report-toc a:focus-visible { outline: 2px solid var(--brand, #4248ed); outline-offset: 2px; }
+/* on phones the side card follows the article, so a contents list there would point backwards */
+@media (max-width: 767.98px) { .report-toc { display: none; } }
+/* jumping to a section leaves room for the fixed menu */
+.p-report .prose h2[id] { scroll-margin-top: calc(var(--nav-h, 56px) + 32px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .range-tip, .range [data-tip], .range .range-row, .report-toc a::before { transition: none; }
+}
