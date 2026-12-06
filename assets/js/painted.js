@@ -107,6 +107,39 @@
     new IntersectionObserver((entries) => { top.classList.toggle("is-off", !entries[0].isIntersecting); }).observe(top);
   }
 
+  /* ---------- section headings rise in word by word as their block is revealed (the motion is in polish.css).
+     Plain words are wrapped one by one; an emphasised phrase rises as one piece, so its underline stays whole. ---------- */
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const SKIP = ".visually-hidden, .route-title, .story-label, #latest h2, .site-footer h2";
+    document.querySelectorAll("main h2").forEach((h) => {
+      if (h.matches(SKIP) || !h.closest("[data-reveal]") || h.querySelector(".w")) return;
+      let i = 0;
+      const piece = () => {
+        const w = document.createElement("span");
+        w.className = "w";
+        w.style.setProperty("--i", String(i++));
+        return w;
+      };
+      const wrap = (node) => {
+        [...node.childNodes].forEach((c) => {
+          if (c.nodeType === 1) { const w = piece(); c.replaceWith(w); w.append(c); return; }
+          if (c.nodeType !== 3 || !c.textContent.trim()) return;
+          const frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const w = piece();
+            w.textContent = part;
+            frag.append(w);
+          });
+          c.replaceWith(frag);
+        });
+      };
+      wrap(h);
+      h.setAttribute("data-split", "");
+    });
+  }
+
   /* ---------- once-only reveals: anything already on screen shows at once ---------- */
   // Content is visible unless this script is watching it: only blocks below the fold get .is-pending (the CSS hides
   // just those), and a scroll check backs up the observer, so nothing can stay hidden if the observer never reports.
@@ -142,7 +175,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const NUM = /^([^\d+\-−]*)([+\-−]?)(\d[\d,]*)(\.\d+)?(%?)$/;
-    const figures = [...document.querySelectorAll("#latest .specimen dd, #report-hero .call-fig b")]
+    const figures = [...document.querySelectorAll("#latest .specimen dd, #report-hero .call-fig b, .ledger-upside .lu-fig, .report-card .upside, .report-aside .stat .value.up, .report-aside .stat .value.down")]
       .filter((el) => NUM.test(el.textContent.trim()));
     if (still || !figures.length || !("IntersectionObserver" in window)) return;
     const count = (el) => {
@@ -179,6 +212,106 @@
       entries.forEach((e) => { if (e.isIntersecting) { count(e.target); io.unobserve(e.target); } });
     }, { threshold: 0.6 });
     figures.forEach((el) => io.observe(el));
+  });
+
+  /* ---------- price range: with a mouse, the bar names the marker nearest the pointer (bear, price, target, bull).
+     The figure's own label already reads every value to screen readers, so the chip is for sighted pointer users. ---------- */
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    document.querySelectorAll(".range").forEach((fig) => {
+      const track = fig.querySelector(".range-track");
+      const marks = [...fig.querySelectorAll("[data-tip]")];
+      if (!track || marks.length < 2) return;
+      const xs = marks.map((m) => parseFloat(m.style.getPropertyValue("--x")));
+      const tip = document.createElement("span");
+      tip.className = "range-tip";
+      tip.setAttribute("aria-hidden", "true");
+      track.append(tip);
+      fig.classList.add("has-tips");
+      let hot = null;
+      track.addEventListener("pointermove", (e) => {
+        const r = track.getBoundingClientRect();
+        const at = ((e.clientX - r.left) / r.width) * 100;
+        let k = 0;
+        xs.forEach((x, i) => { if (Math.abs(x - at) < Math.abs(xs[k] - at)) k = i; });
+        const m = marks[k];
+        if (m === hot) return;
+        if (hot) hot.classList.remove("is-hot");
+        hot = m;
+        m.classList.add("is-hot");
+        const label = document.createElement("b");
+        label.textContent = m.dataset.val;
+        tip.replaceChildren(`${m.dataset.tip} `, label);
+        tip.style.setProperty("--x", String(xs[k]));
+        tip.classList.toggle("at-start", xs[k] < 12);
+        tip.classList.toggle("at-end", xs[k] > 88);
+        fig.classList.add("is-tipping");
+      });
+      track.addEventListener("pointerleave", () => {
+        fig.classList.remove("is-tipping");
+        if (hot) hot.classList.remove("is-hot");
+        hot = null;
+      });
+    });
+  });
+
+  /* ---------- report pages: an "On this page" list at the top of the side card, following the reader, and a thin
+     line under the menu that fills as the reader moves through the report ---------- */
+  document.addEventListener("DOMContentLoaded", () => {
+    const article = document.querySelector(".p-report #report .prose");
+    const aside = document.querySelector(".p-report .report-aside");
+    if (!article) return;
+    const heads = [...article.querySelectorAll(":scope > h2")];
+    const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    let links = [];
+    if (aside && heads.length > 1) {
+      heads.forEach((h) => { if (!h.id) h.id = slug(h.textContent); });
+      const nav = document.createElement("nav");
+      nav.className = "report-toc";
+      nav.setAttribute("aria-label", "On this page");
+      const title = document.createElement("p");
+      title.textContent = "On this page";
+      title.setAttribute("aria-hidden", "true");
+      const ol = document.createElement("ol");
+      links = heads.map((h) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent;
+        li.append(a);
+        ol.append(li);
+        return a;
+      });
+      nav.append(title, ol);
+      aside.append(nav);   // below the card; it stays in view on its own once the card has scrolled away (polish.css)
+    }
+    const header = document.querySelector(".site-header");
+    let bar = null;
+    if (header) {
+      bar = document.createElement("span");
+      bar.className = "read-progress";
+      bar.setAttribute("aria-hidden", "true");
+      header.append(bar);
+    }
+    let current = -1, ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = article.getBoundingClientRect();
+      if (bar) {
+        const p = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / Math.max(r.height, 1)));
+        bar.style.transform = `scaleX(${p.toFixed(4)})`;
+      }
+      if (!links.length) return;
+      // the section being read is the last heading above the upper third of the screen
+      let k = 0;
+      heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.33) k = i; });
+      if (k === current) return;
+      current = k;
+      links.forEach((a, i) => (i === k ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener("resize", update);
+    update();
   });
 
   /* ---------- research filters: the ink line slides to the chosen sector (site.js sets aria-pressed) ---------- */
