@@ -1,6 +1,6 @@
 # Pelagic Research
 
-Website for **Pelagic Research**, an independent equity research publication covering marine, energy and sustainability stocks. One to two reports per month.
+Website for **Pelagic Research**, an independent equity research publication covering marine, energy and infrastructure stocks. One to two reports per month.
 
 Plain HTML/CSS/JS with no dependencies. One small script, `tools/build-pages.mjs` (Node), builds the per-report pages, sitemap, robots.txt and 404 page. Open `index.html` in a browser, or serve the folder:
 

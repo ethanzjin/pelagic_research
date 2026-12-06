@@ -140,7 +140,7 @@ function structuredData(r, url, description) {
     dateModified: r.date,
     url,
     mainEntityOfPage: url,
-    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-definition.png`],
+    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-entry.png`],
     author: r.author
       ? { "@type": "Person", name: r.author, url: `${SITE}/about-me.html` }
       : { "@id": `${SITE}/#org` },
@@ -177,7 +177,7 @@ function feed(reports) {
     <title>Pelagic Research</title>
     <link>${SITE}/</link>
     <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Independent equity research on marine, energy and sustainability companies.</description>
+    <description>Independent equity research on marine, energy and infrastructure companies.</description>
     <language>en-us</language>
     <lastBuildDate>${latest}</lastBuildDate>
 ${items.join("\n")}
@@ -222,7 +222,7 @@ function notFoundPage(template) {
 /* ---------- Tear sheets: tools/tearsheets.json -> tearsheet-<id>.html -> reports/<id>-tearsheet.pdf ---------- */
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const SECTORS = { marine: "Marine", energy: "Energy", sustainability: "Sustainability" };
+const SECTORS = { marine: "Marine", energy: "Energy", infrastructure: "Infrastructure" };
 const tearsheetFile = (r) => `tearsheet-${r.id}.html`;
 const tearsheetPdf = (r) => `reports/${r.id}-tearsheet.pdf`;
 

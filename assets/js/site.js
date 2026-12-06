@@ -13,14 +13,14 @@ const SITE = {
 const SECTORS = {
   marine: "Marine",
   energy: "Energy",
-  sustainability: "Sustainability",
+  infrastructure: "Infrastructure",
 };
 
 // Card and panel photography per sector; a report can override it with an `image` field.
 const SECTOR_PHOTOS = {
   marine: "assets/img/photos/marine.jpg",
   energy: "assets/img/photos/energy.jpg",
-  sustainability: "assets/img/photos/sustainability.jpg",
+  infrastructure: "assets/img/photos/infrastructure.jpg",
 };
 
 const reports = (window.PELAGIC_REPORTS || [])
