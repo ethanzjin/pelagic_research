@@ -93,7 +93,7 @@
     draw();
   }
 
-  /* ---------- homepage depth gauge: a hairline in the left margin that reads the page as a descent through the
+  /* ---------- homepage depth gauge: a hairline in the right margin that reads the page as a descent through the
      ocean's zones (real zone depths), one zone per section. It appears once the cover is passed, only where the
      margin is wide enough (polish.css), and is decorative, so screen readers skip it. ---------- */
   if (entryHero) {
