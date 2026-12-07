@@ -455,22 +455,24 @@ html:has(.nav.open) { overflow: hidden; }
 .sheet { box-shadow: 0 -1px 0 var(--hair); }
 
 /* the entrance, once, on load: the rules draw out from the label, the syllables rise one after
-   another, the dots that split them fall into place, then the pronunciation and the sense follow, and last the cue */
+   another, the dots that split them settle in, then the pronunciation and the sense follow, and last the cue.
+   Kept quiet: small movements on a long, soft ease-out, the syllables close enough together to read as one motion. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rule-out { from { transform: scaleX(0); } }
-  @keyframes syl-rise { from { opacity: 0; transform: translate3d(0, .32em, 0); } }   /* no blur: a blurred word reads as bigger and bolder, then seems to shrink as it sharpens */
-  @keyframes dot-drop { from { opacity: 0; transform: translate3d(0, -.25em, 0); } }
-  .entry-hero .entry-no { animation: fade-in 500ms ease both; }
-  .entry-hero .entry-no::before { transform-origin: 100% 50%; animation: rule-out 700ms var(--ease-out) 120ms both; }
-  .entry-hero .entry-no::after { transform-origin: 0 50%; animation: rule-out 700ms var(--ease-out) 120ms both; }
-  .entry-hero .syl span { animation: syl-rise 900ms var(--ease-out) both; }
-  .entry-hero .syl span:nth-of-type(1) { animation-delay: 160ms; }
+  @keyframes syl-rise { from { opacity: 0; transform: translate3d(0, .12em, 0); } }   /* no blur: a blurred word reads as bigger and bolder, then seems to shrink as it sharpens */
+  @keyframes dot-in { from { opacity: 0; } }
+  @keyframes soft-up { from { opacity: 0; transform: translate3d(0, 4px, 0); } }
+  .entry-hero .entry-no { animation: fade-in 800ms ease both; }
+  .entry-hero .entry-no::before { transform-origin: 100% 50%; animation: rule-out 900ms var(--ease-out) 80ms both; }
+  .entry-hero .entry-no::after { transform-origin: 0 50%; animation: rule-out 900ms var(--ease-out) 80ms both; }
+  .entry-hero .syl span { animation: syl-rise 1100ms cubic-bezier(.23, 1, .32, 1) both; }
+  .entry-hero .syl span:nth-of-type(1) { animation-delay: 180ms; }
   .entry-hero .syl span:nth-of-type(2) { animation-delay: 240ms; }
-  .entry-hero .syl span:nth-of-type(3) { animation-delay: 320ms; }
-  .entry-hero .syl b { animation: dot-drop 500ms var(--ease-out) 620ms both; }
-  .entry-hero .entry-ipa { animation: fade-up 700ms var(--ease-out) 700ms both; }
-  .entry-hero .entry-sense { animation: fade-up 700ms var(--ease-out) 800ms both; }
-  .entry-hero .cue { animation: fade-in 600ms ease 1300ms both, bob 2.4s ease-in-out 2s infinite; }
+  .entry-hero .syl span:nth-of-type(3) { animation-delay: 285ms; }
+  .entry-hero .syl b { animation: dot-in 600ms ease 700ms both; }
+  .entry-hero .entry-ipa { animation: soft-up 900ms var(--ease-out) 760ms both; }
+  .entry-hero .entry-sense { animation: soft-up 900ms var(--ease-out) 870ms both; }
+  .entry-hero .cue { animation: fade-in 700ms ease 1600ms both, bob 2.4s ease-in-out 2400ms infinite; }
   /* hold the entrance at its first frame until Newsreader has arrived (index.html adds .is-typeset, after 1.5s at most),
      so the word never shows in a fallback face and then shrinks when the real one swaps in */
   .js .entry-hero:not(.is-typeset) *, .js .entry-hero:not(.is-typeset) *::before, .js .entry-hero:not(.is-typeset) *::after { animation-play-state: paused !important; }
