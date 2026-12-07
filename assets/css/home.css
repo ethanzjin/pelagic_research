@@ -467,6 +467,9 @@ html:has(.nav.open) { overflow: hidden; }
   .entry-hero .entry-ipa { animation: fade-up 700ms var(--ease-out) 700ms both; }
   .entry-hero .entry-sense { animation: fade-up 700ms var(--ease-out) 800ms both; }
   .entry-hero .cue { animation: fade-in 600ms ease 1300ms both, bob 2.4s ease-in-out 2s infinite; }
+  /* hold the entrance at its first frame until Newsreader has arrived (index.html adds .is-typeset, after 1.5s at most),
+     so the word never shows in a fallback face and then shrinks when the real one swaps in */
+  .js .entry-hero:not(.is-typeset) *, .js .entry-hero:not(.is-typeset) *::before, .js .entry-hero:not(.is-typeset) *::after { animation-play-state: paused !important; }
 }
 @media (prefers-reduced-motion: reduce) { .entry-hero { position: relative; } .entry-hero .cue { animation: none; } }
 

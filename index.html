@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="assets/css/strata.css?v=20261201a">
   <link rel="stylesheet" href="assets/css/route.css?v=20261205b">
   <link rel="stylesheet" href="assets/css/legacy.css?v=20261206i">
-  <link rel="stylesheet" href="assets/css/home.css?v=20261206j">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261207a">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
   <link rel="stylesheet" href="assets/css/polish.css?v=20261205f">
   <script>document.documentElement.classList.add("js")</script>
@@ -98,6 +98,15 @@
       <p class="entry-sense">of or relating to the open sea.</p>
     </div>
     <a class="cue" href="#what-we-do" aria-label="Scroll to what we do"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></a>
+    <script>/* start the entrance once Newsreader is in (home.css holds it until then); never wait more than 1.5s */
+    (function () {
+      var hero = document.currentScript.parentNode, go = function () { hero.classList.add("is-typeset"); };
+      if (!document.fonts || !document.fonts.load) return go();
+      Promise.race([
+        Promise.all(["500 1em Newsreader", "400 1em Newsreader", "italic 400 1em Newsreader"].map(function (f) { return document.fonts.load(f); })),
+        new Promise(function (r) { setTimeout(r, 1500); })
+      ]).then(go, go);
+    })();</script>
   </section>
 
   <div class="sheet">
@@ -269,6 +278,6 @@
 <script src="assets/js/reports.js?v=20261206i"></script>
 <script src="assets/js/site.js?v=20261206i"></script>
 <script src="assets/js/painted.js?v=20261205e"></script>
-<script src="assets/js/underwater.js?v=20261206a"></script>
+<script src="assets/js/underwater.js?v=20261207a"></script>
 </body>
 </html>

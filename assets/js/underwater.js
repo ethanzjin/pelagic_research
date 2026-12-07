@@ -23,9 +23,12 @@
   const paper = document.createElement("canvas");
   const pctx = paper.getContext("2d");
   let W = 0, H = 0, dpr = 1;
+  // painted.js lifts and fades the entry as the page scrolls (inline translate/opacity); the copy has to go with it
+  const liftY = () => parseFloat((entry.style.translate || "0 0").split(" ")[1]) || 0;
+  const follow = () => { canvas.style.translate = entry.style.translate; canvas.style.opacity = entry.style.opacity; };
 
   function drawText() {
-    const box = hero.getBoundingClientRect();
+    const box = hero.getBoundingClientRect(), lift = liftY();   // measure the entry where it rests, not where scrolling has lifted it
     W = box.width; H = box.height; dpr = Math.min(devicePixelRatio || 1, 2);
     paper.width = Math.round(W * dpr); paper.height = Math.round(H * dpr);
     canvas.width = paper.width; canvas.height = paper.height;
@@ -46,7 +49,7 @@
         const r = range.getClientRects()[0];
         if (!r) continue;
         const m = pctx.measureText(node.textContent);
-        pctx.fillText(node.textContent, r.left - box.left, r.top - box.top + m.fontBoundingBoxAscent);
+        pctx.fillText(node.textContent, r.left - box.left, r.top - box.top - lift + m.fontBoundingBoxAscent);
       }
     }
   }
@@ -153,7 +156,7 @@
 
   let last = null;
   hero.addEventListener("pointermove", (e) => {
-    const b = hero.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    const b = canvas.isConnected ? canvas.getBoundingClientRect() : hero.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     if (last) {
       const dx = x - last[0], dy = y - last[1], d = Math.hypot(dx, dy);
       if (d > 0 && d < 220) {
@@ -174,6 +177,8 @@
   document.fonts.ready.then(settled).then(() => {
     setup();
     hero.append(canvas);
+    follow();
+    new MutationObserver(follow).observe(entry, { attributes: true, attributeFilter: ["style"] });
     entry.classList.add("is-underwater");
     // the real text stays in place for screen readers, search and selection; only its ink is hidden
     const st = document.createElement("style");
