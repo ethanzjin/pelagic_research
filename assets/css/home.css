@@ -441,11 +441,15 @@ html:has(.nav.open) { overflow: hidden; }
 .entry-stage { position: relative; }
 .entry-hero { position: sticky; top: 0; z-index: 0; display: grid; place-items: center; min-height: 100svh;
   padding: calc(var(--nav-h) + 24px) 16px 10svh; text-align: center; background: var(--paper); }
-.entry-hero .entry-no { margin: 0 0 10px; }
-.entry-hero h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.75rem, 2.1rem + 2.667vw, 4.5rem); line-height: 1; letter-spacing: -.01em; margin: 0 0 12px; }
+/* the entry is set about 15% smaller than it first was, so it sits back on the page rather than filling it */
+.entry-hero .entry-no { margin: 0 0 9px; font-size: .64rem; }
+.entry-hero .entry-no::before, .entry-hero .entry-no::after { width: 24px; margin: 0 10px; }
+.entry-hero h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.35rem, 1.8rem + 2.267vw, 3.85rem); line-height: 1; letter-spacing: -.01em; margin: 0 0 10px; }
+.entry-hero .entry-ipa { font-size: clamp(1rem, 1.45vw, 1.25rem); }
+.entry-hero .entry-sense { font-size: clamp(.95rem, 1.36vw, 1.15rem); }
 .entry-hero .syl > * { display: inline-block; }
 .entry-hero h1 b { font-weight: inherit; }
-.entry-hero .entry-ipa { margin: 0 0 6px; }
+.entry-hero .entry-ipa { margin: 0 0 5px; }
 .entry-hero .cue { opacity: .5; }
 .entry-hero .cue::after { content: ""; position: absolute; inset: -8px; }
 .sheet { box-shadow: 0 -1px 0 var(--hair); }
