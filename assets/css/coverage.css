@@ -1,0 +1,131 @@
+/* Research: the coverage map (assets/js/coverage.js). A night sea chart: pale land on deep water,
+   a pin in each company's ink, tabs that fly the chart to a company, and a card per site. */
+
+.cov {
+  --sea: #0b1433; --sea-2: #050d24; --land: #1d2c57; --coast: #3a4e8a; --on-sea: #eef0f8; --on-sea-soft: rgba(238, 240, 248, .66);
+  --cov-ease: cubic-bezier(.22, 1, .36, 1);
+  margin: 0;
+}
+.cov-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding-bottom: 18px; border-bottom: 1px solid var(--hair); }
+.cov-head h2 { margin: 0; font-family: var(--serif); font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 500; line-height: 1.15; }
+.cov-head p { max-width: 34em; margin: 6px 0 0; color: var(--muted); font-size: .98rem; text-wrap: pretty; }
+
+.cov-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.cov-tab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; cursor: pointer;
+  border: 1px solid var(--hair); border-radius: 999px; background: rgba(255, 255, 255, .7);
+  font: 500 .92rem var(--sans); color: var(--ink-soft);
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+.cov-tab:hover { border-color: rgba(22, 24, 29, .3); color: var(--ink); }
+.cov-tab[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.cov-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.cov-swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--c, conic-gradient(#8ea2ff 0 33%, #f4c86a 0 66%, #ff8a65 0)); }
+.cov-count { font-family: var(--mono); font-size: .75rem; opacity: .6; font-variant-numeric: tabular-nums; }
+
+/* ---------- The chart ---------- */
+
+.cov-body { position: relative; margin-top: 24px; }
+.cov-stage {
+  position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 6px;
+  background: radial-gradient(120% 90% at 30% 20%, #13214d 0%, var(--sea) 55%, var(--sea-2) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 50px -30px rgba(5, 13, 36, .7);
+  isolation: isolate;
+}
+/* Paper grain over the water, so it reads as a printed chart rather than a screen. */
+.cov-stage::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .5; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"); }
+.cov-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cov-grid line { stroke: var(--on-sea); stroke-opacity: .05; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cov-grid .major { stroke-opacity: .09; }
+.cov-grid .equator { stroke-opacity: .16; stroke-dasharray: 4 5; }
+.cov-land path { fill: var(--land); stroke: var(--coast); stroke-width: .8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* U.S. states, drawn over the world outline: a finer coast, the Great Lakes and faint state lines. */
+.cov-states path { fill: #22336a; stroke: rgba(238, 240, 248, .16); stroke-width: .7; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* ---------- Pins ---------- */
+
+.cov-pins { position: absolute; inset: 0; z-index: 2; }
+.cov-pin {
+  position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; color: var(--c); transition: opacity 260ms ease;
+}
+.cov-dot {
+  position: absolute; left: 8px; top: 8px; width: 12px; height: 12px; border-radius: 50%;
+  background: currentColor; border: 2px solid var(--sea);
+  box-shadow: 0 0 0 1px currentColor, 0 0 14px 2px color-mix(in srgb, currentColor 55%, transparent);
+  transition: transform 180ms var(--cov-ease);
+}
+.cov-dot::after {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0;
+}
+.cov-pin:hover .cov-dot, .cov-pin:focus-visible .cov-dot, .cov-pin.is-open .cov-dot { transform: scale(1.3); }
+.cov-pin.is-open .cov-dot::after { animation: cov-ping 1.8s var(--cov-ease) infinite; }
+.cov-pin:focus-visible { outline: none; }
+.cov-pin:focus-visible .cov-dot { outline: 2px solid var(--on-sea); outline-offset: 5px; }
+
+.cov-label {
+  position: absolute; top: 14px; white-space: nowrap; pointer-events: none;
+  padding: 2px 7px; border-radius: 3px; background: rgba(5, 13, 36, .82); border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; color: var(--on-sea);
+  opacity: 0; transition: opacity 180ms ease;
+}
+.cov-label--rm .cov-label, .cov-label--rt .cov-label, .cov-label--rb .cov-label { left: 26px; }
+.cov-label--lm .cov-label, .cov-label--lt .cov-label, .cov-label--lb .cov-label { right: 26px; }
+.cov-label--rm .cov-label, .cov-label--lm .cov-label { transform: translateY(-50%); }
+.cov-label--rt .cov-label, .cov-label--lt .cov-label { transform: translateY(-115%); }
+.cov-label--rb .cov-label, .cov-label--lb .cov-label { transform: translateY(15%); }
+
+/* Labels show on hover, on focus, for an open pin, and for every pin of the company in view;
+   the other companies' pins dim. */
+.cov-pin:hover .cov-label, .cov-pin:focus-visible .cov-label, .cov-pin.is-open .cov-label { opacity: 1; }
+.cov[data-active="ceg"] .cov-pin[data-co="ceg"] .cov-label,
+.cov[data-active="fslr"] .cov-pin[data-co="fslr"] .cov-label,
+.cov[data-active="ora"] .cov-pin[data-co="ora"] .cov-label { opacity: 1; }
+.cov[data-active="ceg"] .cov-pin:not([data-co="ceg"]),
+.cov[data-active="fslr"] .cov-pin:not([data-co="fslr"]),
+.cov[data-active="ora"] .cov-pin:not([data-co="ora"]) { opacity: .25; }
+.cov-pin.is-away { opacity: 0; pointer-events: none; }
+/* A site out of view, held at the chart's edge: a ring with its name, pointing the way. */
+.cov-pin.is-edge .cov-dot { background: var(--sea); }
+.cov-pin.is-edge .cov-label { opacity: 1; }
+.cov-pin.is-flip .cov-label { left: auto; right: 26px; }
+
+/* ---------- The card ---------- */
+
+.cov-card {
+  position: absolute; z-index: 4; top: 16px; right: 16px; width: min(320px, calc(100% - 32px));
+  padding: 18px 20px 20px; border-radius: 6px; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--sea-2), 0 18px 40px -18px rgba(0, 0, 0, .6);
+  animation: cov-card-in 260ms var(--cov-ease) both;
+}
+.cov-card[hidden] { display: none; }
+.cov-card-kicker { display: flex; align-items: center; gap: 8px; margin: 0 32px 8px 0; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cov-card-kicker::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(22, 24, 29, .25); }
+.cov-card-title { margin: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; line-height: 1.15; }
+.cov-card-where { margin: 2px 0 0; font-size: .9rem; color: var(--muted); }
+.cov-card-note { margin: 12px 0 0; font-size: .95rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.cov-card-link { display: inline-block; margin-top: 14px; font-size: .92rem; font-weight: 500; color: var(--pen, #2f35d6); text-underline-offset: 3px; }
+.cov-card-link:focus-visible, .cov-card-close:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.cov-card-close {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; transition: background-color 150ms ease, color 150ms ease;
+}
+.cov-card-close:hover { background: rgba(22, 24, 29, .06); color: var(--ink); }
+.cov-card-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.cov-note { margin: 14px 0 0; font-size: .85rem; color: var(--muted); }
+
+@keyframes cov-ping { 0% { opacity: .8; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes cov-card-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Phones: a taller chart, and the card sits under it rather than over the water. */
+@media (max-width: 700px) {
+  .cov-stage { aspect-ratio: 4 / 3.6; }
+  .cov-card { position: relative; top: auto; right: auto; width: auto; margin-top: 14px; box-shadow: 3px 3px 0 var(--ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cov-pin.is-open .cov-dot::after { animation: none; }
+  .cov-card { animation: none; }
+}
