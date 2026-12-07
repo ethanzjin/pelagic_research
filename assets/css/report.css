@@ -282,7 +282,7 @@
 .orig .now-btn:active { box-shadow: 1px 1px 0 var(--ink); transform: translate(2px, 2px); }
 .orig .now-ticker { font-family: var(--mono); font-size: 0.8em; color: var(--muted); white-space: nowrap; }
 .orig .term { position: relative; display: inline; }
-.orig .term-btn { display: inline; margin: 0px; padding: 0px; border: 0px; background: none; font: inherit; color: inherit; cursor: help; text-decoration-line: ; text-decoration-style: ; text-decoration-color: ; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.orig .term-btn { display: inline; margin: 0px; padding: 0px; border: 0px; background: none; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted color-mix(in srgb, var(--pen) 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .orig .term-btn:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; border-radius: 2px; }
 .orig .term-tip { display: none; position: absolute; z-index: 30; left: 50%; top: calc(100% + 8px); width: min(18rem, -32px + 100vw); padding: var(--space-3) var(--space-4); border: 1px solid var(--ink); border-radius: 4px; background: var(--raised); box-shadow: rgba(22, 24, 29, 0.14) 0px 8px 24px; font-family: var(--sans); font-size: var(--text-secondary); font-style: normal; font-weight: 400; line-height: 1.5; color: var(--ink-soft); text-align: left; transform: translateX(calc(-50% + var(--nudge, 0px))); }
 .orig .term-tip strong { display: block; margin-bottom: 2px; font-weight: 600; color: var(--ink); }

@@ -1,0 +1,169 @@
+/* About me: favorite songs as a shelf of records (assets/js/music.js).
+   Records lean on a walnut ledge, each overlapping the one before. Hovering lifts a record off
+   the stack; clicking flies it into the player dialog, where the disc slides out and spins. */
+
+.shelf, .spin {
+  --rec-pen: #2f35d6; --rec-sell: #c0392b; --rec-accumulate: #4f7d12; --rec-hold: #9a6b00;
+  --walnut: #4a3526; --walnut-dark: #2b1f16;
+  --shelf-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ---------- The shelf ---------- */
+
+.shelf { container-type: inline-size; margin-top: 40px; }
+.shelf-scroll { padding: 28px 0 0; }
+.shelf-row {
+  /* Eight records, each overlapping the last by 22%, fill the width: w + 7 × 0.78w ≈ 6.46w. */
+  --w: min(176px, calc(100cqi / 6.6));
+  position: relative; display: flex; align-items: flex-end; justify-content: center;
+  list-style: none; margin: 0; padding: 0 0 18px;
+}
+/* The ledge the records stand on. */
+.shelf-row::after {
+  content: ""; position: absolute; left: -8px; right: -8px; bottom: 0; height: 18px; border-radius: 2px;
+  background: linear-gradient(to bottom, #6b4d36 0 3px, var(--walnut) 3px 9px, var(--walnut-dark) 100%);
+  box-shadow: 0 14px 22px -12px rgba(22, 24, 29, .55);
+}
+.shelf-item { position: relative; flex: 0 0 var(--w); width: var(--w); }
+.shelf-item + .shelf-item { margin-left: calc(var(--w) * -.22); }
+
+.shelf-record {
+  display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 100%; transform: rotate(var(--lean, 0deg));
+  transition: transform 220ms var(--shelf-ease), opacity 160ms ease;
+}
+.shelf-cover, .spin-cover {
+  display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px;
+  background: var(--record-ink);
+  outline: 1px solid rgba(0, 0, 0, .12); outline-offset: -1px;
+}
+.shelf-cover { box-shadow: -10px 0 18px -10px rgba(22, 24, 29, .55), 0 2px 3px rgba(22, 24, 29, .2); }
+.shelf-cover.is-blank { background: linear-gradient(160deg, color-mix(in srgb, var(--record-ink) 78%, #fff), var(--record-ink) 62%); }
+
+/* Lifting a record: it straightens, rises clear of its neighbours and comes to the front. */
+.shelf-item:focus-within { z-index: 2; }
+.shelf-record:focus-visible { outline: 2px solid var(--brand, #4248ed); outline-offset: 4px; border-radius: 3px; transform: translateY(-16px) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .shelf-item:hover { z-index: 2; }
+  .shelf-record:hover { transform: translateY(-16px) rotate(0deg); }
+}
+.shelf-record:active { transform: translateY(-10px) rotate(0deg) scale(.98); }
+/* While its record is in the player, the spot on the shelf stays empty. */
+.shelf-item.is-out .shelf-record { opacity: 0; transition: none; }
+
+.shelf-caption {
+  min-height: 1.5em; margin: 22px 0 0; text-align: center;
+  font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
+
+/* Phones: the shelf scrolls sideways, records at a fixed size. */
+@container (max-width: 620px) {
+  .shelf-scroll { overflow-x: auto; scroll-snap-type: x proximity; padding: 28px 16px 4px; margin: 0 -16px; scrollbar-width: none; }
+  .shelf-scroll::-webkit-scrollbar { display: none; }
+  .shelf-row { --w: 132px; width: max-content; justify-content: flex-start; }
+  .shelf-item { scroll-snap-align: center; }
+}
+
+/* ---------- The player ---------- */
+
+.spin {
+  --s: clamp(180px, 30vw, 300px);
+  max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 0; background: none;
+  overflow: visible; color: var(--ink);
+}
+.spin::backdrop { background: rgba(11, 20, 51, .46); }
+.spin[open]::backdrop { animation: spin-fade 260ms ease both; }
+.spin.is-closing::backdrop { animation: spin-fade 300ms ease reverse both; }
+
+.spin[open] { display: flex; align-items: center; gap: 40px; padding: 36px 48px 36px 36px; }
+.spin-panel {
+  position: absolute; inset: 0; z-index: -1; border: 1px solid var(--ink); border-radius: 6px; background: #fff;
+  box-shadow: 4px 4px 0 var(--ink), 0 30px 60px -24px rgba(5, 13, 36, .55);
+}
+.spin[open] .spin-panel { animation: spin-panel-in 300ms var(--shelf-ease) both; }
+.spin.is-closing .spin-panel, .spin.is-closing .spin-info, .spin.is-closing .spin-close { animation: spin-fade 160ms ease reverse both; }
+
+.spin-close {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 40px; height: 40px;
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.spin-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.spin-close:hover { background: rgba(22, 24, 29, .06); color: var(--ink); }
+.spin-close:focus-visible, .spin-toggle:focus-visible, .spin-link:focus-visible { outline: 2px solid var(--brand, #4248ed); outline-offset: 2px; }
+
+/* The record: sleeve in front, disc behind it until it slides out to the right. */
+.spin-art { position: relative; flex: none; width: calc(var(--s) * 1.44); height: var(--s); }
+.spin-sleeve { position: absolute; z-index: 2; left: 0; top: 0; width: var(--s); height: var(--s); transform-origin: 0 0; }
+.spin-sleeve .spin-cover { height: 100%; box-shadow: 10px 0 22px -10px rgba(22, 24, 29, .6), 0 2px 4px rgba(22, 24, 29, .2); }
+.spin-disc {
+  position: absolute; z-index: 1; left: calc(var(--s) * .03); top: calc(var(--s) * .03); width: calc(var(--s) * .94); aspect-ratio: 1;
+  border-radius: 50%; box-shadow: 0 8px 18px -8px rgba(22, 24, 29, .6);
+  transition: transform 200ms ease-in-out;
+}
+.spin.is-disc-out .spin-disc { transform: translateX(46%); transition: transform 520ms var(--shelf-ease); }
+.spin-vinyl {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 31%, rgba(255, 255, 255, .06) 31.5% 32%, transparent 32.5%),
+    repeating-radial-gradient(circle, #1a1c22 0 1.2px, #24272f 1.2px 2.6px), #16181d;
+  animation: spin-turn 1.8s linear infinite paused;
+}
+.spin.is-playing.is-disc-out .spin-vinyl { animation-play-state: running; }
+/* Light catching the grooves: it stays put while the record turns under it. */
+.spin-disc::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 20deg, transparent 0 12%, rgba(255, 255, 255, .14) 16%, transparent 22% 62%, rgba(255, 255, 255, .1) 66%, transparent 72%);
+}
+.spin-label {
+  position: absolute; inset: 33%; border-radius: 50%;
+  background: conic-gradient(var(--record-ink) 0 46%, color-mix(in srgb, var(--record-ink) 72%, #fff) 46% 54%, var(--record-ink) 54%);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--record-ink) 70%, #fff);
+}
+.spin-label::after { content: ""; position: absolute; inset: 44%; border-radius: 50%; background: #fdfcf9; }
+
+/* Title, controls and link. */
+.spin-info { width: min(300px, 100%); min-width: 0; }
+.spin[open] .spin-info { animation: spin-info-in 360ms var(--shelf-ease) 120ms both; }
+.spin-kicker { margin: 0 0 6px; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--record-ink); }
+.spin-title { margin: 0; font-family: var(--serif); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 500; line-height: 1.15; text-wrap: balance; }
+.spin-artist { margin: 6px 0 0; font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+.spin-controls { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
+.spin-toggle {
+  display: grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; cursor: pointer;
+  border: 1px solid var(--ink); border-radius: 50%; background: #fff; color: var(--record-ink);
+  box-shadow: 2px 2px 0 var(--ink); transition: transform 150ms var(--shelf-ease), box-shadow 150ms var(--shelf-ease);
+}
+.spin-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+.spin-toggle .icon-pause { display: none; }
+.spin.is-playing .spin-toggle .icon-pause { display: block; }
+.spin.is-playing .spin-toggle .icon-play { display: none; }
+.spin-toggle:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+.spin-track { position: relative; flex: 1; height: 3px; border-radius: 2px; background: rgba(22, 24, 29, .12); overflow: hidden; }
+.spin-fill { position: absolute; inset: 0; background: var(--record-ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform 250ms linear; }
+.spin-time { flex: none; min-width: 2.6em; font-family: var(--mono); font-size: .78rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.spin.is-error .spin-controls { opacity: .45; }
+
+.spin-status { margin: 10px 0 0; font-size: .9rem; line-height: 1.45; color: var(--ink-soft); }
+.spin-status:empty { display: none; }
+.spin-link { display: inline-block; margin-top: 18px; font-size: .92rem; font-weight: 500; color: var(--pen, #2f35d6); text-underline-offset: 3px; }
+
+@keyframes spin-turn { to { transform: rotate(1turn); } }
+@keyframes spin-fade { from { opacity: 0; } }
+@keyframes spin-panel-in { from { opacity: 0; transform: scale(.97); } }
+@keyframes spin-info-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Narrow screens: record on top, details underneath. */
+@media (max-width: 640px) {
+  .spin { --s: min(200px, 52vw); }
+  .spin[open] { flex-direction: column; align-items: flex-start; gap: 24px; padding: 48px 24px 28px; }
+  .spin-info { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-record, .spin-disc, .spin.is-disc-out .spin-disc { transition: none; }
+  .shelf-record:hover, .shelf-record:focus-visible, .shelf-record:active { transform: rotate(var(--lean, 0deg)); }
+  .spin-vinyl { animation: none; }
+  .spin[open] .spin-panel, .spin[open] .spin-info { animation: spin-fade 200ms ease both; }
+}
