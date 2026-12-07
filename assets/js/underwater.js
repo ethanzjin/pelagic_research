@@ -106,12 +106,16 @@
     cur = new Float32Array(gw * gh); prev = new Float32Array(gw * gh);
     waveBytes = new Uint8Array(gw * gh * 4);
   }
-  // a soft round dip in the surface, like a fingertip pressed into water
-  function drop(px, py, amp) {
-    const cx = px / CELL, cy = py / CELL, R = 3;
-    for (let y = Math.max(1, Math.floor(cy - R)); y < Math.min(gh - 1, Math.ceil(cy + R)); y++)
-      for (let x = Math.max(1, Math.floor(cx - R)); x < Math.min(gw - 1, Math.ceil(cx + R)); x++) {
-        const d = Math.hypot(x - cx, y - cy) / R;
+  // a soft dip pressed along a stroke, like a fingertip drawn through water: one continuous groove, so a drag leaves a
+  // single smooth wake rather than a chain of separate rings (a stroke with no length is a single round drop)
+  function press(x0, y0, x1, y1, amp, R) {
+    const ax = x0 / CELL, ay = y0 / CELL, bx = x1 / CELL, by = y1 / CELL, ex = bx - ax, ey = by - ay, len2 = ex * ex + ey * ey;
+    const xa = Math.max(1, Math.floor(Math.min(ax, bx) - R)), xb = Math.min(gw - 1, Math.ceil(Math.max(ax, bx) + R));
+    const ya = Math.max(1, Math.floor(Math.min(ay, by) - R)), yb = Math.min(gh - 1, Math.ceil(Math.max(ay, by) + R));
+    for (let y = ya; y < yb; y++)
+      for (let x = xa; x < xb; x++) {
+        const t = len2 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / len2)) : 0;
+        const d = Math.hypot(x - ax - ex * t, y - ay - ey * t) / R;
         if (d < 1) cur[y * gw + x] -= amp * 0.5 * (1 + Math.cos(Math.PI * d));
       }
   }
@@ -188,7 +192,7 @@
   /* ---------- loop: runs only while the water moves ---------- */
   let raf = 0, still = 0, pending = [];
   function frame() {
-    for (const [x, y, amp] of pending) drop(x, y, amp);
+    for (const [x0, y0, x1, y1, amp, r] of pending) press(x0, y0, x1, y1, amp, r);
     pending = [];
     const peak = stepField();
     uploadFlow(); draw();
@@ -203,15 +207,14 @@
   const surface = () => { entry.classList.remove("is-underwater"); canvas.style.visibility = "hidden"; };
   const wake = () => { if (!ready) return; if (!raf) { dive(); raf = requestAnimationFrame(frame); } };
 
-  // the pointer trails a wake: a drop every few pixels along its path, deeper the faster it moves
+  // the pointer trails a wake: each move presses one groove from where it was to where it is, deeper the faster it goes
   let last = null;
   hero.addEventListener("pointermove", (e) => {
     const b = canvas.isConnected ? canvas.getBoundingClientRect() : hero.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     if (last) {
       const dx = x - last[0], dy = y - last[1], d = Math.hypot(dx, dy);
       if (d > 0 && d < 260) {
-        const n = Math.max(1, Math.round(d / 12)), amp = Math.min(0.75, 0.18 + d * 0.012) / Math.sqrt(n);
-        for (let k = 1; k <= n; k++) pending.push([last[0] + (dx * k) / n, last[1] + (dy * k) / n, amp]);
+        pending.push([last[0], last[1], x, y, Math.min(0.32, 0.05 + d * 0.006), 4.5]);
         wake();
       }
     }
@@ -221,7 +224,8 @@
   // a click lets a single drop fall where the pointer is
   hero.addEventListener("pointerdown", (e) => {
     const b = canvas.isConnected ? canvas.getBoundingClientRect() : hero.getBoundingClientRect();
-    pending.push([e.clientX - b.left, e.clientY - b.top, 1.4]); wake();
+    const x = e.clientX - b.left, y = e.clientY - b.top;
+    pending.push([x, y, x, y, 1.4, 3]); wake();
   });
 
   async function setup() {
