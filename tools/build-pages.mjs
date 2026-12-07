@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://pelagicresearch.org";
-const STATIC_PAGES = ["index.html", "research.html", "about.html", "about-me.html", "write.html", "contact.html"];
+const STATIC_PAGES = ["index.html", "research.html", "about.html", "about-me.html", "write.html", "contact.html", "privacy.html"];
 const TEARSHEET_CSS_VERSION = "20261120d"; // bump after editing assets/css/tearsheet.css
 
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
@@ -261,9 +261,7 @@ function tearsheetPage(r, t) {
   <meta name="description" content="${attr(`One-page summary of the Pelagic Research report on ${r.company} (${r.ticker}): ${callLine(r)}.`)}">
   <link rel="canonical" href="${reportUrl}">
   <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261130b">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261207a">
   <link rel="stylesheet" href="assets/css/tearsheet.css?v=${TEARSHEET_CSS_VERSION}">
 </head>
 <body>
