@@ -109,14 +109,15 @@ function svgEl(tag, attrs) {
   return node;
 }
 
+// Lines of latitude and longitude every 30 degrees, as on the trip map on the About page.
 function drawGraticule(group) {
-  for (let lon = -180; lon <= 180; lon += 10) {
+  for (let lon = -150; lon <= 150; lon += 30) {
     const { x } = toMap({ lat: 0, lon });
-    group.append(svgEl("line", { x1: x, x2: x, y1: -400, y2: MAP.height + 400, class: lon % 30 ? "minor" : "major" }));
+    group.append(svgEl("line", { x1: x, x2: x, y1: -400, y2: MAP.height + 400 }));
   }
-  for (let lat = -80; lat <= 80; lat += 10) {
+  for (let lat = -60; lat <= 60; lat += 30) {
     const { y } = toMap({ lat, lon: 0 });
-    group.append(svgEl("line", { x1: -400, x2: MAP.width + 400, y1: y, y2: y, class: lat === 0 ? "equator" : lat % 30 ? "minor" : "major" }));
+    group.append(svgEl("line", { x1: -400, x2: MAP.width + 400, y1: y, y2: y, class: lat === 0 ? "equator" : "" }));
   }
 }
 
