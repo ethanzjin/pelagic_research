@@ -98,12 +98,12 @@
   /* ---------- the water: a ripple tank on the CPU. Each cell holds the surface height; every step a cell takes the
      average of its neighbours minus its own last height, so a touch spreads out as rings that cross the whole cover,
      meet, and slowly die away. ---------- */
-  const CELL = 3, STEPS = 1, DAMP = 0.979;           // CELL in css px; one step a frame keeps the rings travelling slowly
+  const CELL = 3, STEPS = 1, DAMP = 0.978;           // CELL in css px; one step a frame keeps the rings travelling slowly
   const GRAD = 255 / 1.2;                            // slope → byte encoding (slopes up to ±0.6 per cell)
-  let gw = 0, gh = 0, cur, prev, waveBytes;
+  let gw = 0, gh = 0, cur, prev, soft, waveBytes, calm = 1, busy = 0;
   function sizeField() {
     gw = Math.ceil(W / CELL) + 2; gh = Math.ceil(H / CELL) + 2;
-    cur = new Float32Array(gw * gh); prev = new Float32Array(gw * gh);
+    cur = new Float32Array(gw * gh); prev = new Float32Array(gw * gh); soft = new Float32Array(gw * gh);
     waveBytes = new Uint8Array(gw * gh * 4);
   }
   // a soft dip pressed along a stroke, like a fingertip drawn through water: one continuous groove, so a drag leaves a
@@ -116,20 +116,27 @@
       for (let x = xa; x < xb; x++) {
         const t = len2 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / len2)) : 0;
         const d = Math.hypot(x - ax - ex * t, y - ay - ey * t) / R;
-        if (d < 1) cur[y * gw + x] -= amp * 0.5 * (1 + Math.cos(Math.PI * d));
+        // pressed down to a depth rather than added on, so where strokes overlap (the joins, a second pass) the dip
+        // never doubles into a blob, and fast scribbling can't pile up into choppy water
+        if (d < 1) { const i = y * gw + x, h = -amp * 0.5 * (1 + Math.cos(Math.PI * d)); if (h < cur[i]) cur[i] = h; }
       }
   }
   function stepField() {
-    let peak = 0;
+    let peak = 0, sum = 0;
     for (let s = 0; s < STEPS; s++) {
       for (let y = 1; y < gh - 1; y++)
         for (let x = 1, i = y * gw + 1; x < gw - 1; x++, i++) {
           const n = ((cur[i - 1] + cur[i + 1] + cur[i - gw] + cur[i + gw]) * 0.5 - prev[i]) * DAMP;
           prev[i] = n;
-          if (s === STEPS - 1) { const a = n < 0 ? -n : n; if (a > peak) peak = a; }
+          if (s === STEPS - 1) { const a = n < 0 ? -n : n; if (a > peak) peak = a; sum += a; }
         }
       [cur, prev] = [prev, cur];
     }
+    // a light blur each frame smooths away the finest ripples, which only ever read as grain, so the water keeps to soft swells
+    for (let y = 1; y < gh - 1; y++)
+      for (let x = 1, i = y * gw + 1; x < gw - 1; x++, i++)
+        soft[i] = cur[i] * 0.92 + (cur[i - 1] + cur[i + 1] + cur[i - gw] + cur[i + gw]) * 0.02;
+    [cur, soft] = [soft, cur];
     // the slope of the surface is what bends the light: x slope in red, y slope in green
     for (let y = 0; y < gh; y++)
       for (let x = 0, i = y * gw; x < gw; x++, i++) {
@@ -139,6 +146,7 @@
         waveBytes[i * 4 + 1] = Math.max(0, Math.min(255, 128 + gy * GRAD));
         waveBytes[i * 4 + 3] = 255;
       }
+    busy = sum / (gw * gh);
     return peak;
   }
 
@@ -192,9 +200,12 @@
   /* ---------- loop: runs only while the water moves ---------- */
   let raf = 0, still = 0, pending = [];
   function frame() {
-    for (const [x0, y0, x1, y1, amp, r] of pending) press(x0, y0, x1, y1, amp, r);
+    // the busier the water already is, the lighter the pointer presses, so scribbling can't churn it into a chop
+    for (const [x0, y0, x1, y1, amp, r] of pending) press(x0, y0, x1, y1, amp * calm, r);
     pending = [];
     const peak = stepField();
+    // how busy the water is overall (its mean height): an ordinary stroke stays under 0.006, a frantic scribble passes 0.02
+    calm = Math.max(0.15, Math.min(1, 1 - (busy - 0.006) / 0.016));
     uploadFlow(); draw();
     still = peak < 0.003 ? still + 1 : 0;
     if (still > 20) { cur.fill(0); prev.fill(0); stepField(); uploadFlow(); draw(); raf = 0; surface(); return; }
@@ -213,8 +224,8 @@
     const b = canvas.isConnected ? canvas.getBoundingClientRect() : hero.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     if (last) {
       const dx = x - last[0], dy = y - last[1], d = Math.hypot(dx, dy);
-      if (d > 0 && d < 260) {
-        pending.push([last[0], last[1], x, y, Math.min(0.32, 0.05 + d * 0.006), 4.5]);
+      if (d > 0 && d < 400) {
+        pending.push([last[0], last[1], x, y, Math.min(0.5, 0.3 + d * 0.004), 4.5]);
         wake();
       }
     }
