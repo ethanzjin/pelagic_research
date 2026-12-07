@@ -49,8 +49,8 @@
     const sheet = document.querySelector(".sheet");
     const cue = entryHero.querySelector(".cue");
     const SETTLE_AFTER = 160;               // ms of stillness before a scroll stopped partway glides on
-    const GLIDE_MIN = 1100, GLIDE_MAX = 1300; // ms, for the shortest and the longest glides
-    const easeInOut = (t) => (1 - Math.cos(Math.PI * t)) / 2;   // sine: eases in and settles without a surge in the middle
+    const GLIDE_MIN = 650, GLIDE_MAX = 1000; // ms, for the shortest and the longest glides
+    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const restY = () => (sheet ? sheet.offsetTop : entryHero.offsetHeight);
     let ticking = false;
     const draw = () => {
