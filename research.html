@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="assets/css/painted.css?v=20261202a">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
   <link rel="stylesheet" href="assets/css/polish.css?v=20261205f">
+  <link rel="stylesheet" href="assets/css/coverage.css?v=20261207a">
   <script>document.documentElement.classList.add("js")</script>
   <link rel="alternate" type="application/rss+xml" title="Pelagic Research reports" href="feed.xml">
 </head>
@@ -58,6 +59,32 @@
         <div class="orig" data-reveal><div class="report-grid" id="archive" aria-live="polite"></div></div>
       </div>
     </section>
+
+    <section class="block" aria-labelledby="cov-title">
+      <div class="wrap">
+        <figure class="cov" data-coverage data-reveal>
+          <div class="cov-head">
+            <div><h2 id="cov-title">Where our coverage operates</h2><p>The plants, factories and sites our reports discuss. Pick a company to zoom in, then a pin for what the report says about it.</p></div>
+            <div class="cov-tabs" role="group" aria-label="Show a company"></div>
+          </div>
+          <div class="cov-body">
+          <div class="cov-stage">
+            <svg class="cov-svg" viewBox="0 0 1000 372.2" preserveAspectRatio="none" aria-hidden="true"><g class="cov-grid"></g><g class="cov-land"></g><g class="cov-states"></g></svg>
+            <div class="cov-pins"></div>
+          </div>
+            <aside class="cov-card" hidden aria-live="polite">
+              <button type="button" class="cov-card-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <p class="cov-card-kicker"></p>
+              <h3 class="cov-card-title"></h3>
+              <p class="cov-card-where"></p>
+              <p class="cov-card-note"></p>
+              <a class="cov-card-link" href="research.html"><span>Read the report</span> <span aria-hidden="true">&rarr;</span></a>
+            </aside>
+          </div>
+          <figcaption class="cov-note">First Solar's factories are placed by state or country, as the report names them.</figcaption>
+        </figure>
+      </div>
+    </section>
   </div>
 </main>
 <footer class="site-footer">
@@ -74,5 +101,6 @@
 <script src="assets/js/reports.js?v=20261206i"></script>
 <script src="assets/js/site.js?v=20261206i"></script>
 <script src="assets/js/painted.js?v=20261205e"></script>
+<script src="assets/js/coverage.js?v=20261207a"></script>
 </body>
 </html>
