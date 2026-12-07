@@ -71,8 +71,9 @@
   });
 
   /* ---------- the copy's font: Newsreader changes shape with size (optical sizing), and not every browser applies that
-     when drawing to a canvas, so the copy came out lighter and looser than the real word. Google Fonts serves fixed
-     instances for an exact size and weight, so each style is loaded pinned to the size the page sets it at. ---------- */
+     when drawing to a canvas, so the copy came out lighter and looser than the real word. So each style is drawn from a
+     fixed cut made for the exact size the page sets it at (assets/fonts/pin, cut down to the entry's characters and
+     served from this site; regenerated with fontTools' instancer from Newsreader's variable fonts). ---------- */
   const pins = new Map();   // "ital,opsz,wght" -> loaded family name
   const pinKey = (cs) => /newsreader/i.test(cs.fontFamily)
     ? `${cs.fontStyle === "italic" ? 1 : 0},${Math.max(6, Math.min(72, Math.round(parseFloat(cs.fontSize))))},${parseInt(cs.fontWeight, 10) || 400}`
@@ -81,16 +82,11 @@
     const keys = [...new Set(textNodes().map((n) => pinKey(getComputedStyle(n.parentElement))))].filter((k) => k && !pins.has(k));
     await Promise.all(keys.map(async (key) => {
       try {
-        const [ital, , wght] = key.split(","), family = `Newsreader pin ${key.replace(/,/g, "-")}`;
-        const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@${key}`)).text();
-        const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, body]) => {
-          const src = (body.match(/src:\s*([^;]+);/) || [])[1], range = (body.match(/unicode-range:\s*([^;]+);/) || [])[1];
-          return src && new FontFace(family, src, { style: ital === "1" ? "italic" : "normal", weight: wght, unicodeRange: range || "U+0-10FFFF" });
-        }).filter(Boolean);
-        if (!faces.length) return;
-        await Promise.all(faces.map((f) => { document.fonts.add(f); return f.load(); }));
+        const [ital, opsz, wght] = key.split(","), family = `Newsreader pin ${key.replace(/,/g, "-")}`;
+        const face = new FontFace(family, `url(assets/fonts/pin/newsreader-${ital}-${opsz}-${wght}.woff2)`, { style: ital === "1" ? "italic" : "normal", weight: wght });
+        document.fonts.add(face); await face.load();
         pins.set(key, family);
-      } catch (e) { /* no pinned face: the copy falls back to the page's own Newsreader */ }
+      } catch (e) { /* no cut for this size (text zoomed past the usual range): the copy uses the page's own Newsreader */ }
     }));
   }
   const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
