@@ -1,6 +1,6 @@
 /* =========================================================
    Research: the coverage map.
-   A sea chart of every plant, factory and site our reports discuss.
+   An old sea chart of every plant, factory and site our reports discuss.
    Picking a company zooms the chart to its sites; picking a pin opens
    a card with what that report says about the place.
    Loaded only on research.html; styles in coverage.css.
@@ -15,9 +15,9 @@
    ========================================================= */
 
 const COMPANIES = {
-  ceg: { name: "Constellation", report: "report-2026-10-ceg.html", ink: "#8ea2ff", view: { west: -91.5, east: -74.5, north: 43.6, south: 37.2 } },
-  fslr: { name: "First Solar", report: "report-2026-11-fslr.html", ink: "#f4c86a", view: { west: -112, east: 116, north: 50, south: 2 } },
-  ora: { name: "Ormat", report: "report-2026-11-ora.html", ink: "#ff8a65", view: { west: -124, east: -113, north: 41.6, south: 36.4 } },
+  ceg: { name: "Constellation", report: "report-2026-10-ceg.html", ink: "#2f35d6", view: { west: -91.5, east: -74.5, north: 43.6, south: 37.2 } },
+  fslr: { name: "First Solar", report: "report-2026-11-fslr.html", ink: "#9a6b00", view: { west: -112, east: 116, north: 50, south: 2 } },
+  ora: { name: "Ormat", report: "report-2026-11-ora.html", ink: "#b4472e", view: { west: -124, east: -113, north: 41.6, south: 36.4 } },
 };
 // The "All" view frames every pin.
 const ALL_VIEW = { west: -132, east: 182, north: 60, south: -46 };
@@ -65,6 +65,9 @@ const PLACES = [
 // Must match the projection used to draw assets/img/world-land.svg (equirectangular, cropped).
 const MAP = { width: 1000, height: 372.2, latTop: 78, latBottom: -56 };
 const FLY_MS = 760;
+// Narrower than this (in map units, about 70 degrees), the chart is a close-up: state lines,
+// the finer U.S. coast and the lakes show. Wider, they would only clutter the world view.
+const CLOSE_UP_WIDTH = 200;
 const EDGE_INSET = 18;
 
 const toMap = ({ lat, lon }) => ({
@@ -106,23 +109,55 @@ function svgEl(tag, attrs) {
   return node;
 }
 
+// Lines of latitude and longitude every 30 degrees, as on the trip map on the About page.
 function drawGraticule(group) {
-  for (let lon = -180; lon <= 180; lon += 10) {
+  for (let lon = -150; lon <= 150; lon += 30) {
     const { x } = toMap({ lat: 0, lon });
-    group.append(svgEl("line", { x1: x, x2: x, y1: -400, y2: MAP.height + 400, class: lon % 30 ? "minor" : "major" }));
+    group.append(svgEl("line", { x1: x, x2: x, y1: -400, y2: MAP.height + 400 }));
   }
-  for (let lat = -80; lat <= 80; lat += 10) {
+  for (let lat = -60; lat <= 60; lat += 30) {
     const { y } = toMap({ lat, lon: 0 });
-    group.append(svgEl("line", { x1: -400, x2: MAP.width + 400, y1: y, y2: y, class: lat === 0 ? "equator" : lat % 30 ? "minor" : "major" }));
+    group.append(svgEl("line", { x1: -400, x2: MAP.width + 400, y1: y, y2: y, class: lat === 0 ? "equator" : "" }));
   }
 }
 
-async function drawLand(group) {
+// Water lines: three thin rings stepping out from every coast, as engravers shaded the shallows.
+// Each ring is a wide blue stroke with a slightly narrower sea-coloured stroke over it, leaving
+// a hairline at that distance. Each level has its own group so later coasts don't paint over
+// earlier ones' rings out of order.
+const WATER_LINES = ["r3o", "r3i", "r2o", "r2i", "r1o", "r1i"];
+
+function setupWaterLines(halo) {
+  WATER_LINES.forEach((cls) => halo.append(svgEl("g", { class: cls })));
+}
+
+/** Draws `d` once per water-line level. */
+function addWaterLines(halo, d) {
+  WATER_LINES.forEach((cls) => halo.querySelector(`.${cls}`).append(svgEl("path", { d })));
+}
+
+/** Lakes cut from Natural Earth for the U.S. close-ups, so the Great Lakes read as water. */
+async function drawLakes(group) {
+  try {
+    const res = await fetch("assets/img/lakes.svg");
+    if (!res.ok) throw new Error(`lakes.svg: ${res.status}`);
+    const doc = new DOMParser().parseFromString(await res.text(), "image/svg+xml");
+    doc.querySelectorAll("path").forEach((p) => group.append(svgEl("path", { d: p.getAttribute("d") })));
+  } catch (err) {
+    console.warn("Coverage map: could not draw the lakes.", err);
+  }
+}
+
+async function drawLand(group, halo) {
   try {
     const res = await fetch("assets/img/world-land.svg");
     if (!res.ok) throw new Error(`world-land.svg: ${res.status}`);
     const doc = new DOMParser().parseFromString(await res.text(), "image/svg+xml");
-    doc.querySelectorAll("path").forEach((p) => group.append(svgEl("path", { d: p.getAttribute("d") })));
+    doc.querySelectorAll("path").forEach((p) => {
+      const d = p.getAttribute("d");
+      addWaterLines(halo, d);
+      group.append(svgEl("path", { d }));
+    });
   } catch (err) {
     // The pins still work over open sea; leave a trace of why the land is missing.
     console.warn("Coverage map: could not draw the land.", err);
@@ -144,26 +179,39 @@ function decodeArcs(topo) {
   });
 }
 
+const toPoints = (pts) => pts.map(([lon, lat]) => { const m = toMap({ lat, lon }); return `${m.x.toFixed(2)} ${m.y.toFixed(2)}`; });
+
 function ringPath(ring, arcs) {
   const points = [];
   ring.forEach((i) => {
     const arc = i < 0 ? [...arcs[~i]].reverse() : arcs[i];
     arc.forEach((pt, k) => { if (k > 0 || !points.length) points.push(pt); });
   });
-  return `M${points.map(([lon, lat]) => { const m = toMap({ lat, lon }); return `${m.x.toFixed(2)} ${m.y.toFixed(2)}`; }).join("L")}Z`;
+  return `M${toPoints(points).join("L")}Z`;
 }
 
-async function drawStates(group) {
+/**
+ * Draws the states: a cream fill each, then the lines between them dashed, then the coast and
+ * national border in solid ink with water lines. An arc used by two states is a border between
+ * them; an arc used by one is the edge of the country.
+ */
+async function drawStates(group, halo) {
   try {
     const res = await fetch(STATES_URL);
     if (!res.ok) throw new Error(`us-atlas: ${res.status}`);
     const topo = await res.json();
     const arcs = decodeArcs(topo);
+    const uses = new Map();
     topo.objects.states.geometries.forEach((g) => {
       const polygons = g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : [];
+      polygons.flat(2).forEach((i) => { const k = i < 0 ? ~i : i; uses.set(k, (uses.get(k) || 0) + 1); });
       const d = polygons.flatMap((rings) => rings.map((ring) => ringPath(ring, arcs))).join("");
-      if (d) group.append(svgEl("path", { d }));
+      if (d) group.append(svgEl("path", { d, class: "fill" }));
     });
+    const lines = (shared) => [...uses].filter(([, n]) => (n > 1) === shared).map(([k]) => `M${toPoints(arcs[k]).join("L")}`).join("");
+    const coast = lines(false);
+    addWaterLines(halo, coast); // the U.S. halo group, shown only in close-ups
+    group.append(svgEl("path", { d: lines(true), class: "border" }), svgEl("path", { d: coast, class: "coast" }));
   } catch (err) {
     console.warn("Coverage map: could not draw the U.S. states.", err);
   }
@@ -183,8 +231,13 @@ function setupCoverage() {
   const tabs = root.querySelector(".cov-tabs");
 
   drawGraticule(svg.querySelector(".cov-grid"));
-  drawLand(svg.querySelector(".cov-land"));
-  drawStates(svg.querySelector(".cov-states"));
+  const halo = svg.querySelector(".cov-halo");
+  const haloUs = svg.querySelector(".cov-halo-us");
+  setupWaterLines(halo);
+  setupWaterLines(haloUs);
+  drawLand(svg.querySelector(".cov-land"), halo);
+  drawStates(svg.querySelector(".cov-states"), haloUs);
+  drawLakes(svg.querySelector(".cov-lakes"));
 
   // Tabs: All plus one per company, each with its ink and site count.
   const tabFor = (key, label, count, ink) => {
@@ -245,6 +298,7 @@ function setupCoverage() {
 
   const setBox = (next) => {
     box = next;
+    root.classList.toggle("is-close", box.w < CLOSE_UP_WIDTH);
     svg.setAttribute("viewBox", `${box.x.toFixed(2)} ${box.y.toFixed(2)} ${box.w.toFixed(2)} ${box.h.toFixed(2)}`);
     placePins();
   };

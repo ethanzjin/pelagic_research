@@ -92,7 +92,7 @@ const FILLER_INKS = ["#e9e0cc", "#c9b48f", "#7d2f2a", "#2c3a5a", "#d8cdb4", "#1d
 
 const FLY_IN_MS = 460;
 const FLY_OUT_MS = 320;
-const DISC_BACK_MS = 200;
+const DISC_BACK_MS = 160;
 const EASE_OUT = "cubic-bezier(.22, 1, .36, 1)";
 
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -187,13 +187,25 @@ function tintSpines(root) {
   });
 }
 
-// Where a record starts its flight: a face-out cover from where it stands; a spine from a
-// square the height of the spine, as if the sleeve were being drawn out of the cubby.
-function originRect(button) {
-  const r = button.getBoundingClientRect();
-  if (!button.classList.contains("rec--spine")) return r;
-  const size = r.height * 0.9;
-  return new DOMRect(r.left + r.width / 2 - size / 2, r.top - r.height * 0.12, size, size);
+/**
+ * Where a record sits in the cabinet, exactly as drawn: its bottom-left corner, its size and its
+ * tilt, read from its layout box and its current transform (a lean, or the lift while hovered).
+ * The sleeve flies to and from this, so it leaves and lands without a jump.
+ * @param {HTMLElement} button
+ */
+function recordBox(button) {
+  const crate = button.offsetParent.getBoundingClientRect();
+  const t = getComputedStyle(button).transform;
+  const m = new DOMMatrixReadOnly(t === "none" ? undefined : t);
+  const w = button.offsetWidth;
+  const h = button.offsetHeight;
+  return {
+    left: crate.left + button.offsetLeft + m.e,
+    bottom: crate.top + button.offsetTop + h + m.f,
+    width: w * Math.hypot(m.a, m.b),
+    height: h * Math.hypot(m.c, m.d),
+    angle: (Math.atan2(m.b, m.a) * 180) / Math.PI,
+  };
 }
 
 const PLAYER_MARKUP = `
@@ -222,18 +234,18 @@ const PLAYER_MARKUP = `
   </div>`;
 
 /**
- * Moves `el` between the `from` box (its spot on the shelf) and where it sits in the player.
- * @param {HTMLElement} el
- * @param {DOMRect} from
+ * Moves the player's sleeve between its place in the player and a record in the cabinet. A spine
+ * is narrow, so the sleeve squeezes into it, as if turning edge-on to slide back into the row.
+ * @param {HTMLElement} el   the sleeve; its transform-origin is its bottom-left corner
+ * @param {{left:number,bottom:number,width:number,height:number,angle:number}} box   from recordBox()
  * @param {number} duration
- * @param {string} lean   the record's tilt on the shelf, e.g. "-2deg"
- * @param {boolean} back  true to fly from the player back to the shelf
+ * @param {boolean} back  true to fly from the player back to the cabinet
  */
-function fly(el, from, duration, lean, back = false) {
+function fly(el, box, duration, back = false) {
   const to = el.getBoundingClientRect();
-  if (!to.width || !from.width) return Promise.resolve();
-  const shelf = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}) rotate(${lean || "0deg"})`;
-  const frames = back ? [{ transform: "none" }, { transform: shelf }] : [{ transform: shelf }, { transform: "none" }];
+  if (!to.width || !box.width) return Promise.resolve();
+  const cabinet = `translate(${box.left - to.left}px, ${box.bottom - to.bottom}px) rotate(${box.angle}deg) scale(${box.width / to.width}, ${box.height / to.height})`;
+  const frames = back ? [{ transform: "none" }, { transform: cabinet }] : [{ transform: cabinet }, { transform: "none" }];
   return el.animate(frames, { duration, easing: EASE_OUT, fill: "both" }).finished.catch(() => {});
 }
 
@@ -304,18 +316,21 @@ function setupSongs() {
     status.textContent = "";
     fill.style.transform = "scaleX(0)";
     time.textContent = "0:00";
-    dialog.classList.remove("is-error", "is-playing", "is-disc-out");
+    dialog.classList.remove("is-error", "is-playing", "is-disc-out", "is-landed");
+    sleeve.getAnimations().forEach((a) => a.cancel());
 
     if (song.preview) { audio.src = song.preview; play(); } else { showError(); }
 
-    const from = originRect(button);
-    const lean = getComputedStyle(button).getPropertyValue("--lean").trim();
+    const from = recordBox(button);
     button.classList.add("is-out");
     dialog.showModal();
     toggle.focus();
-    if (reduceMotion()) { dialog.classList.add("is-disc-out"); return; }
-    fly(sleeve, from, FLY_IN_MS, lean).then(() => {
-      if (dialog.open && !closing) dialog.classList.add("is-disc-out");
+    if (reduceMotion()) { dialog.classList.add("is-landed", "is-disc-out"); return; }
+    // The disc stays hidden until the sleeve has landed, then slides out from behind it.
+    fly(sleeve, from, FLY_IN_MS).then(() => {
+      if (!dialog.open || closing) return;
+      dialog.classList.add("is-landed");
+      requestAnimationFrame(() => { if (dialog.open && !closing) dialog.classList.add("is-disc-out"); });
     });
   };
 
@@ -325,15 +340,17 @@ function setupSongs() {
     audio.pause();
     const button = source;
     if (!reduceMotion() && button) {
+      // The disc slides back into the sleeve and is hidden before the sleeve leaves, so it never
+      // shows on its own.
       const discWasOut = dialog.classList.contains("is-disc-out");
       dialog.classList.remove("is-disc-out");
       dialog.classList.add("is-closing");
       if (discWasOut) await wait(DISC_BACK_MS);
-      const lean = getComputedStyle(button).getPropertyValue("--lean").trim();
-      await fly(sleeve, originRect(button), FLY_OUT_MS, lean, true);
+      dialog.classList.remove("is-landed");
+      await fly(sleeve, recordBox(button), FLY_OUT_MS, true);
     }
     dialog.close();
-    dialog.classList.remove("is-closing", "is-playing");
+    dialog.classList.remove("is-closing", "is-playing", "is-landed", "is-disc-out");
     sleeve.getAnimations().forEach((a) => a.cancel());
     button?.classList.remove("is-out");
     button?.focus({ preventScroll: true });
