@@ -1,8 +1,9 @@
 /* Pelagic Research — the word under water (homepage opening screen)
    The dictionary entry is redrawn into a WebGL canvas and the real
    text is hidden visually (it stays in the page for screen readers, search and selection).
-   The pointer stirs a soft velocity field; the entry is sampled through it, so the letters
-   bend and wobble as the wake passes, then settle back pixel-exact. Blank cream otherwise. */
+   The pointer stirs a ripple tank that covers the whole opening screen: rings spread from its path, the
+   letters bend as they pass under them, and the ripples catch a little light and shade on the bare paper too.
+   When the water is still again the real text is back, pixel-exact. */
 (() => {
   const hero = document.querySelector(".entry-hero");
   const entry = hero && hero.querySelector(".entry");
@@ -94,59 +95,74 @@
   }
   const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
 
-  /* ---------- the water: a coarse velocity field on the CPU ---------- */
-  const CELL = 8, DISSIPATE = 0.962, SCALE = 5;      // SCALE: velocity → byte encoding
-  let gw = 0, gh = 0, vx, vy, tx, ty, flowBytes;
+  /* ---------- the water: a ripple tank on the CPU. Each cell holds the surface height; every step a cell takes the
+     average of its neighbours minus its own last height, so a touch spreads out as rings that cross the whole cover,
+     meet, and slowly die away. ---------- */
+  const CELL = 3, STEPS = 1, DAMP = 0.978;           // CELL in css px; one step a frame keeps the rings travelling slowly
+  const GRAD = 255 / 1.2;                            // slope → byte encoding (slopes up to ±0.6 per cell)
+  let gw = 0, gh = 0, cur, prev, soft, waveBytes, calm = 1, busy = 0;
   function sizeField() {
     gw = Math.ceil(W / CELL) + 2; gh = Math.ceil(H / CELL) + 2;
-    vx = new Float32Array(gw * gh); vy = new Float32Array(gw * gh);
-    tx = new Float32Array(gw * gh); ty = new Float32Array(gw * gh);
-    flowBytes = new Uint8Array(gw * gh * 4);
+    cur = new Float32Array(gw * gh); prev = new Float32Array(gw * gh); soft = new Float32Array(gw * gh);
+    waveBytes = new Uint8Array(gw * gh * 4);
   }
-  const sample = (a, x, y) => {
-    x = Math.max(0, Math.min(gw - 1.001, x)); y = Math.max(0, Math.min(gh - 1.001, y));
-    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * gw + x0;
-    return (a[i] * (1 - fx) + a[i + 1] * fx) * (1 - fy) + (a[i + gw] * (1 - fx) + a[i + gw + 1] * fx) * fy;
-  };
-  function stamp(px, py, dx, dy) {
-    const cx = px / CELL, cy = py / CELL, R = 7, s2 = 2 * 3.2 * 3.2;
-    for (let y = Math.max(0, Math.floor(cy - R)); y < Math.min(gh, Math.ceil(cy + R)); y++)
-      for (let x = Math.max(0, Math.floor(cx - R)); x < Math.min(gw, Math.ceil(cx + R)); x++) {
-        const w = Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / s2) * 0.35, i = y * gw + x;
-        vx[i] += dx * w; vy[i] += dy * w;
-        const m = Math.hypot(vx[i], vy[i]);
-        if (m > 12) { vx[i] *= 12 / m; vy[i] *= 12 / m; }   // a gentle current, never a torrent
+  // a soft dip pressed along a stroke, like a fingertip drawn through water: one continuous groove, so a drag leaves a
+  // single smooth wake rather than a chain of separate rings (a stroke with no length is a single round drop)
+  function press(x0, y0, x1, y1, amp, R) {
+    const ax = x0 / CELL, ay = y0 / CELL, bx = x1 / CELL, by = y1 / CELL, ex = bx - ax, ey = by - ay, len2 = ex * ex + ey * ey;
+    const xa = Math.max(1, Math.floor(Math.min(ax, bx) - R)), xb = Math.min(gw - 1, Math.ceil(Math.max(ax, bx) + R));
+    const ya = Math.max(1, Math.floor(Math.min(ay, by) - R)), yb = Math.min(gh - 1, Math.ceil(Math.max(ay, by) + R));
+    for (let y = ya; y < yb; y++)
+      for (let x = xa; x < xb; x++) {
+        const t = len2 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / len2)) : 0;
+        const d = Math.hypot(x - ax - ex * t, y - ay - ey * t) / R;
+        // pressed down to a depth rather than added on, so where strokes overlap (the joins, a second pass) the dip
+        // never doubles into a blob, and fast scribbling can't pile up into choppy water
+        if (d < 1) { const i = y * gw + x, h = -amp * 0.5 * (1 + Math.cos(Math.PI * d)); if (h < cur[i]) cur[i] = h; }
       }
   }
   function stepField() {
-    let peak = 0;
-    for (let y = 0; y < gh; y++)
-      for (let x = 0; x < gw; x++) {
-        const i = y * gw + x, bx = x - (vx[i] * 0.12) / CELL, by = y - (vy[i] * 0.12) / CELL;   // drift a little along the flow, so the wake lingers behind the pointer
-        tx[i] = sample(vx, bx, by) * DISSIPATE; ty[i] = sample(vy, bx, by) * DISSIPATE;
-        const m = Math.abs(tx[i]) + Math.abs(ty[i]); if (m > peak) peak = m;
-      }
-    [vx, tx] = [tx, vx]; [vy, ty] = [ty, vy];
-    for (let i = 0; i < gw * gh; i++) {
-      flowBytes[i * 4] = Math.max(0, Math.min(255, 128 + vx[i] * SCALE));
-      flowBytes[i * 4 + 1] = Math.max(0, Math.min(255, 128 + vy[i] * SCALE));
-      flowBytes[i * 4 + 3] = 255;
+    let peak = 0, sum = 0;
+    for (let s = 0; s < STEPS; s++) {
+      for (let y = 1; y < gh - 1; y++)
+        for (let x = 1, i = y * gw + 1; x < gw - 1; x++, i++) {
+          const n = ((cur[i - 1] + cur[i + 1] + cur[i - gw] + cur[i + gw]) * 0.5 - prev[i]) * DAMP;
+          prev[i] = n;
+          if (s === STEPS - 1) { const a = n < 0 ? -n : n; if (a > peak) peak = a; sum += a; }
+        }
+      [cur, prev] = [prev, cur];
     }
+    // a light blur each frame smooths away the finest ripples, which only ever read as grain, so the water keeps to soft swells
+    for (let y = 1; y < gh - 1; y++)
+      for (let x = 1, i = y * gw + 1; x < gw - 1; x++, i++)
+        soft[i] = cur[i] * 0.92 + (cur[i - 1] + cur[i + 1] + cur[i - gw] + cur[i + gw]) * 0.02;
+    [cur, soft] = [soft, cur];
+    // the slope of the surface is what bends the light: x slope in red, y slope in green
+    for (let y = 0; y < gh; y++)
+      for (let x = 0, i = y * gw; x < gw; x++, i++) {
+        const gx = x > 0 && x < gw - 1 ? (cur[i + 1] - cur[i - 1]) * 0.5 : 0;
+        const gy = y > 0 && y < gh - 1 ? (cur[i + gw] - cur[i - gw]) * 0.5 : 0;
+        waveBytes[i * 4] = Math.max(0, Math.min(255, 128 + gx * GRAD));
+        waveBytes[i * 4 + 1] = Math.max(0, Math.min(255, 128 + gy * GRAD));
+        waveBytes[i * 4 + 3] = 255;
+      }
+    busy = sum / (gw * gh);
     return peak;
   }
 
-  /* ---------- WebGL: sample the text through the flow ---------- */
+  /* ---------- WebGL: look at the page through the moving surface ---------- */
   const vs = `attribute vec2 p; varying vec2 uv; void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
   const fs = `precision highp float; varying vec2 uv;
-    uniform sampler2D text, flow; uniform vec2 res; uniform float t, scale;
+    uniform sampler2D text, wave; uniform vec2 res; uniform float grad;
     void main(){
-      vec2 f = (texture2D(flow, uv).rg - 128./255.) * (255./scale);       // px per frame
-      float s = length(f);
-      // bend along the flow, plus a small wobble so it shimmers like water, not a smear
-      vec2 wob = vec2(sin(uv.y*res.y*.05 + t*3.1), cos(uv.x*res.x*.045 + t*2.7)) * s * .75;
-      vec2 off = (f * 2.0 + wob) / res;
-      vec4 c = texture2D(text, uv - off);
-      gl_FragColor = c;                                                    // the water itself stays invisible: only what's under it bends
+      vec2 g = (texture2D(wave, uv).rg - 128./255.) * (255./grad);      // surface slope per cell
+      // what lies under the water is seen bent through it
+      vec4 ink = texture2D(text, uv - g * 11. / res);
+      // the ripples catch the light: slopes facing the light (from the upper left) brighten, the far sides darken
+      float l = dot(g, vec2(-.6, -.8)) * 2.6;
+      float lit = clamp(l, 0., 1.), shade = clamp(-l, 0., 1.);
+      vec4 sea = vec4(vec3(1.) * lit * .6, lit * .6) + vec4(vec3(.09, .2, .3) * shade * .26, shade * .26);
+      gl_FragColor = ink + sea * (1. - ink.a);                              // premultiplied: ink over the light on the water
     }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
@@ -159,10 +175,10 @@
   const tex = (unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-  const textTex = tex(0), flowTex = tex(1);
-  gl.uniform1i(gl.getUniformLocation(prog, "text"), 0); gl.uniform1i(gl.getUniformLocation(prog, "flow"), 1);
-  const uRes = gl.getUniformLocation(prog, "res"), uT = gl.getUniformLocation(prog, "t");
-  gl.uniform1f(gl.getUniformLocation(prog, "scale"), SCALE);
+  const textTex = tex(0), waveTex = tex(1);
+  gl.uniform1i(gl.getUniformLocation(prog, "text"), 0); gl.uniform1i(gl.getUniformLocation(prog, "wave"), 1);
+  const uRes = gl.getUniformLocation(prog, "res");
+  gl.uniform1f(gl.getUniformLocation(prog, "grad"), GRAD);
 
   function uploadText() {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textTex);
@@ -170,26 +186,29 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paper);
   }
   function uploadFlow() {
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, flowTex);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, waveTex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, flowBytes);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, waveBytes);
   }
-  function draw(time) {
+  function draw() {
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uRes, W, H); gl.uniform1f(uT, time / 1000);
+    gl.uniform2f(uRes, W / CELL, H / CELL);   // the offset is in cells, so it is the same at any screen size
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   /* ---------- loop: runs only while the water moves ---------- */
   let raf = 0, still = 0, pending = [];
-  function frame(time) {
-    for (const [x, y, dx, dy] of pending) stamp(x, y, dx, dy);
+  function frame() {
+    // the busier the water already is, the lighter the pointer presses, so scribbling can't churn it into a chop
+    for (const [x0, y0, x1, y1, amp, r] of pending) press(x0, y0, x1, y1, amp * calm, r);
     pending = [];
     const peak = stepField();
-    uploadFlow(); draw(time);
-    still = peak < 0.03 ? still + 1 : 0;
-    if (still > 30) { vx.fill(0); vy.fill(0); stepField(); uploadFlow(); draw(time); raf = 0; surface(); return; }
+    // how busy the water is overall (its mean height): an ordinary stroke stays under 0.006, a frantic scribble passes 0.02
+    calm = Math.max(0.15, Math.min(1, 1 - (busy - 0.006) / 0.016));
+    uploadFlow(); draw();
+    still = peak < 0.003 ? still + 1 : 0;
+    if (still > 20) { cur.fill(0); prev.fill(0); stepField(); uploadFlow(); draw(); raf = 0; surface(); return; }
     raf = requestAnimationFrame(frame);
   }
   // the copy stands in for the real text only while the water moves; at rest (and so on every load) the reader sees
@@ -199,24 +218,30 @@
   const surface = () => { entry.classList.remove("is-underwater"); canvas.style.visibility = "hidden"; };
   const wake = () => { if (!ready) return; if (!raf) { dive(); raf = requestAnimationFrame(frame); } };
 
+  // the pointer trails a wake: each move presses one groove from where it was to where it is, deeper the faster it goes
   let last = null;
   hero.addEventListener("pointermove", (e) => {
     const b = canvas.isConnected ? canvas.getBoundingClientRect() : hero.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     if (last) {
       const dx = x - last[0], dy = y - last[1], d = Math.hypot(dx, dy);
-      if (d > 0 && d < 220) {
-        const n = Math.max(1, Math.round(d / 10));
-        for (let k = 1; k <= n; k++) pending.push([last[0] + (dx * k) / n, last[1] + (dy * k) / n, dx / n * 0.9, dy / n * 0.9]);
+      if (d > 0 && d < 400) {
+        pending.push([last[0], last[1], x, y, Math.min(0.5, 0.3 + d * 0.004), 4.5]);
         wake();
       }
     }
     last = [x, y];
   });
   hero.addEventListener("pointerleave", () => { last = null; });
+  // a click lets a single drop fall where the pointer is
+  hero.addEventListener("pointerdown", (e) => {
+    const b = canvas.isConnected ? canvas.getBoundingClientRect() : hero.getBoundingClientRect();
+    const x = e.clientX - b.left, y = e.clientY - b.top;
+    pending.push([x, y, x, y, 1.4, 3]); wake();
+  });
 
   async function setup() {
     await withTimeout(pinFonts(), 3000);
-    drawText(); sizeField(); uploadText(); stepField(); uploadFlow(); draw(0);
+    drawText(); sizeField(); uploadText(); stepField(); uploadFlow(); draw();
   }
   // draw only once the fonts are in and the entry has finished its entrance, so the copy lands exactly on the text
   const settled = () => Promise.all(entry.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
