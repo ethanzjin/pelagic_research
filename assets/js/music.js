@@ -22,41 +22,73 @@
    Entries without a cover show a plain coloured sleeve.
    ========================================================= */
 
-// Which song sits where in the cabinet is set in CUBBIES below.
+// Songs are listed cubby by cubby, as they are filed in the cabinet (see CUBBIES below).
 const SONGS = [
+  // The Strokes, early
   { title: "Someday", artist: "The Strokes", album: "Is This It", cover: "assets/img/songs/is-this-it.jpg", spotify: "https://open.spotify.com/track/7hm4HTk9encxT0LYC0J6oI",
     preview: "https://p.scdn.co/mp3-preview/241189aa54503d502d3e06cf6996a87a27f73a81" },
+  { title: "Hard To Explain", artist: "The Strokes", album: "Is This It", cover: "assets/img/songs/is-this-it.jpg", spotify: "https://open.spotify.com/track/0OM9ri37LIbPc9hffwsyb1",
+    preview: "https://p.scdn.co/mp3-preview/71144fab351034d82cb1a2ef60fcd4f0f5d5979f" },
+  { title: "Automatic Stop", artist: "The Strokes", album: "Room On Fire", cover: "assets/img/songs/room-on-fire.jpg", spotify: "https://open.spotify.com/track/6DUKQUhWqUySYngLXLNwP2",
+    preview: "https://p.scdn.co/mp3-preview/20ec986627faca625d9bd12a55d76a427411be9b" },
+  { title: "Reptilia", artist: "The Strokes", album: "Room On Fire", cover: "assets/img/songs/room-on-fire.jpg", spotify: "https://open.spotify.com/track/57Xjny5yNzAcsxnusKmAfA",
+    preview: "https://p.scdn.co/mp3-preview/35521d82091e8c9a6a1cee80fb59dc2f6b5cb776" },
+  { title: "12:51", artist: "The Strokes", album: "Room On Fire", cover: "assets/img/songs/room-on-fire.jpg", spotify: "https://open.spotify.com/track/6Yu1OL8I0D4vjOzYdsXYGK",
+    preview: "https://p.scdn.co/mp3-preview/3d3777c25746192d5a81d3f8c9a7fba81a46071a" },
   { title: "You Only Live Once", artist: "The Strokes", album: "First Impressions of Earth", cover: "assets/img/songs/first-impressions-of-earth.jpg", spotify: "https://open.spotify.com/track/4fPBB44eDH71YohayI4eKV",
     preview: "https://p.scdn.co/mp3-preview/4e65165f1a88d641bec5f181ffb8ba4d516a9c39" },
+  { title: "Ize of the World", artist: "The Strokes", album: "First Impressions of Earth", cover: "assets/img/songs/first-impressions-of-earth.jpg", spotify: "https://open.spotify.com/track/1TbK5nWKIxZYIRVurMvkuR",
+    preview: "https://p.scdn.co/mp3-preview/d05e381c008edb011cc68b73d9c85e55d395cc98" },
+  // The Strokes, later, and Daft Punk with Julian Casablancas
+  { title: "Going to Babble On", artist: "The Strokes", album: "Reality Awaits", cover: "assets/img/songs/reality-awaits.jpg", spotify: "https://open.spotify.com/track/2nxsLJwW4eFDwl36fUQJWe",
+    preview: "https://p.scdn.co/mp3-preview/7d82e37ba9e7703ee79cd800ea6effcf5f029578" },
+  { title: "Lonely in the Future", artist: "The Strokes", album: "Reality Awaits", cover: "assets/img/songs/reality-awaits.jpg", spotify: "https://open.spotify.com/track/5gBMUQu2FVV1OYu92hbJjv",
+    preview: "https://p.scdn.co/mp3-preview/1d395ec617cd4f78b7271f180ef0e25c44b3d34e" },
+  { title: "Under Cover of Darkness", artist: "The Strokes", album: "Angles", cover: "assets/img/songs/angles.jpg", spotify: "https://open.spotify.com/track/6u0x5ad9ewHvs3z6u9Oe3c",
+    preview: "https://p.scdn.co/mp3-preview/392943fec90313dec65b40afa326c3c822984b1d" },
   { title: "Ode To The Mets", artist: "The Strokes", album: "The New Abnormal", cover: "assets/img/songs/the-new-abnormal.jpg", spotify: "https://open.spotify.com/track/1BLOVHYYlH4JUHQGcpt75R",
     preview: "https://p.scdn.co/mp3-preview/2d3fa8428d3dff3cfff3c2349194cfd560075a8a" },
+  { title: "Selfless", artist: "The Strokes", album: "The New Abnormal", cover: "assets/img/songs/the-new-abnormal.jpg", spotify: "https://open.spotify.com/track/2t0wwvR15fc3K1ey8OiOaN",
+    preview: "https://p.scdn.co/mp3-preview/4d9ef2f5c4f6aab389563bae3d4baa575e2c004f" },
+  { title: "Why Are Sundays So Depressing", artist: "The Strokes", album: "The New Abnormal", cover: "assets/img/songs/the-new-abnormal.jpg", spotify: "https://open.spotify.com/track/1aOxOpH4AkGAd8OMrKjyNY",
+    preview: "https://p.scdn.co/mp3-preview/f823247966e2a28098852bed02c72a4fcbf1776a" },
+  { title: "Instant Crush", artist: "Daft Punk & Julian Casablancas", album: "Random Access Memories", cover: "assets/img/songs/random-access-memories.jpg", spotify: "https://open.spotify.com/track/2cGxRwrMyEAp8dEbuZaVv6",
+    preview: "https://p.scdn.co/mp3-preview/a52d000457fc91fdb18bfaa1f690c82bf7b1a036" },
+  // Arctic Monkeys, the Last Shadow Puppets and the rest
+  { title: "No. 1 Party Anthem", artist: "Arctic Monkeys", album: "AM", cover: "assets/img/songs/am.jpg", spotify: "https://open.spotify.com/track/5TTGoX70AFrTvuEtqHK37S",
+    preview: "https://p.scdn.co/mp3-preview/ba38bc9842d486d94889a7803367737dc011db7f" },
+  { title: "A Certain Romance", artist: "Arctic Monkeys", album: "Whatever People Say I Am, That's What I'm Not", cover: "assets/img/songs/whatever-people-say-i-am.jpg", spotify: "https://open.spotify.com/track/0eDQj41kzBhMKQIkTt6OJR",
+    preview: "https://p.scdn.co/mp3-preview/f41b31b8c484bdae6b230721c1ee5a0917427b16" },
   { title: "Fluorescent Adolescent", artist: "Arctic Monkeys", album: "Favourite Worst Nightmare", cover: "assets/img/songs/favourite-worst-nightmare.jpg", spotify: "https://open.spotify.com/track/7e8utCy2JlSB8dRHKi49xM",
     preview: "https://p.scdn.co/mp3-preview/5d554321da6089f449862bf515d63fe3f80829f9" },
   { title: "Love is a Laserquest", artist: "Arctic Monkeys", album: "Suck It and See", cover: "assets/img/songs/suck-it-and-see.jpg", spotify: "https://open.spotify.com/track/7wsEZh68qX7jY0dziXMb0H",
     preview: "https://p.scdn.co/mp3-preview/72d43d88ed129ddebe431e9cbcc8e4031670ecaf" },
-  { title: "Hard To Explain", artist: "The Strokes", album: "Is This It", cover: "assets/img/songs/is-this-it.jpg", spotify: "https://open.spotify.com/track/0OM9ri37LIbPc9hffwsyb1",
-    preview: "https://p.scdn.co/mp3-preview/71144fab351034d82cb1a2ef60fcd4f0f5d5979f" },
-  { title: "Under Cover of Darkness", artist: "The Strokes", album: "Angles", cover: "assets/img/songs/angles.jpg", spotify: "https://open.spotify.com/track/6u0x5ad9ewHvs3z6u9Oe3c",
-    preview: "https://p.scdn.co/mp3-preview/392943fec90313dec65b40afa326c3c822984b1d" },
-  { title: "Selfless", artist: "The Strokes", album: "The New Abnormal", cover: "assets/img/songs/the-new-abnormal.jpg", spotify: "https://open.spotify.com/track/2t0wwvR15fc3K1ey8OiOaN",
-    preview: "https://p.scdn.co/mp3-preview/4d9ef2f5c4f6aab389563bae3d4baa575e2c004f" },
+  { title: "Four Out of Five", artist: "Arctic Monkeys", album: "Tranquility Base Hotel & Casino", cover: "assets/img/songs/tranquility-base-hotel-and-casino.jpg", spotify: "https://open.spotify.com/track/5Z5nbOXhsSbySVC7WUc6y9",
+    preview: "https://p.scdn.co/mp3-preview/348a41ef2691c8bb9ea847895fe0258a845a90b6" },
+  { title: "The Element of Surprise", artist: "The Last Shadow Puppets", album: "Everything You've Come to Expect", cover: "assets/img/songs/everything-youve-come-to-expect.jpg", spotify: "https://open.spotify.com/track/1JuflrFpkx9mhDwZ08Txx7",
+    preview: "https://p.scdn.co/mp3-preview/06ae78acc7901c35b4b4d77b99ae669e3ea51343" },
+  { title: "Sweet Dreams, TN", artist: "The Last Shadow Puppets", album: "Everything You've Come to Expect (Deluxe)", cover: "assets/img/songs/everything-youve-come-to-expect.jpg", spotify: "https://open.spotify.com/track/1W0OCrMsRP1SLTEdw3JwEz",
+    preview: "https://p.scdn.co/mp3-preview/ec9e1e339ee58f8b79dd1f1dd18a122179d142b2" },
+  { title: "Wurli", artist: "Dominic Fike", album: "What Could Possibly Go Wrong", cover: "assets/img/songs/what-could-possibly-go-wrong.jpg", spotify: "https://open.spotify.com/track/5MSshyHGM9ajWSEoBcR0jv",
+    preview: "https://p.scdn.co/mp3-preview/667167471bd028643da0a5bf3f791c3f3c86a6da" },
+  { title: "Ghost Town", artist: "Kanye West & PARTYNEXTDOOR", album: "ye", cover: "assets/img/songs/ye.jpg", spotify: "https://open.spotify.com/track/7vgTNTaEz3CsBZ1N4YQalM",
+    preview: "https://p.scdn.co/mp3-preview/b01411c77500efa3830f69a04a0026d5cb01f3e7" },
 ];
 
 // Each record's centre label takes one of the site's inks, in turn.
 const RECORD_INKS = ["var(--rec-pen)", "var(--rec-sell)", "var(--rec-accumulate)", "var(--rec-hold)"];
 const SHELF_HINT = ""; // the caption stays blank until a record is pointed at
 
-// The cabinet has three cubbies. In each, one song faces out at the front and the others are
-// filed spine-out among other records. Numbers are positions in SONGS; `at` is where each
-// spine sits among the other records' spines.
+// The cabinet has three cubbies. In each, one song faces out at the front and the rest are filed
+// spine-out beside it. Numbers are positions in SONGS; `fillers` are the places, counted in
+// spines, where another (decorative) record sits between the songs.
 const CUBBIES = [
-  { face: 0, spines: [1, 2], at: [2, 6] },
-  { face: 3, spines: [5, 6], at: [3, 7] },
-  { face: 4, spines: [7], at: [4] },
+  { face: 0, spines: [1, 2, 3, 4, 5, 6], fillers: [0, 3] },
+  { face: 7, spines: [8, 9, 10, 11, 12, 13], fillers: [0, 3] },
+  { face: 14, spines: [15, 16, 17, 18, 19, 20, 21, 22], fillers: [0] },
 ];
-// Spines of other records that fill out each cubby: decoration only, not songs.
+// Spines of other records tucked between the songs: decoration only, not songs.
 const FILLER_INKS = ["#e9e0cc", "#c9b48f", "#7d2f2a", "#2c3a5a", "#d8cdb4", "#1d1f24", "#a7553a", "#e2d6bd", "#5b6b5a", "#b9a27a"];
-const FILLERS_PER_CUBBY = [9, 8, 9];
 
 const FLY_IN_MS = 460;
 const FLY_OUT_MS = 320;
@@ -92,14 +124,13 @@ function recordLabel(song) {
   return `Play ${escapeText(song.title)} by ${escapeText(song.artist)}`;
 }
 
-function cubbyMarkup({ face, spines, at }, c) {
-  const items = Array.from({ length: FILLERS_PER_CUBBY[c] }, (_, k) => fillerMarkup(c, k));
-  spines.forEach((i, n) => {
+function cubbyMarkup({ face, spines, fillers }, c) {
+  const items = spines.map((i) => {
     const song = SONGS[i];
-    const spine = `<button type="button" class="rec rec--spine" data-index="${i}" aria-haspopup="dialog" aria-label="${recordLabel(song)}">` +
+    return `<button type="button" class="rec rec--spine" data-index="${i}" aria-haspopup="dialog" aria-label="${recordLabel(song)}">` +
       `<span class="rec-spine-text" aria-hidden="true">${escapeText(song.title)}</span></button>`;
-    items.splice(at[n] + n, 0, spine);
   });
+  [...fillers].sort((x, y) => y - x).forEach((at, k) => items.splice(at, 0, fillerMarkup(c, k), fillerMarkup(c, k + 5)));
   const song = SONGS[face];
   const front = `<button type="button" class="rec rec--face" data-index="${face}" aria-haspopup="dialog" aria-label="${recordLabel(song)}">` +
     `${coverMarkup(song, "rec-cover")}</button>`;

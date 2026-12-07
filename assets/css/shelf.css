@@ -53,7 +53,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 240, 210, .5), inset 0 -2px 0 rgba(80, 40, 10, .35), 0 10px 24px -14px rgba(60, 30, 5, .6);
 }
 .cubby {
-  position: relative; aspect-ratio: 1.45; overflow: hidden; border-radius: 1px;
+  position: relative; aspect-ratio: 1.75; overflow: hidden; border-radius: 1px;
   background: linear-gradient(180deg, #5d3618, var(--cubby));
   box-shadow: inset 0 12px 16px -8px rgba(0, 0, 0, .6), inset 10px 0 14px -10px rgba(0, 0, 0, .55), inset -10px 0 14px -10px rgba(0, 0, 0, .55);
 }
@@ -61,12 +61,13 @@
 
 /* Other records' spines, and the songs' spines among them. */
 .rec-filler {
-  flex: none; width: var(--sw); height: calc(100% - var(--dh, 0px)); border-radius: 1px 1px 0 0; background: var(--ink);
+  flex: 0 1 auto; min-width: 3px; width: var(--sw); height: calc(100% - var(--dh, 0px)); border-radius: 1px 1px 0 0; background: var(--ink);
   box-shadow: inset -1px 0 0 rgba(0, 0, 0, .28), inset 1px 0 0 rgba(255, 255, 255, .16);
 }
 .rec { flex: none; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
+/* A full cubby squeezes its spines a little rather than pushing the front cover out. */
 .rec--spine {
-  position: relative; width: calc(var(--cab-w) * .016); min-width: 11px; height: 100%; overflow: hidden;
+  flex: 0 1 auto; position: relative; width: calc(var(--cab-w) * .0135); min-width: 11px; height: 100%; overflow: hidden;
   border-radius: 1px 1px 0 0; background: var(--ink, #8a8f9c); color: var(--spine-text, #fdfcf9);
   box-shadow: inset -1px 0 0 rgba(0, 0, 0, .3), inset 1px 0 0 rgba(255, 255, 255, .28);
   transition: transform 200ms var(--shelf-ease);
@@ -76,11 +77,11 @@
   max-height: calc(100% - 14px); overflow: hidden; text-overflow: ellipsis;
   font-family: var(--mono); font-size: 8px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1;
 }
-/* The cover facing out at the front of each cubby, leaning back on the records beside it. */
+/* The cover facing out at the front of each cubby, leaning against the cubby wall so the spines beside it stay readable. */
 .rec--face {
-  --lean: -3deg;
+  --lean: 2.5deg; flex: none;
   position: relative; z-index: 1; height: 100%; aspect-ratio: 1; margin-left: auto;
-  transform-origin: 100% 100%; transform: rotate(var(--lean));
+  transform-origin: 0 100%; transform: rotate(var(--lean));
   transition: transform 220ms var(--shelf-ease);
 }
 .rec-cover { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 1px; background: var(--record-ink, #2f35d6);
@@ -115,7 +116,7 @@
 @container (max-width: 620px) {
   .shelf-scroll { overflow-x: auto; padding: 4px 16px 4px; margin: 0 -16px; scrollbar-width: none; }
   .shelf-scroll::-webkit-scrollbar { display: none; }
-  .cabinet { --cab-w: 640px; }
+  .cabinet { --cab-w: 780px; }
 }
 
 /* ---------- The player ---------- */
