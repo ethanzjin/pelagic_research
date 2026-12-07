@@ -282,29 +282,27 @@ html:has(.nav.open) { overflow: hidden; }
 @media (max-width: 899.98px) {
 .p-research .tabs { gap: 20px; overflow-x: auto; }
 }
-.p-about .intro-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-.p-about .portrait-old { width: 100%; }
-.p-about .portrait-old .polaroid { transform: rotate(-2deg); max-width: none; }
-.p-about .intro .big-serif { font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.36; color: var(--ink); text-wrap: pretty; }
-.p-about .intro .pelagic { margin-top: 20px; font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink-soft); }
-.p-about .facts { margin: clamp(48px, 6vw, 72px) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
-/* two rows of three: name, location and class above; studies, research and interests below */
-.p-about .facts div:nth-child(4) { padding-left: 0; border-left: 0; }
-.p-about .facts div:nth-child(n+4) { border-top: 1px solid var(--hair); }
-/* Studies lists one subject per line, so the three sit evenly instead of breaking mid-phrase */
-.p-about .fact-studies dd span { display: block; }
-.p-about .facts div { padding: 18px 20px 20px 0; }
-.p-about .facts div + div { padding-left: 20px; border-left: 1px solid var(--hair); }
-.p-about .facts dt { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.p-about .facts dd { margin: 8px 0 0; font-family: var(--serif); font-size: 1.1rem; line-height: 1.35; color: var(--ink); text-wrap: balance; }
-/* the facts lead straight into the story, so the intro keeps a shorter foot than other blocks */
-.p-about .intro { padding-bottom: clamp(32px, 4vw, 56px); }
-/* the story as a ledger: a numbered label in the margin, the paragraph beside it */
-.p-about .story-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 80px); padding: 32px 0 36px; border-top: 1px solid var(--hair); }
+/* the intro: an "at a glance" card on the left (photo and the basic facts), held in view while the reader goes down the
+   right column, which has the introduction and then the three parts of the story, each heading over its paragraph */
+.p-about .profile { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: clamp(48px, 6vw, 88px); align-items: start; }
+.p-about .id-card { position: sticky; top: calc(var(--nav-h) + 32px); background: #fffdf7; border: 1px solid var(--ink); box-shadow: 7px 7px 0 -1px #fff, 7px 7px 0 0 #e3ded2; }
+.p-about .id-band { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--ink);
+  font-size: .66rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+.p-about .id-band img { width: auto; height: 18px; }
+.p-about .id-body { padding: 16px; }
+.p-about .id-photo { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.p-about .id-facts { margin: 14px 0 0; }
+.p-about .id-facts div { padding: 10px 0; border-top: 1px solid var(--hair); }
+.p-about .id-facts dt { font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.p-about .id-facts dd { margin: 3px 0 0; font-family: var(--serif); font-size: 1.02rem; line-height: 1.35; color: var(--ink); }
+.p-about .id-facts dd span { display: block; }
+.p-about .intro .big-serif { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.36; color: var(--ink); text-wrap: pretty; }
+.p-about .story { margin-top: clamp(40px, 5vw, 56px); }
+.p-about .story-row { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 32px; padding: 24px 0 28px; border-top: 1px solid var(--hair); }
 .p-about .story-row:first-child { border-top-color: var(--ink); }
-.p-about .story-label { display: flex; align-items: baseline; gap: 14px; margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.55rem; line-height: 1.2; letter-spacing: 0; color: var(--ink); }
-.p-about .story-num { min-width: 1.6em; font-style: italic; font-size: 1.05rem; color: var(--pen); }
-.p-about .story-row .prose { max-width: 40em; font-size: 1.06rem; line-height: 1.75; }
+.p-about .story-label { display: flex; align-items: baseline; gap: 12px; margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.4rem; line-height: 1.2; letter-spacing: 0; color: var(--ink); }
+.p-about .story-num { min-width: 1.5em; font-style: italic; font-size: 1rem; color: var(--pen); }
+.p-about .story-row .prose { margin: 0; font-size: 1.04rem; line-height: 1.7; }
 .p-about .logbook-old { margin-top: 40px; }
 .p-about .sub-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-top: 40px; padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
 .p-about .sub-head h3 { font-size: 1.6rem; }
@@ -312,12 +310,13 @@ html:has(.nav.open) { overflow: hidden; }
 .p-about .trips-old + .sub-head { margin-top: 64px; }
 .p-about .hint { color: var(--muted); font-size: .92rem; }
 @media (max-width: 899.98px) {
-.p-about .intro-grid { grid-template-columns: minmax(0, 1fr); }
-.p-about .portrait-old { width: min(100%, 260px); }
-.p-about .story-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0 28px; }
-.p-about .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.p-about .facts div, .p-about .facts div + div { padding: 16px 16px 16px 0; border-left: 0; border-top: 1px solid var(--hair); }
-.p-about .facts div:first-child, .p-about .facts div:nth-child(2) { border-top: 0; }
+/* phones and narrow tablets: the card comes first, photo beside the facts, then the introduction and the story */
+.p-about .profile { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.p-about .id-card { position: static; max-width: 560px; }
+.p-about .id-body { display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.p-about .id-facts { margin: 0; }
+.p-about .id-facts div:first-child { padding-top: 0; border-top: 0; }
+.p-about .story-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 22px 0 26px; }
 }
 .p-method .ratings-old { margin-top: 36px; }
 .p-method .ratings-old .stamp { transform: none; }
