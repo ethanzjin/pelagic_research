@@ -98,7 +98,7 @@
   /* ---------- the water: a ripple tank on the CPU. Each cell holds the surface height; every step a cell takes the
      average of its neighbours minus its own last height, so a touch spreads out as rings that cross the whole cover,
      meet, and slowly die away. ---------- */
-  const CELL = 3, STEPS = 2, DAMP = 0.986;           // CELL in css px; two steps a frame sets how fast the rings travel
+  const CELL = 3, STEPS = 1, DAMP = 0.979;           // CELL in css px; one step a frame keeps the rings travelling slowly
   const GRAD = 255 / 1.2;                            // slope → byte encoding (slopes up to ±0.6 per cell)
   let gw = 0, gh = 0, cur, prev, waveBytes;
   function sizeField() {
@@ -145,11 +145,11 @@
     void main(){
       vec2 g = (texture2D(wave, uv).rg - 128./255.) * (255./grad);      // surface slope per cell
       // what lies under the water is seen bent through it
-      vec4 ink = texture2D(text, uv - g * 16. / res);
+      vec4 ink = texture2D(text, uv - g * 11. / res);
       // the ripples catch the light: slopes facing the light (from the upper left) brighten, the far sides darken
-      float l = dot(g, vec2(-.6, -.8)) * 4.;
+      float l = dot(g, vec2(-.6, -.8)) * 2.6;
       float lit = clamp(l, 0., 1.), shade = clamp(-l, 0., 1.);
-      vec4 sea = vec4(vec3(1.) * lit * .85, lit * .85) + vec4(vec3(.09, .2, .3) * shade * .42, shade * .42);
+      vec4 sea = vec4(vec3(1.) * lit * .6, lit * .6) + vec4(vec3(.09, .2, .3) * shade * .26, shade * .26);
       gl_FragColor = ink + sea * (1. - ink.a);                              // premultiplied: ink over the light on the water
     }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -192,7 +192,7 @@
     pending = [];
     const peak = stepField();
     uploadFlow(); draw();
-    still = peak < 0.004 ? still + 1 : 0;
+    still = peak < 0.003 ? still + 1 : 0;
     if (still > 20) { cur.fill(0); prev.fill(0); stepField(); uploadFlow(); draw(); raf = 0; surface(); return; }
     raf = requestAnimationFrame(frame);
   }
@@ -210,7 +210,7 @@
     if (last) {
       const dx = x - last[0], dy = y - last[1], d = Math.hypot(dx, dy);
       if (d > 0 && d < 260) {
-        const n = Math.max(1, Math.round(d / 12)), amp = Math.min(1.4, 0.25 + d * 0.025) / Math.sqrt(n);
+        const n = Math.max(1, Math.round(d / 12)), amp = Math.min(0.75, 0.18 + d * 0.012) / Math.sqrt(n);
         for (let k = 1; k <= n; k++) pending.push([last[0] + (dx * k) / n, last[1] + (dy * k) / n, amp]);
         wake();
       }
@@ -221,7 +221,7 @@
   // a click lets a single drop fall where the pointer is
   hero.addEventListener("pointerdown", (e) => {
     const b = canvas.isConnected ? canvas.getBoundingClientRect() : hero.getBoundingClientRect();
-    pending.push([e.clientX - b.left, e.clientY - b.top, 2.4]); wake();
+    pending.push([e.clientX - b.left, e.clientY - b.top, 1.4]); wake();
   });
 
   async function setup() {
