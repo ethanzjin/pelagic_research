@@ -1,10 +1,11 @@
 /* =========================================================
    About me: favorite songs, as a shelf of records.
-   The records lean on a ledge. Clicking one lifts it off the shelf
-   into a player: the sleeve flies up from its spot, the disc slides
-   out and spins, and the song's official 30-second Spotify preview
-   plays. Closing slides the disc back in and returns the record to
-   its gap on the shelf. Nothing ever plays on its own.
+   A record cabinet seen from the front: three cubbies of records
+   filed spine-out, one cover facing out in each, a turntable and
+   speakers on top. Clicking a record pulls it out into a player: the
+   sleeve flies up, the disc slides out and spins, and the song's
+   official 30-second Spotify preview plays. Closing slides the disc
+   back and files the record where it was. Nothing plays on its own.
    The audio is started inside the click itself, which is what phones
    require; it streams from Spotify's preview server, so the site never
    hosts song files. Loaded only on about-me.html; styles in shelf.css.
@@ -21,7 +22,7 @@
    Entries without a cover show a plain coloured sleeve.
    ========================================================= */
 
-// Songs from the same album sit apart so matching covers never lean on each other.
+// Which song sits where in the cabinet is set in CUBBIES below.
 const SONGS = [
   { title: "Someday", artist: "The Strokes", album: "Is This It", cover: "assets/img/songs/is-this-it.jpg", spotify: "https://open.spotify.com/track/7hm4HTk9encxT0LYC0J6oI",
     preview: "https://p.scdn.co/mp3-preview/241189aa54503d502d3e06cf6996a87a27f73a81" },
@@ -41,10 +42,21 @@ const SONGS = [
     preview: "https://p.scdn.co/mp3-preview/4d9ef2f5c4f6aab389563bae3d4baa575e2c004f" },
 ];
 
-// Each record's centre label takes one of the site's inks, in turn; the lean is how it rests on the ledge.
+// Each record's centre label takes one of the site's inks, in turn.
 const RECORD_INKS = ["var(--rec-pen)", "var(--rec-sell)", "var(--rec-accumulate)", "var(--rec-hold)"];
-const RECORD_LEANS = [-2, 1.5, -1, 2.5, -2.5, 1, -1.5, 2];
 const SHELF_HINT = ""; // the caption stays blank until a record is pointed at
+
+// The cabinet has three cubbies. In each, one song faces out at the front and the others are
+// filed spine-out among other records. Numbers are positions in SONGS; `at` is where each
+// spine sits among the other records' spines.
+const CUBBIES = [
+  { face: 0, spines: [1, 2], at: [2, 6] },
+  { face: 3, spines: [5, 6], at: [3, 7] },
+  { face: 4, spines: [7], at: [4] },
+];
+// Spines of other records that fill out each cubby: decoration only, not songs.
+const FILLER_INKS = ["#e9e0cc", "#c9b48f", "#7d2f2a", "#2c3a5a", "#d8cdb4", "#1d1f24", "#a7553a", "#e2d6bd", "#5b6b5a", "#b9a27a"];
+const FILLERS_PER_CUBBY = [9, 8, 9];
 
 const FLY_IN_MS = 460;
 const FLY_OUT_MS = 320;
@@ -69,12 +81,88 @@ function coverMarkup(song, className) {
   return `<span class="${className} is-blank"></span>`;
 }
 
-function shelfItemMarkup(song, i) {
+function fillerMarkup(cubby, k) {
+  const ink = FILLER_INKS[(cubby * 7 + k * 3) % FILLER_INKS.length];
+  const width = 5 + ((cubby * 5 + k * 7) % 4);
+  const short = (cubby + k * 5) % 6 === 0 ? 3 : 0; // the odd sleeve sits a little lower
+  return `<span class="rec-filler" style="--ink: ${ink}; --sw: ${width}px; --dh: ${short}px" aria-hidden="true"></span>`;
+}
+
+function recordLabel(song) {
+  return `Play ${escapeText(song.title)} by ${escapeText(song.artist)}`;
+}
+
+function cubbyMarkup({ face, spines, at }, c) {
+  const items = Array.from({ length: FILLERS_PER_CUBBY[c] }, (_, k) => fillerMarkup(c, k));
+  spines.forEach((i, n) => {
+    const song = SONGS[i];
+    const spine = `<button type="button" class="rec rec--spine" data-index="${i}" aria-haspopup="dialog" aria-label="${recordLabel(song)}">` +
+      `<span class="rec-spine-text" aria-hidden="true">${escapeText(song.title)}</span></button>`;
+    items.splice(at[n] + n, 0, spine);
+  });
+  const song = SONGS[face];
+  const front = `<button type="button" class="rec rec--face" data-index="${face}" aria-haspopup="dialog" aria-label="${recordLabel(song)}">` +
+    `${coverMarkup(song, "rec-cover")}</button>`;
+  return `<div class="cubby"><div class="crate">${items.join("")}${front}</div></div>`;
+}
+
+const SPEAKER_SVG = `
+  <svg class="cab-speaker" viewBox="0 0 70 92" aria-hidden="true">
+    <rect x="1" y="1" width="68" height="90" rx="4" class="spk-box"/>
+    <circle cx="35" cy="24" r="8" class="spk-ring"/><circle cx="35" cy="24" r="3.5" class="spk-cone"/>
+    <g class="woofer"><circle cx="35" cy="60" r="21" class="spk-ring"/><circle cx="35" cy="60" r="15" class="spk-cone"/><circle cx="35" cy="60" r="5" class="spk-cap"/></g>
+  </svg>`;
+
+const TURNTABLE_SVG = `
+  <svg class="cab-turntable" viewBox="0 0 280 52" aria-hidden="true">
+    <rect x="24" y="15" width="168" height="5" rx="1.5" class="tt-platter"/>
+    <rect x="30" y="11" width="156" height="4" rx="1" class="tt-disc"/>
+    <path d="M238 6v14M238 8 196 13l-6 1" class="tt-arm"/><rect x="232" y="4" width="12" height="7" rx="2" class="tt-weight"/>
+    <rect x="2" y="20" width="276" height="22" rx="3" class="tt-plinth"/>
+    <rect x="2" y="20" width="276" height="4" rx="2" class="tt-edge"/>
+    <circle cx="22" cy="31" r="3" class="tt-knob"/><rect x="34" y="29.5" width="18" height="3" rx="1.5" class="tt-knob"/>
+    <rect x="16" y="42" width="16" height="6" rx="1.5" class="tt-foot"/><rect x="248" y="42" width="16" height="6" rx="1.5" class="tt-foot"/>
+  </svg>`;
+
+const LEG_SVG = `<svg class="cab-leg" viewBox="0 0 40 84" aria-hidden="true"><path d="M5 0 18.6 80.5q1.4 3 2.8 0L35 0"/></svg>`;
+
+function cabinetMarkup() {
   return `
-    <li class="shelf-item" style="--lean: ${RECORD_LEANS[i % RECORD_LEANS.length]}deg; --record-ink: ${RECORD_INKS[i % RECORD_INKS.length]}">
-      <button type="button" class="shelf-record" data-index="${i}" aria-haspopup="dialog"
-        aria-label="Play ${escapeText(song.title)} by ${escapeText(song.artist)}">${coverMarkup(song, "shelf-cover")}</button>
-    </li>`;
+    <div class="cab-top" aria-hidden="true">${SPEAKER_SVG}${TURNTABLE_SVG}${SPEAKER_SVG}</div>
+    <div class="cab-body">${CUBBIES.map(cubbyMarkup).join("")}</div>
+    <div class="cab-legs" aria-hidden="true">${LEG_SVG}${LEG_SVG}</div>`;
+}
+
+// A spine takes the colour of its album cover: the cover drawn down to a single pixel.
+function tintSpines(root) {
+  root.querySelectorAll(".rec--spine").forEach((spine) => {
+    const song = SONGS[Number(spine.dataset.index)];
+    if (!song.cover) return;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = c.height = 1;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, 1, 1);
+        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+        spine.style.setProperty("--ink", `rgb(${r} ${g} ${b})`);
+        spine.style.setProperty("--spine-text", 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#16181d" : "#fdfcf9");
+      } catch (err) {
+        console.warn("Record shelf: could not read a cover's colour.", err);
+      }
+    };
+    img.src = song.cover;
+  });
+}
+
+// Where a record starts its flight: a face-out cover from where it stands; a spine from a
+// square the height of the spine, as if the sleeve were being drawn out of the cubby.
+function originRect(button) {
+  const r = button.getBoundingClientRect();
+  if (!button.classList.contains("rec--spine")) return r;
+  const size = r.height * 0.9;
+  return new DOMRect(r.left + r.width / 2 - size / 2, r.top - r.height * 0.12, size, size);
 }
 
 const PLAYER_MARKUP = `
@@ -122,7 +210,8 @@ function setupSongs() {
   const list = document.querySelector("[data-songs]");
   if (!list) return;
   const caption = document.querySelector("[data-shelf-caption]");
-  list.innerHTML = SONGS.map(shelfItemMarkup).join("");
+  list.innerHTML = cabinetMarkup();
+  tintSpines(list);
   if (caption) caption.textContent = SHELF_HINT;
 
   const dialog = document.createElement("dialog");
@@ -147,6 +236,7 @@ function setupSongs() {
 
   const setPlaying = (on) => {
     dialog.classList.toggle("is-playing", on);
+    list.classList.toggle("is-playing", on);
     toggle.setAttribute("aria-label", on ? "Pause" : "Play");
   };
   const showError = () => {
@@ -172,7 +262,6 @@ function setupSongs() {
   const open = (button) => {
     const i = Number(button.dataset.index);
     const song = SONGS[i];
-    const item = button.closest(".shelf-item");
     source = button;
 
     dialog.style.setProperty("--record-ink", RECORD_INKS[i % RECORD_INKS.length]);
@@ -188,12 +277,13 @@ function setupSongs() {
 
     if (song.preview) { audio.src = song.preview; play(); } else { showError(); }
 
-    const from = button.getBoundingClientRect();
-    item.classList.add("is-out");
+    const from = originRect(button);
+    const lean = getComputedStyle(button).getPropertyValue("--lean").trim();
+    button.classList.add("is-out");
     dialog.showModal();
     toggle.focus();
     if (reduceMotion()) { dialog.classList.add("is-disc-out"); return; }
-    fly(sleeve, from, FLY_IN_MS, item.style.getPropertyValue("--lean")).then(() => {
+    fly(sleeve, from, FLY_IN_MS, lean).then(() => {
       if (dialog.open && !closing) dialog.classList.add("is-disc-out");
     });
   };
@@ -203,32 +293,32 @@ function setupSongs() {
     closing = true;
     audio.pause();
     const button = source;
-    const item = button?.closest(".shelf-item");
-    if (!reduceMotion() && item) {
+    if (!reduceMotion() && button) {
       const discWasOut = dialog.classList.contains("is-disc-out");
       dialog.classList.remove("is-disc-out");
       dialog.classList.add("is-closing");
       if (discWasOut) await wait(DISC_BACK_MS);
-      await fly(sleeve, button.getBoundingClientRect(), FLY_OUT_MS, item.style.getPropertyValue("--lean"), true);
+      const lean = getComputedStyle(button).getPropertyValue("--lean").trim();
+      await fly(sleeve, originRect(button), FLY_OUT_MS, lean, true);
     }
     dialog.close();
     dialog.classList.remove("is-closing", "is-playing");
     sleeve.getAnimations().forEach((a) => a.cancel());
-    item?.classList.remove("is-out");
+    button?.classList.remove("is-out");
     button?.focus({ preventScroll: true });
     source = null;
     closing = false;
   };
 
   list.addEventListener("click", (e) => {
-    const button = e.target.closest(".shelf-record");
+    const button = e.target.closest(".rec");
     if (button && !closing) open(button);
   });
 
   // The caption under the ledge names whichever record the pointer or keyboard is on.
   const name = (e) => {
     if (!caption) return;
-    const button = e.target.closest?.(".shelf-record");
+    const button = e.target.closest?.(".rec");
     if (!button) { caption.textContent = SHELF_HINT; return; }
     const song = SONGS[Number(button.dataset.index)];
     caption.textContent = `${song.title} — ${byline(song)}`;

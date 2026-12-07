@@ -1,67 +1,121 @@
-/* About me: favorite songs as a shelf of records (assets/js/music.js).
-   Records lean on a walnut ledge, each overlapping the one before. Hovering lifts a record off
-   the stack; clicking flies it into the player dialog, where the disc slides out and spins. */
+/* About me: favorite songs as a record cabinet (assets/js/music.js), drawn flat from the front.
+   A pine cabinet on hairpin legs with three cubbies of records filed spine-out and one cover
+   facing out in each; a turntable and speakers on top. Pulling a record (hover) slides it up
+   in its cubby; clicking flies it into the player dialog, where the disc slides out and spins. */
 
 .shelf, .spin {
   --rec-pen: #2f35d6; --rec-sell: #c0392b; --rec-accumulate: #4f7d12; --rec-hold: #9a6b00;
-  --walnut: #4a3526; --walnut-dark: #2b1f16;
   --shelf-ease: cubic-bezier(.22, 1, .36, 1);
 }
 
-/* ---------- The shelf ---------- */
+/* ---------- The cabinet ---------- */
 
 .shelf { container-type: inline-size; margin-top: 40px; }
-.shelf-scroll { padding: 28px 0 0; }
-.shelf-row {
-  /* Eight records, each overlapping the last by 22%, fill the width: w + 7 × 0.78w ≈ 6.46w. */
-  --w: min(176px, calc(100cqi / 6.6));
-  position: relative; display: flex; align-items: flex-end; justify-content: center;
-  list-style: none; margin: 0; padding: 0 0 18px;
+.shelf-scroll { padding-top: 4px; }
+.cabinet {
+  --cab-w: min(100cqi, 960px); --frame: calc(var(--cab-w) * .016);
+  --pine: #cf8f45; --pine-light: #e2a95e; --pine-dark: #a8682a; --cubby: #4a2c14;
+  position: relative; width: var(--cab-w); margin: 0 auto; padding-bottom: calc(var(--cab-w) * .085);
 }
-/* The ledge the records stand on. */
-.shelf-row::after {
-  content: ""; position: absolute; left: -8px; right: -8px; bottom: 0; height: 18px; border-radius: 2px;
-  background: linear-gradient(to bottom, #6b4d36 0 3px, var(--walnut) 3px 9px, var(--walnut-dark) 100%);
-  box-shadow: 0 14px 22px -12px rgba(22, 24, 29, .55);
+/* The floor shadow under the legs. */
+.cabinet::after {
+  content: ""; position: absolute; left: 4%; right: 4%; bottom: -6px; height: 18px; z-index: -1;
+  background: radial-gradient(closest-side, rgba(22, 24, 29, .22), transparent);
 }
-.shelf-item { position: relative; flex: 0 0 var(--w); width: var(--w); }
-.shelf-item + .shelf-item { margin-left: calc(var(--w) * -.22); }
 
-.shelf-record {
-  display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
-  transform-origin: 50% 100%; transform: rotate(var(--lean, 0deg));
-  transition: transform 220ms var(--shelf-ease), opacity 160ms ease;
-}
-.shelf-cover, .spin-cover {
-  display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px;
-  background: var(--record-ink);
-  outline: 1px solid rgba(0, 0, 0, .12); outline-offset: -1px;
-}
-.shelf-cover { box-shadow: -10px 0 18px -10px rgba(22, 24, 29, .55), 0 2px 3px rgba(22, 24, 29, .2); }
-.shelf-cover.is-blank { background: linear-gradient(160deg, color-mix(in srgb, var(--record-ink) 78%, #fff), var(--record-ink) 62%); }
+/* On top: two speakers either side of a turntable. */
+.cab-top { display: flex; align-items: flex-end; justify-content: space-between; height: calc(var(--cab-w) * .1); padding: 0 6%; }
+.cab-speaker { height: 100%; width: auto; overflow: visible; }
+.cab-turntable { height: 74%; width: auto; }
+.spk-box { fill: #f6f4ef; stroke: rgba(22, 24, 29, .18); }
+.spk-ring { fill: #d9d6cf; }
+.spk-cone { fill: #2b2d33; }
+.spk-cap { fill: #44474f; }
+.woofer { transform-box: fill-box; transform-origin: center; }
+.cabinet.is-playing .woofer { animation: woof 230ms ease-in-out infinite alternate; }
+.tt-plinth { fill: #f4f2ec; stroke: rgba(22, 24, 29, .2); }
+.tt-edge { fill: #fff; }
+.tt-platter { fill: #8b8d93; }
+.tt-disc { fill: #1b1c20; }
+.tt-arm { fill: none; stroke: #6d7077; stroke-width: 2.4; stroke-linecap: round; }
+.tt-weight { fill: #3a3c42; }
+.tt-knob { fill: #c9c6be; }
+.tt-foot { fill: #2b2d33; }
 
-/* Lifting a record: it straightens, rises clear of its neighbours and comes to the front. */
-.shelf-item:focus-within { z-index: 2; }
-.shelf-record:focus-visible { outline: 2px solid var(--brand, #4248ed); outline-offset: 4px; border-radius: 3px; transform: translateY(-16px) rotate(0deg); }
+/* The body: pine boards round three cubbies. Its background shows through as the frame. */
+.cab-body {
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--frame); padding: var(--frame);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(110, 58, 14, .10) 5px 6px, transparent 6px 13px, rgba(255, 230, 180, .10) 13px 14px),
+    radial-gradient(60% 140% at 30% 0%, var(--pine-light), transparent 70%),
+    linear-gradient(180deg, var(--pine), var(--pine-dark));
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, .5), inset 0 -2px 0 rgba(80, 40, 10, .35), 0 10px 24px -14px rgba(60, 30, 5, .6);
+}
+.cubby {
+  position: relative; aspect-ratio: 1.45; overflow: hidden; border-radius: 1px;
+  background: linear-gradient(180deg, #5d3618, var(--cubby));
+  box-shadow: inset 0 12px 16px -8px rgba(0, 0, 0, .6), inset 10px 0 14px -10px rgba(0, 0, 0, .55), inset -10px 0 14px -10px rgba(0, 0, 0, .55);
+}
+.crate { position: absolute; left: 5%; right: 4%; top: 13%; bottom: 0; display: flex; align-items: flex-end; gap: 1px; }
+
+/* Other records' spines, and the songs' spines among them. */
+.rec-filler {
+  flex: none; width: var(--sw); height: calc(100% - var(--dh, 0px)); border-radius: 1px 1px 0 0; background: var(--ink);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .28), inset 1px 0 0 rgba(255, 255, 255, .16);
+}
+.rec { flex: none; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
+.rec--spine {
+  position: relative; width: calc(var(--cab-w) * .016); min-width: 11px; height: 100%; overflow: hidden;
+  border-radius: 1px 1px 0 0; background: var(--ink, #8a8f9c); color: var(--spine-text, #fdfcf9);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .3), inset 1px 0 0 rgba(255, 255, 255, .28);
+  transition: transform 200ms var(--shelf-ease);
+}
+.rec-spine-text {
+  position: absolute; left: 50%; top: 8px; transform: translateX(-50%); writing-mode: vertical-rl; white-space: nowrap;
+  max-height: calc(100% - 14px); overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--mono); font-size: 8px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1;
+}
+/* The cover facing out at the front of each cubby, leaning back on the records beside it. */
+.rec--face {
+  --lean: -3deg;
+  position: relative; z-index: 1; height: 100%; aspect-ratio: 1; margin-left: auto;
+  transform-origin: 100% 100%; transform: rotate(var(--lean));
+  transition: transform 220ms var(--shelf-ease);
+}
+.rec-cover { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 1px; background: var(--record-ink, #2f35d6);
+  outline: 1px solid rgba(0, 0, 0, .14); outline-offset: -1px; box-shadow: -8px 0 14px -8px rgba(0, 0, 0, .7); }
+.rec-cover.is-blank { background: linear-gradient(160deg, #6e74e8, #2f35d6); }
+
+/* Pulling a record: a spine slides up out of the row; the front cover stands up straight. */
+.rec:focus-visible { outline: 2px solid #fdfcf9; outline-offset: 2px; }
+.rec--spine:focus-visible { transform: translateY(-11%); }
+.rec--face:focus-visible { transform: translateY(-5%) rotate(0deg); }
 @media (hover: hover) and (pointer: fine) {
-  .shelf-item:hover { z-index: 2; }
-  .shelf-record:hover { transform: translateY(-16px) rotate(0deg); }
+  .rec--spine:hover { transform: translateY(-11%); }
+  .rec--face:hover { transform: translateY(-5%) rotate(0deg); }
 }
-.shelf-record:active { transform: translateY(-10px) rotate(0deg) scale(.98); }
-/* While its record is in the player, the spot on the shelf stays empty. */
-.shelf-item.is-out .shelf-record { opacity: 0; transition: none; }
+.rec--spine:active { transform: translateY(-8%); }
+/* While a record is in the player, its place in the cubby stays empty. */
+.rec.is-out { opacity: 0; transition: none; }
+
+/* Hairpin legs at each end. */
+.cab-legs { position: absolute; left: 3%; right: 3%; bottom: 0; height: calc(var(--cab-w) * .085); display: flex; justify-content: space-between; pointer-events: none; }
+.cab-leg { height: 100%; width: auto; }
+.cab-leg path { fill: none; stroke: #1d1f24; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 .shelf-caption {
-  min-height: 1.5em; margin: 22px 0 0; text-align: center;
+  min-height: 1.5em; margin: 26px 0 0; text-align: center;
   font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
 }
 
-/* Phones: the shelf scrolls sideways, records at a fixed size. */
+@keyframes woof { to { transform: scale(1.05); } }
+
+/* Phones: the cabinet keeps a readable size and scrolls sideways. */
 @container (max-width: 620px) {
-  .shelf-scroll { overflow-x: auto; scroll-snap-type: x proximity; padding: 28px 16px 4px; margin: 0 -16px; scrollbar-width: none; }
+  .shelf-scroll { overflow-x: auto; padding: 4px 16px 4px; margin: 0 -16px; scrollbar-width: none; }
   .shelf-scroll::-webkit-scrollbar { display: none; }
-  .shelf-row { --w: 132px; width: max-content; justify-content: flex-start; }
-  .shelf-item { scroll-snap-align: center; }
+  .cabinet { --cab-w: 640px; }
 }
 
 /* ---------- The player ---------- */
@@ -162,8 +216,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shelf-record, .spin-disc, .spin.is-disc-out .spin-disc { transition: none; }
-  .shelf-record:hover, .shelf-record:focus-visible, .shelf-record:active { transform: rotate(var(--lean, 0deg)); }
+  .rec, .spin-disc, .spin.is-disc-out .spin-disc { transition: none; }
+  .rec--spine:hover, .rec--spine:focus-visible, .rec--spine:active { transform: none; }
+  .rec--face:hover, .rec--face:focus-visible { transform: rotate(var(--lean)); }
+  .cabinet.is-playing .woofer { animation: none; }
   .spin-vinyl { animation: none; }
   .spin[open] .spin-panel, .spin[open] .spin-info { animation: spin-fade 200ms ease both; }
 }
