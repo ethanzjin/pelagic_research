@@ -310,12 +310,10 @@ html:has(.nav.open) { overflow: hidden; }
 .p-about .trips-old + .sub-head { margin-top: 64px; }
 .p-about .hint { color: var(--muted); font-size: .92rem; }
 @media (max-width: 899.98px) {
-/* phones and narrow tablets: the card comes first, photo beside the facts, then the introduction and the story */
+/* phones and narrow tablets: the card comes first, as on wide screens (the photo over the facts) but no longer held
+   in place, then the introduction and the story */
 .p-about .profile { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-.p-about .id-card { position: static; max-width: 560px; }
-.p-about .id-body { display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); gap: 16px; align-items: start; }
-.p-about .id-facts { margin: 0; }
-.p-about .id-facts div:first-child { padding-top: 0; border-top: 0; }
+.p-about .id-card { position: static; width: 100%; max-width: 380px; justify-self: center; }
 .p-about .story-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 22px 0 26px; }
 }
 .p-method .ratings-old { margin-top: 36px; }
