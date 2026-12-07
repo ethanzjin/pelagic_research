@@ -28,6 +28,10 @@
   const follow = () => { canvas.style.translate = entry.style.translate; canvas.style.opacity = entry.style.opacity; };
 
   function drawText() {
+    // the real text's ink is hidden once the copy is up; show it for this measurement so the copy takes its true colour
+    // (otherwise a redraw on resize paints in transparent and the word vanishes)
+    const hidden = entry.classList.contains("is-underwater");
+    if (hidden) entry.classList.remove("is-underwater");
     const box = hero.getBoundingClientRect(), lift = liftY();   // measure the entry where it rests, not where scrolling has lifted it
     W = box.width; H = box.height; dpr = Math.min(devicePixelRatio || 1, 2);
     paper.width = Math.round(W * dpr); paper.height = Math.round(H * dpr);
@@ -52,6 +56,7 @@
         pctx.fillText(node.textContent, r.left - box.left, r.top - box.top - lift + m.fontBoundingBoxAscent);
       }
     }
+    if (hidden) entry.classList.add("is-underwater");
   }
 
   /* ---------- the water: a coarse velocity field on the CPU ---------- */

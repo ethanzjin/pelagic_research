@@ -450,11 +450,11 @@ html:has(.nav.open) { overflow: hidden; }
 .entry-hero .cue::after { content: ""; position: absolute; inset: -8px; }
 .sheet { box-shadow: 0 -1px 0 var(--hair); }
 
-/* the entrance, once, on load: the rules draw out from the label, the syllables rise out of a soft blur one after
+/* the entrance, once, on load: the rules draw out from the label, the syllables rise one after
    another, the dots that split them fall into place, then the pronunciation and the sense follow, and last the cue */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rule-out { from { transform: scaleX(0); } }
-  @keyframes syl-rise { from { opacity: 0; transform: translate3d(0, .32em, 0); filter: blur(6px); } }
+  @keyframes syl-rise { from { opacity: 0; transform: translate3d(0, .32em, 0); } }   /* no blur: a blurred word reads as bigger and bolder, then seems to shrink as it sharpens */
   @keyframes dot-drop { from { opacity: 0; transform: translate3d(0, -.25em, 0); } }
   .entry-hero .entry-no { animation: fade-in 500ms ease both; }
   .entry-hero .entry-no::before { transform-origin: 100% 50%; animation: rule-out 700ms var(--ease-out) 120ms both; }
