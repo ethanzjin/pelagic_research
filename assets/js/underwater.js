@@ -12,7 +12,7 @@
 
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "2" });
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "2", visibility: "hidden" });
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) return;                                   // no WebGL: leave the page exactly as it is
 
@@ -39,25 +39,60 @@
     pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pctx.clearRect(0, 0, W, H);
     pctx.textBaseline = "alphabetic";
-    for (const root of targets) {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (!node.textContent.trim()) continue;
-        const cs = getComputedStyle(node.parentElement);
-        pctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        pctx.fillStyle = cs.color;
-        pctx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
-        pctx.fontKerning = "normal";
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        const r = range.getClientRects()[0];
-        if (!r) continue;
-        const m = pctx.measureText(node.textContent);
-        pctx.fillText(node.textContent, r.left - box.left, r.top - box.top - lift + m.fontBoundingBoxAscent);
+    pctx.letterSpacing = "0px";
+    const range = document.createRange();
+    // where the browser paints a baseline: the line's top and the ascent are each rounded to whole device pixels
+    const baseline = (top, ascent) => (Math.round(top * dpr) + Math.round(ascent * dpr)) / dpr;
+    for (const node of textNodes()) {
+      const cs = getComputedStyle(node.parentElement), pin = pins.get(pinKey(cs));
+      pctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${pin ? `"${pin}", ` : ""}${cs.fontFamily}`;
+      pctx.fillStyle = cs.color;
+      const ascent = Math.round(pctx.measureText(node.textContent).fontBoundingBoxAscent);   // layout rounds the ascent to a whole px
+      // each character goes exactly where the browser set it, so spacing and kerning can't drift from the real text
+      const text = node.textContent;
+      for (let i = 0; i < text.length; ) {
+        const step = text.codePointAt(i) > 0xffff ? 2 : 1, ch = text.slice(i, i + step);
+        if (ch.trim()) {
+          range.setStart(node, i); range.setEnd(node, i + step);
+          const r = range.getClientRects()[0];
+          if (r) pctx.fillText(ch, r.left - box.left, baseline(r.top, ascent) - box.top - lift);
+        }
+        i += step;
       }
     }
     if (hidden) entry.classList.add("is-underwater");
   }
+
+  const textNodes = () => targets.flatMap((root) => {
+    const out = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.textContent.trim()) out.push(n);
+    return out;
+  });
+
+  /* ---------- the copy's font: Newsreader changes shape with size (optical sizing), and not every browser applies that
+     when drawing to a canvas, so the copy came out lighter and looser than the real word. Google Fonts serves fixed
+     instances for an exact size and weight, so each style is loaded pinned to the size the page sets it at. ---------- */
+  const pins = new Map();   // "ital,opsz,wght" -> loaded family name
+  const pinKey = (cs) => /newsreader/i.test(cs.fontFamily)
+    ? `${cs.fontStyle === "italic" ? 1 : 0},${Math.max(6, Math.min(72, Math.round(parseFloat(cs.fontSize))))},${parseInt(cs.fontWeight, 10) || 400}`
+    : "";
+  async function pinFonts() {
+    const keys = [...new Set(textNodes().map((n) => pinKey(getComputedStyle(n.parentElement))))].filter((k) => k && !pins.has(k));
+    await Promise.all(keys.map(async (key) => {
+      try {
+        const [ital, , wght] = key.split(","), family = `Newsreader pin ${key.replace(/,/g, "-")}`;
+        const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@${key}`)).text();
+        const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, body]) => {
+          const src = (body.match(/src:\s*([^;]+);/) || [])[1], range = (body.match(/unicode-range:\s*([^;]+);/) || [])[1];
+          return src && new FontFace(family, src, { style: ital === "1" ? "italic" : "normal", weight: wght, unicodeRange: range || "U+0-10FFFF" });
+        }).filter(Boolean);
+        if (!faces.length) return;
+        await Promise.all(faces.map((f) => { document.fonts.add(f); return f.load(); }));
+        pins.set(key, family);
+      } catch (e) { /* no pinned face: the copy falls back to the page's own Newsreader */ }
+    }));
+  }
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
 
   /* ---------- the water: a coarse velocity field on the CPU ---------- */
   const CELL = 8, DISSIPATE = 0.962, SCALE = 5;      // SCALE: velocity → byte encoding
@@ -154,10 +189,15 @@
     const peak = stepField();
     uploadFlow(); draw(time);
     still = peak < 0.03 ? still + 1 : 0;
-    if (still > 30) { vx.fill(0); vy.fill(0); stepField(); uploadFlow(); draw(time); raf = 0; return; }
+    if (still > 30) { vx.fill(0); vy.fill(0); stepField(); uploadFlow(); draw(time); raf = 0; surface(); return; }
     raf = requestAnimationFrame(frame);
   }
-  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  // the copy stands in for the real text only while the water moves; at rest (and so on every load) the reader sees
+  // the real text, so no browser difference in drawing text can ever show as a jump
+  let ready = false;
+  const dive = () => { canvas.style.visibility = "visible"; entry.classList.add("is-underwater"); };
+  const surface = () => { entry.classList.remove("is-underwater"); canvas.style.visibility = "hidden"; };
+  const wake = () => { if (!ready) return; if (!raf) { dive(); raf = requestAnimationFrame(frame); } };
 
   let last = null;
   hero.addEventListener("pointermove", (e) => {
@@ -174,17 +214,17 @@
   });
   hero.addEventListener("pointerleave", () => { last = null; });
 
-  function setup() {
+  async function setup() {
+    await withTimeout(pinFonts(), 3000);
     drawText(); sizeField(); uploadText(); stepField(); uploadFlow(); draw(0);
   }
   // draw only once the fonts are in and the entry has finished its entrance, so the copy lands exactly on the text
   const settled = () => Promise.all(entry.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
-  document.fonts.ready.then(settled).then(() => {
-    setup();
+  document.fonts.ready.then(settled).then(setup).then(() => {
     hero.append(canvas);
     follow();
     new MutationObserver(follow).observe(entry, { attributes: true, attributeFilter: ["style"] });
-    entry.classList.add("is-underwater");
+    ready = true;
     // the real text stays in place for screen readers, search and selection; only its ink is hidden
     const st = document.createElement("style");
     st.textContent = ".is-underwater :is(h1 .syl, .entry-ipa, .entry-sense), .is-underwater :is(h1 .syl, .entry-ipa, .entry-sense) * { color: transparent !important; }";
