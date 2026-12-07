@@ -137,7 +137,8 @@
   box-shadow: 4px 4px 0 var(--ink), 0 30px 60px -24px rgba(5, 13, 36, .55);
 }
 .spin[open] .spin-panel { animation: spin-panel-in 300ms var(--shelf-ease) both; }
-.spin.is-closing .spin-panel, .spin.is-closing .spin-info, .spin.is-closing .spin-close { animation: spin-fade-out 170ms ease forwards; }
+/* Panel, text and close button all fade together; the [open] makes this outrank their entrance animations. */
+.spin[open].is-closing .spin-panel, .spin[open].is-closing .spin-info, .spin[open].is-closing .spin-close { animation: spin-fade-out 170ms ease forwards; }
 
 .spin-close {
   position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 40px; height: 40px;

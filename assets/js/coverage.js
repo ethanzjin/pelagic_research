@@ -308,10 +308,14 @@ function setupCoverage() {
     if (!box || reduceMotion()) { setBox(target); return; }
     const from = box;
     const start = performance.now();
+    // While the chart moves, the costly detail (water lines, dashed state lines) is left out, so
+    // each frame only redraws the land; it comes back the moment the chart settles.
+    root.classList.add("is-flying");
     const step = (now) => {
       const t = Math.min(1, (now - start) / FLY_MS);
       setBox(lerpBox(from, target, easeInOut(t)));
       if (t < 1) flight = requestAnimationFrame(step);
+      else root.classList.remove("is-flying");
     };
     flight = requestAnimationFrame(step);
   };

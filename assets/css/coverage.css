@@ -49,6 +49,8 @@
 .cov-land path { fill: var(--land); stroke: var(--ink-line); stroke-opacity: .55; stroke-width: .8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .cov-states .fill { fill: var(--land); stroke: none; }
 .cov-states .border { fill: none; stroke: var(--ink-line); stroke-opacity: .32; stroke-width: .7; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+/* While the chart flies between views, the costly detail is left out (see coverage.js). */
+.cov.is-flying .cov-halo, .cov.is-flying .cov-states .border { display: none; }
 /* U.S. detail (states, finer coast, lakes) fades in only once the chart zooms in. */
 .cov-states, .cov-lakes, .cov-halo-us { transition: opacity 300ms ease; }
 .cov:not(.is-close) .cov-states, .cov:not(.is-close) .cov-lakes, .cov:not(.is-close) .cov-halo-us { opacity: 0; }
