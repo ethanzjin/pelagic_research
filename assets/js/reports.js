@@ -34,7 +34,8 @@
      tearsheet    optional; true once tools/tearsheets.json has this report's entry
                   (adds a "One-page tear sheet" link; text must be copied from the PDF)
      image        optional picture for this report's card (e.g. "assets/img/paintings/plate-<id>-900.jpg",
-                  a 4:3 crop); otherwise the sector photo is used
+                  a 4:3 crop), plus a 180px-wide copy beside it (plate-<id>-180.jpg) for the homepage list;
+                  otherwise the sector photo is used
      plate        optional painting behind the report page's header:
                   { wide: "assets/img/paintings/plate-<id>-wide", credit: "Artist, <i>Title</i> (year)" }
                   where -1200.jpg and -2400.jpg (2.4:1 crops) both exist. Public-domain paintings

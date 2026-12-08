@@ -122,7 +122,7 @@ function reportPage(template, r) {
     }
     const src = `${attr(r.plate.wide)}-1200.jpg`;
     html = setHead(html, /<img data-plate [^>]*>/,
-      `<img data-plate src="${src}" srcset="${src} 1200w, ${attr(r.plate.wide)}-2400.jpg 2400w" sizes="100vw" alt="" width="2400" height="1000">`);
+      `<img data-plate src="${src}" srcset="${src} 1200w, ${attr(r.plate.wide)}-2400.jpg 2400w" sizes="(max-width: 899.98px) 350vw, 100vw" alt="" width="2400" height="1000">`);
     html = setHead(html, /<span data-plate-credit>[^<]*(?:<i>[^<]*<\/i>[^<]*)*<\/span>/,
       `<span data-plate-credit>Painting: ${r.plate.credit}, public domain, courtesy of The Metropolitan Museum of Art.</span>`);
   }
@@ -193,7 +193,7 @@ function notFoundPage(template) {
   const foot = rest.split("</main>")[1];
   const main = `<main id="main">
   <section class="banner">
-    <div class="banner-art" aria-hidden="true"><img src="assets/img/paintings/banner-research-1200.jpg" srcset="assets/img/paintings/banner-research-1200.jpg 1200w, assets/img/paintings/banner-research-2400.jpg 2400w" sizes="100vw" alt="" width="2400" height="1000"></div>
+    <div class="banner-art" aria-hidden="true"><img src="assets/img/paintings/banner-research-1200.jpg" srcset="assets/img/paintings/banner-research-1200.jpg 1200w, assets/img/paintings/banner-research-2400.jpg 2400w" sizes="(max-width: 899.98px) 350vw, 100vw" alt="" width="2400" height="1000"></div>
     <div class="wrap"><h1>Page not found</h1><p class="sub">This page doesn't exist, or it has moved. Every report is still on the research page.</p></div>
   </section>
   <div class="sheet">

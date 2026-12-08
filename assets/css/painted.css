@@ -22,15 +22,17 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
 p { margin: 0; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 .wrap { max-width: 1200px; margin: 0 auto; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
-.skip { position: absolute; left: -9999px; }
-.skip:focus { left: 16px; top: 12px; z-index: 50; background: var(--paper); padding: 8px 12px; }
+/* the skip link waits just above the screen and drops in, above the header, when it gets keyboard focus */
+.skip { position: fixed; left: 16px; top: 12px; z-index: 90; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--ink); transform: translateY(calc(-100% - 24px)); }
+.skip:focus { transform: none; }
 
 /* ---------- header: white on the painting, ink on paper once you scroll past it ---------- */
 .site-header { position: fixed; z-index: 60; top: 0; left: 0; right: 0; color: var(--ink);
   transition: background-color 220ms var(--ease-ui), color 220ms var(--ease-ui), box-shadow 220ms var(--ease-ui); }
 .site-header.on-paper { background: var(--paper); color: var(--ink); box-shadow: 0 1px 0 var(--hair); }
 .site-header .wrap { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--serif); font-size: 1.4rem; }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font-family: var(--serif); font-size: 1.4rem; }
 .brand img { width: 50px; height: auto; filter: invert(1) brightness(.18); }
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav a { position: relative; text-decoration: none; font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 6px 0; }
@@ -136,7 +138,8 @@ figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; fo
 .btn.light:active { box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) and (pointer: fine) { .btn.light:hover { background: var(--pen); } }
 .link { color: var(--pen); text-decoration: underline; text-decoration-color: rgba(47, 53, 214, .35); text-underline-offset: .2em; transition: text-decoration-color 180ms ease; font-weight: 500; }
-@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-color: currentColor; } }
+.link, main :is(p, li) a:not([class]) { color: var(--pen); text-decoration: underline; text-decoration-color: rgba(47, 53, 214, .35); text-underline-offset: .2em; transition: text-decoration-color 180ms ease; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .link:hover, main :is(p, li) a:not([class]):hover { text-decoration-color: currentColor; } }
 
 /* the deep: dark sections with slowly drifting bathymetric contours */
 .deep { position: relative; isolation: isolate; overflow: hidden; background: var(--deep); color: var(--on-deep); padding-block: clamp(72px, 9vw, 128px); }
@@ -257,6 +260,12 @@ html:has(.nav.open) { overflow: hidden; }
 .footer-grid h2 { font-family: inherit; }
 .site-footer .fine a { color: inherit; }
 .site-footer .fine.credits { margin-top: 12px; padding-top: 0; border-top: 0; }
+/* picture credits fold into one line that opens on click; nothing is dropped */
+.site-footer details.credits summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
+.site-footer details.credits summary::-webkit-details-marker { display: none; }
+.site-footer details.credits summary::after { content: " +"; white-space: pre; }
+.site-footer details.credits[open] summary::after { content: " 2"; }
+.site-footer details.credits p { margin: 4px 0 0; }
 /* "Copied" above the contact page's copy button: rises into place, then fades */
 .orig .copy-bubble { transition: opacity 200ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1); }
 .orig .copy-bubble.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }

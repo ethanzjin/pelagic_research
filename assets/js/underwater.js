@@ -241,7 +241,16 @@
   }
   // draw only once the fonts are in and the entry has finished its entrance, so the copy lands exactly on the text
   const settled = () => Promise.all(entry.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
-  document.fonts.ready.then(settled).then(setup).then(() => {
+  // the water's fonts and textures are only fetched once a pointer first moves over the cover, so a visit that never
+  // stirs it loads none of them; the first stroke lands a moment later, once the copy is ready
+  let started = false;
+  const start = () => {
+    if (started) return; started = true;
+    hero.removeEventListener("pointerover", start);
+    document.fonts.ready.then(settled).then(setup).then(arm);
+  };
+  hero.addEventListener("pointerover", start);
+  const arm = () => {
     hero.append(canvas);
     follow();
     new MutationObserver(follow).observe(entry, { attributes: true, attributeFilter: ["style"] });
@@ -250,6 +259,6 @@
     const st = document.createElement("style");
     st.textContent = ".is-underwater :is(h1 .syl, .entry-ipa, .entry-sense), .is-underwater :is(h1 .syl, .entry-ipa, .entry-sense) * { color: transparent !important; }";
     document.head.append(st);
-  });
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(setup, 120); });
+  };
+  let rt; addEventListener("resize", () => { if (!ready) return; clearTimeout(rt); rt = setTimeout(setup, 120); });
 })();
