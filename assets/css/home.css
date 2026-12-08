@@ -473,6 +473,10 @@ html:has(.nav.open) { overflow: hidden; }
 .entry-hero img.cover-ink { mix-blend-mode: multiply; }   /* the drawing's white paper takes the page's paper */
 .entry-hero.has-ink .entry, .entry-hero.has-ink .cue { position: relative; z-index: 1; }
 .entry-hero.has-ink .cue { position: absolute; }
+/* the definition is printed in by the drawing's front (cover-ink.js) instead of its own entrance: a paper veil over the
+   entry is opened dot by dot, and the words' own animations are switched off */
+.entry-hero .cover-veil { position: absolute; z-index: 2; left: -16px; top: -8px; width: calc(100% + 32px); height: calc(100% + 16px); pointer-events: none; background: var(--paper); }
+.entry-hero.ink-entry .entry *, .entry-hero.ink-entry .entry *::before, .entry-hero.ink-entry .entry *::after { animation: none !important; }
 
 /* the entrance, once, on load: the rules draw out from the label, the syllables rise one after
    another, the dots that split them settle in, then the pronunciation and the sense follow, and last the cue.
