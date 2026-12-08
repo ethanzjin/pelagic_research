@@ -121,3 +121,11 @@ h2[data-split] .w { display: inline-block; }
   .depth.is-dark .depth-zone { color: rgba(253, 252, 249, .75); }
   .depth-rail, .depth-fill, .depth-mark, .depth-zone { transition: background-color 300ms ease, color 300ms ease; }
 }
+
+/* ---------- pictures printed in dots (ink-plates.js) ----------
+   A painting or photograph stays hidden until it has been printed in dots, so its colour version never flashes. Once
+   printed its src is a blob: and the rule no longer matches. If the printing can't happen the script adds .ink-plain;
+   if the script never runs at all, the picture shows anyway after a few seconds. */
+@keyframes ink-safety { to { visibility: visible; } }
+.js img[src*="assets/img/paintings/"]:not([data-ink="off"]):not(.ink-plain),
+.js img[src*="assets/img/photos/"]:not([data-ink="off"]):not(.ink-plain) { visibility: hidden; animation: ink-safety 0s linear 6s forwards; }
