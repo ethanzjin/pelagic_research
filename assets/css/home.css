@@ -261,16 +261,9 @@ html:has(.nav.open) { overflow: hidden; }
   .intro-art { position: relative; right: auto; top: auto; bottom: auto; width: calc(100% + 32px); aspect-ratio: 2000 / 1304; margin: -24px -16px -8px; }
   .intro-art::after { background: none; }
 }
-/* the intro manta's entrance: it surfaces out of the paper, drifting a little as it comes into focus */
-.js .intro-art[data-reveal].is-in { animation: art-in 2400ms var(--ease-out) backwards; animation-delay: 200ms; }
-@keyframes art-in { from { opacity: 0; transform: translate3d(4%, 3%, 0) scale(1.06); } }
-/* manta entrances: the print settles into place as its painting comes into focus; the big painting
-   at the bottom fades up and glides in, as if the manta is swimming into view */
-.js .contact-art[data-reveal].is-in { animation: manta-in 2600ms var(--ease-out) backwards; }
-@keyframes manta-in { from { opacity: 0; transform: translate3d(3%, 5%, 0) scale(1.08); } }
-@media (prefers-reduced-motion: reduce) {
-  .js .intro-art[data-reveal].is-in, .js .contact-art[data-reveal].is-in { animation: fade-in 200ms ease backwards; animation-delay: 0s; }
-}
+/* the manta drawings have no entrance of their own: the print's fade-in (ink-plates.js) is their one entrance, so the
+   picture never fades in once with its frame and again through its dots */
+html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, .is-in) { opacity: 1; animation: none; }
 
 /* the sheet's grid fades in under the cover instead of starting at a hard line */
 .sheet::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: clamp(200px, 22vw, 320px); z-index: -1; pointer-events: none;
@@ -333,7 +326,6 @@ html:has(.nav.open) { overflow: hidden; }
 /* reveals: short, quiet fades */
 .js [data-reveal]:not(.strata).is-in { animation: rise-in 520ms var(--ease-out) backwards; animation-delay: calc(var(--k, 0) * 50ms); }
 @keyframes rise-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
-.js .contact-art[data-reveal].is-in { animation: fade-in 700ms ease backwards; }
 
 /* the widened manta painting, large: it starts just below the paper fade and fills the rest of a taller band,
    so the whole manta, tail included, sits big and clear to the right of the words */

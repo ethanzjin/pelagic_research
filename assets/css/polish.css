@@ -124,12 +124,17 @@ h2[data-split] .w { display: inline-block; }
 
 /* ---------- pictures printed in dots (ink-plates.js) ----------
    A painting or photograph stays hidden until it has been printed in dots, so its colour version never flashes. Once
-   printed its src is a blob: and the rule no longer matches. If the printing can't happen the script adds .ink-plain;
-   if the script never runs at all, the picture shows anyway after a few seconds. */
+   printed its src is a blob: and the rule no longer matches; the script then holds it with .ink-wait until its fade-in
+   starts, so a finished print never shows and then fades in again. If the printing can't happen the script adds
+   .ink-plain. Only if the renderer never starts (no .ink-live) does the picture show anyway after a few seconds. */
 @keyframes ink-safety { to { visibility: visible; } }
 .js img[src*="assets/img/ink/"]:not([data-ink="off"]):not(.ink-plain),
 .js img[src*="assets/img/paintings/"]:not([data-ink="off"]):not(.ink-plain),
-.js img[src*="assets/img/photos/"]:not([data-ink="off"]):not(.ink-plain) { visibility: hidden; animation: ink-safety 0s linear 6s forwards; }
+.js img[src*="assets/img/photos/"]:not([data-ink="off"]):not(.ink-plain),
+.js img.ink-wait:not(.ink-plain) { visibility: hidden; }
+.js:not(.ink-live) img[src*="assets/img/ink/"]:not([data-ink="off"]):not(.ink-plain),
+.js:not(.ink-live) img[src*="assets/img/paintings/"]:not([data-ink="off"]):not(.ink-plain),
+.js:not(.ink-live) img[src*="assets/img/photos/"]:not([data-ink="off"]):not(.ink-plain) { animation: ink-safety 0s linear 6s forwards; }
 
 /* ---------- paper and ink (step 4 of the dotted site): the pictures are pen drawings now, so the page around them is
    only paper and ink. The painted colour washes, the notebook's blue rules and red margin, the sea-green panels, the navy
@@ -144,3 +149,31 @@ h2[data-split] .w { display: inline-block; }
 .orig .card-media { background: var(--paper); }
 .orig .card-media-meta { background: linear-gradient(0deg, rgba(253, 252, 249, .96) 30%, rgba(253, 252, 249, 0)); }
 .orig .card-media-meta, .orig .card-media-meta .ticker, .orig .card-media-meta * { color: var(--ink); }
+
+/* ---------- one system across the pages ----------
+   The pages had grown two buttons, section headings in five sizes, step titles larger than some section headings, labels
+   in five styles and body text at three sizes. These rules, loaded last on every page, set one of each. */
+:root {
+  --h2-size: clamp(2.2rem, 4.2vw, 3.5rem);      /* every section heading */
+  --h3-size: clamp(1.5rem, 2.1vw, 1.9rem);      /* every title inside a section: sectors, steps */
+  --body-size: 1.0625rem;                        /* running text, 17px */
+  --small-size: .875rem;                         /* notes, hints, summaries, 14px */
+}
+/* one button: 52px tall, medium weight, the same on the homepage, the reports, Write with us, Contact and the 404 */
+.btn.btn, .orig .btn { min-height: 52px; padding: 0 24px; border-radius: 2px; font-family: inherit;
+  font-size: 1rem; font-weight: 500; letter-spacing: .02em; line-height: 1.2; }
+/* one section heading: size and weight */
+.big, .h2, .contact h2, .wwd-head, .route-steps.is-live .route-title, .p-method .fine-print h2 {
+  font-size: var(--h2-size); font-weight: 500; line-height: 1.04; letter-spacing: -.02em; }
+.intro-head .big { font-size: var(--h2-size); }
+/* titles inside a section */
+.sector-body h3, .route-step h3, .route-steps.is-live .route-step h3 { font-size: var(--h3-size); line-height: 1.1; }
+/* section labels: mono capitals, as "How we work" and "Inside a report" already were */
+.wwd-kicker, .eyebrow, .orig .eyebrow, .orig .feature-body .eyebrow, .route-steps.is-live .route-eyebrow {
+  font: 500 .72rem/1.2 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--muted, #625f57); }
+.eyebrow .issue, .orig .eyebrow .issue { font: inherit; letter-spacing: inherit; color: inherit; }
+/* data labels: small sans capitals */
+.route-tag, .report-toc > p, .label, .field-label { font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+/* running text and small text */
+.route-step p, .route-steps.is-live .route-step p, .p-about .story-row .prose, .wwd-traits p, .contact p, .route-steps.is-live .route-lede, .route-lede { font-size: var(--body-size); }
+.hint, .sub-head .hint, .p-about .sub-head .hint, .card-body .summary { font-size: var(--small-size); }

@@ -16,6 +16,8 @@
   const IMG_W = 3160, IMG_H = 1745;
   const RIDGE = 0.215;   // share of the drawing's height where the mountains peak inside the entry's width
   const LAST = 0.965;    // share of the height where the barge's reflection ends
+  const LOUPE_R = 92, LOUPE_MAG = 2.6;   // the printer's loupe: its radius in page px, and how much it magnifies
+  const OVERSCAN = 1.04;  // how much wider than the screen the drawing is at least, so the mountains never stop short
   const GAP = 22;        // px between the definition and the mountains
   const LIGHTEN = 0.3;   // how far the grey shading is lifted towards the paper
   const PRINT_MS = 2600, PRINT_DELAY = 250;
@@ -37,7 +39,8 @@
   img.alt = "";
   img.src = SRC;
 
-  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1 };
+  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, sides: 1 };
+  const lp = { x: 0, y: 0, tx: 0, ty: 0, open: 0, want: 0, running: false };   // the loupe (bottom of this file)
 
   // where the drawing goes: its lowest peaks just under the definition, the barge still in view at the bottom
   function place() {
@@ -46,10 +49,12 @@
     const below = entry.offsetTop + entry.offsetHeight - lift + GAP;
     const narrow = W / H < 0.9;
     const fitH = (H - below - (narrow ? 56 : 4)) / (LAST - RIDGE);
-    let h = narrow ? fitH : Math.min(W * IMG_H / IMG_W, fitH);
-    if (!narrow) h = Math.max(h, W * 0.86 * IMG_H / IMG_W);   // never much narrower than the page on a desktop
+    // as wide as the screen (a little over) when the barge still fits below; otherwise sized so it does, the sides then
+    // filled by the shader's mirror; never much narrower than the page
+    let h = narrow ? fitH : Math.min(W * OVERSCAN * IMG_H / IMG_W, fitH);
+    if (!narrow) h = Math.max(h, W * 0.8 * IMG_H / IMG_W);
     const w = h * IMG_W / IMG_H, cx = narrow ? 0.55 : 0.5;
-    return { x: W / 2 - cx * w, y: below - RIDGE * h, w, h, W, H };
+    return { x: W / 2 - cx * w, y: below - RIDGE * h, w, h, W, H, sides: w < W * 0.8 ? 1 : 0 };
   }
 
   /* ---------- the definition's veil ----------
@@ -139,21 +144,27 @@ uniform float lighten;
 uniform float prog;    // printing in, 0 to 1
 uniform float outp;    // sinking away, 0 to 1
 uniform float dpr;
+uniform vec4 loupe;    // the printer's loupe: centre x, y (from the top), radius, all device px; w: how open it is, 0 to 1
+uniform float sides;   // 1: the drawing is narrower than the screen and thins out at its sides; 0: it runs past both edges
 out vec4 o;
 const vec3 PAPER = vec3(253., 252., 249.) / 255.;
 const vec3 INK = vec3(22., 24., 29.) / 255.;
 const float BAND = ${BAND.toFixed(3)};
+const float MAG = ${LOUPE_MAG.toFixed(2)};
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(.5, a.y * .75))); }
 float bayer8(vec2 a) { return bayer2(.25 * a) * .0625 + bayer2(.5 * a) * .25 + bayer2(a); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 bool inside(vec2 uv) { return uv.x >= 0. && uv.y >= 0. && uv.x <= 1. && uv.y <= 1.; }
-float lum(vec2 px, float bias) { vec2 uv = (px - rect.xy) / rect.zw; return inside(uv) ? texture(tex, uv, bias).r : 1.; }
+// past its left or right edge the drawing is read back from that edge, as in a mirror, so the mountains carry on to the
+// screen's edge with one more slope instead of stopping short (only the last few percent are ever mirrored)
+vec2 across(vec2 uv) { uv.x = uv.x < 0. ? -uv.x : (uv.x > 1. ? 2. - uv.x : uv.x); return uv; }
+float lum(vec2 px, float bias) { vec2 uv = across((px - rect.xy) / rect.zw); return inside(uv) ? texture(tex, uv, bias).r : 1.; }
 // the drawing at a point, read from px + off: a pen line darker than its surroundings stays solid, the rest is dots
 float ink(vec2 px, vec2 off) {
-  vec2 sp = px + off, uv = (sp - rect.xy) / rect.zw;
-  float edge = smoothstep(0., .06, uv.x) * smoothstep(1., .94, uv.x);   // the drawing thins out to nothing at its sides
+  vec2 sp = px + off, uv = across((sp - rect.xy) / rect.zw);
+  float edge = mix(1., smoothstep(-.25, -.05, uv.x) * smoothstep(1.25, 1.05, uv.x), sides);   // a very wide screen: thin out far past the mirror
   float fine = lum(sp, 0.);
   float around = inside(uv) ? texture(tex, uv, 4.).r : 1.;
   float solid = (1. - smoothstep(.22, .38, fine)) * smoothstep(.1, .25, around - fine) * edge;
@@ -194,7 +205,20 @@ void main() {
   float coarse = step(tb * .93 + .05, bayer8(g + vec2(3., 5.))) * (1. - smoothstep(.86, .93, tb));
   float w = 1. - abs(m * 2. - 1.);
   if (bayer8(g + vec2(6., 1.)) < w * 1.15) inked = coarse;
-  o = vec4(mix(PAPER, INK, inked), 1.);
+  vec3 col = mix(PAPER, INK, inked);
+  // the printer's loupe: inside the glass the drawing is read from closer to its centre, dot grid and all, so its dots
+  // show MAG times larger; a thin ink rim and a faint shadow sit round it
+  if (loupe.w > 0.) {
+    float R = loupe.z * (.6 + .4 * loupe.w), r = length(px - loupe.xy);
+    if (r < R) {
+      vec2 q = loupe.xy + (px - loupe.xy) / MAG;
+      col = mix(PAPER, INK, ink(q, vec2(0.)));
+      col = mix(col, INK, smoothstep(R - 1.6 * dpr, R - .4 * dpr, r) * loupe.w);
+    } else {
+      col = mix(col, INK, .07 * loupe.w * (1. - smoothstep(R, R + 7. * dpr, r)));
+    }
+  }
+  o = vec4(col, 1.);
 }`;
   function shader(type, src) {
     const s = gl.createShader(type);
@@ -214,7 +238,7 @@ void main() {
     const loc = gl.getAttribLocation(pr, "p");
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    ["res", "rect", "cell", "lighten", "prog", "outp", "dpr"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    ["res", "rect", "cell", "lighten", "prog", "outp", "dpr", "sides", "loupe"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
   } catch (err) {
     console.error("cover drawing: WebGL setup failed, showing the plain drawing", err);
     plain();
@@ -236,6 +260,8 @@ void main() {
     gl.uniform1f(U.prog, st.prog);
     gl.uniform1f(U.outp, st.out);
     gl.uniform1f(U.dpr, st.dpr);
+    gl.uniform1f(U.sides, st.sides);
+    gl.uniform4f(U.loupe, lp.x * st.dpr, lp.y * st.dpr, LOUPE_R * st.dpr, st.out > 0 ? 0 : lp.open);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     drawVeil();
   }
@@ -246,6 +272,7 @@ void main() {
     const r = place(), d = st.dpr;
     canvas.width = Math.round(r.W * d); canvas.height = Math.round(r.H * d);
     st.rect = [r.x * d, r.y * d, r.w * d, r.h * d];
+    st.sides = r.sides;
     draw();
   }
 
@@ -292,4 +319,32 @@ void main() {
   };
   new ResizeObserver(layout).observe(hero);
   addEventListener("scroll", onScroll, { passive: true });
+
+  /* ---------- the printer's loupe ----------
+     With a mouse, a small round glass follows the pointer over the printed drawing and magnifies it, so the dot screen it
+     is printed in shows. It glides a little behind the pointer, opens as it arrives and closes as it leaves, and steps
+     aside over the definition so the words are never under it. Touch screens and reduced motion: no loupe. */
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce) {
+    hero.classList.add("has-loupe");
+    const tick = () => {
+      const k = .28;   // how quickly the glass catches the pointer, each frame
+      lp.x += (lp.tx - lp.x) * k; lp.y += (lp.ty - lp.y) * k;
+      lp.open += (lp.want - lp.open) * .18;
+      const still = Math.abs(lp.tx - lp.x) < .3 && Math.abs(lp.ty - lp.y) < .3 && Math.abs(lp.want - lp.open) < .005;
+      if (still) { lp.x = lp.tx; lp.y = lp.ty; lp.open = lp.want; }
+      draw();
+      if (still) lp.running = false; else requestAnimationFrame(tick);
+    };
+    const go = () => { if (!lp.running) { lp.running = true; requestAnimationFrame(tick); } };
+    hero.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = hero.getBoundingClientRect();
+      lp.tx = e.clientX - r.left; lp.ty = e.clientY - r.top;
+      const overWords = entry.contains(e.target) || !!e.target.closest("a, button");
+      lp.want = st.prog >= 1 && !overWords ? 1 : 0;
+      if (lp.open < .01 && lp.want) { lp.x = lp.tx; lp.y = lp.ty; }   // a fresh glass opens where the pointer is
+      go();
+    });
+    hero.addEventListener("pointerleave", () => { lp.want = 0; go(); });
+  }
 })();
