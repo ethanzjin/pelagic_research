@@ -28,6 +28,7 @@
   // a laptop or monitor: one page px per dot, printed at up to 2x. A phone or tablet: one screen pixel per dot at its full
   // resolution (up to 3x), where the drawing is smaller, so it is just as fine against the drawing as on a computer
   const desk = () => Math.max(screen.width || 0, innerWidth) >= 1100;
+  const FINE = 3;        // a laptop or monitor: fine dots per page px, as on the site's other pictures
 
   hero.classList.add("has-ink");
   const canvas = document.createElement("canvas");
@@ -142,7 +143,8 @@ precision highp float;
 uniform sampler2D tex;
 uniform vec2 res;      // canvas size, device px
 uniform vec4 rect;     // the drawing: x, y (from the top), width, height, device px
-uniform float cell;    // dot size, whole device px
+uniform float cell;    // dot size, device px: whole on a phone, a fraction of one on a laptop or monitor
+uniform float ss;      // fine dots across each device px, averaged into it (1 on a phone)
 uniform float lighten;
 uniform float prog;    // printing in, 0 to 1
 uniform float outp;    // sinking away, 0 to 1
@@ -183,6 +185,17 @@ float ink(vec2 px, vec2 off) {
   t = mix(1., t, edge);
   return max(solid, step(t, bayer8(c) * .98 + .01));
 }
+// the drawing at one screen pixel: on a laptop or monitor the dots are finer than a pixel, so each pixel averages the
+// ss x ss fine dots that fall in it, as the other pictures on the site do (ink-plates.js), and reads as fine engraving
+float inkAA(vec2 px, vec2 off) {
+  if (ss < 1.5) return ink(px, off);
+  float a = 0.;
+  for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) {
+    if (float(i) >= ss || float(j) >= ss) continue;
+    a += ink(px - .5 + (vec2(float(i), float(j)) + .5) / ss, off);
+  }
+  return a / (ss * ss);
+}
 void main() {
   vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
   vec2 s = px / res;
@@ -194,7 +207,7 @@ void main() {
     vec2 drop = floor(vec2(0., 75. * dpr * speed * k * k) / cell + .5) * cell;   // whole dots, so they stay crisp
     vec2 q = px - drop;
     float order = bayer8(floor(q / cell) + 3.);
-    float inked = ink(q, vec2(0.)) * step(min(1., k * 1.3) * 1.02, order);
+    float inked = inkAA(q, vec2(0.)) * step(min(1., k * 1.3) * 1.02, order);
     o = vec4(mix(PAPER, INK, inked), 1.);
     return;
   }
@@ -203,7 +216,7 @@ void main() {
   float zoom = 1. + .045 * (1. - prog);
   vec2 C = rect.xy + rect.zw * vec2(.5, .6);
   vec2 off = (C - px) * (1. - 1. / zoom);
-  float fine = ink(px, off);
+  float fine = inkAA(px, off);
   float bc = max(2., floor(2.5 * dpr + .5));
   vec2 g = floor(px / bc);
   float f = (1. - s.y) * .7 + s.x * .3 + (vnoise(g * .045 * bc / 2.5) - .5) * .35;
@@ -234,7 +247,7 @@ void main() {
     const loc = gl.getAttribLocation(pr, "p");
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    ["res", "rect", "cell", "lighten", "prog", "outp", "dpr", "sides", "over"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    ["res", "rect", "cell", "ss", "lighten", "prog", "outp", "dpr", "sides", "over"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
   } catch (err) {
     console.error("cover drawing: WebGL setup failed, showing the plain drawing", err);
     plain();
@@ -252,7 +265,10 @@ void main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(U.res, canvas.width, canvas.height);
     gl.uniform4f(U.rect, ...st.rect);
-    gl.uniform1f(U.cell, desk() ? Math.max(1, Math.round(st.dpr)) : 1);
+    // a laptop or monitor: about three fine dots per page px, like the other pictures; a phone: one per screen pixel
+    const ss = desk() ? Math.min(3, Math.max(1, Math.round(FINE / st.dpr))) : 1;
+    gl.uniform1f(U.ss, ss);
+    gl.uniform1f(U.cell, 1 / ss);
     gl.uniform1f(U.lighten, LIGHTEN);
     gl.uniform1f(U.prog, st.prog);
     gl.uniform1f(U.outp, st.out);
