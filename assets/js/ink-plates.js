@@ -284,7 +284,7 @@ void main() {
     if (!plate || !plate.url) return;
     seen.unobserve(e.target);
     if (plate.shown) return;
-    if (waitingStep(e.target)) { reveal(plate); warmHandover(e.target); } else dissolve(plate);
+    if (waitingStep(e.target)) reveal(plate); else dissolve(plate);   // a step drawing waiting its turn changes in through step-mosaic.js
   }), { threshold: 0, rootMargin: "0px 0px -10% 0px" });   // a tall banner counts as seen as soon as it is well on screen
   // reprint when the picture is shown at a different size, so its dots stay one screen pixel each; a check that comes
   // while a print is still being swapped in waits for it rather than being lost
@@ -335,85 +335,6 @@ void main() {
     if (img.complete) go(); else img.addEventListener("load", go, { once: true });
     img.addEventListener("error", () => showPlain(img), { once: true });
   }
-
-  /* ---------- the hand-over between step drawings (painted.js): the old drawing thins away through its dots ---------- */
-  // the outgoing drawing is copied onto a canvas laid over its frame, the new one is shown beneath at once, and the copy
-  // opens cell by cell along the same ragged front as the entrance, slower, like a page being turned. Nothing passes
-  // through the paper, so the frame never washes out, and it runs the same forwards and backwards
-  const HANDOVER_SLOW = 1.8;
-  const HANDOVER_PX = 1;   // page px a cell: as fine as the drawing's own dots, so it breaks up dot by dot, not in squares
-  // the hand-over's grid for a drawing as it is shown now; every step frame is the same size, so its front is worked out
-  // once (in spare time, as the drawings are printed) and shared, and a change never stalls on it
-  const fronts = new Map();
-  function handoverGrid(img) {
-    const f = fitOf(img), d = f.d;
-    const W = Math.round(f.W * d), H = Math.round(f.H * d), bc = Math.max(1, Math.round(HANDOVER_PX * d));
-    const cw = Math.ceil(W / bc), ch = Math.ceil(H / bc), key = `${cw}x${ch}x${bc}`;
-    const front = () => { if (!fronts.has(key)) fronts.set(key, frontOf(cw, ch, bc)); return fronts.get(key); };
-    return { f, d, W, H, bc, cw, ch, front };
-  }
-  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
-  const warmHandover = (img) => idle(() => { const g = handoverGrid(img); if (g.W && g.H) g.front(); });
-  document.addEventListener("ink:leave", (e) => {
-    const img = e.target, next = e.detail && e.detail.next;
-    const panel = img.parentElement, frame = panel && panel.parentElement;
-    if (!frame || !(img instanceof HTMLImageElement)) return;
-    if (frame.inkLeave) { frame.inkLeave.remove(); frame.inkLeave = null; }   // a hand-over still running gives way
-    if (reduce || !img.complete || !img.naturalWidth) return;
-    const g = handoverGrid(img), { f, d, W, H, cw, ch } = g;
-    if (!f.W || !f.H) return;
-    const snap = document.createElement("canvas");
-    snap.width = W; snap.height = H;
-    try { snap.getContext("2d").drawImage(img, f.ox * d, f.oy * d, f.cw * d, f.ch * d); }
-    catch (err) { console.error("ink plates: could not hand a step drawing over", err); return; }
-    const veil = document.createElement("canvas");
-    veil.setAttribute("aria-hidden", "true");
-    veil.width = W; veil.height = H;
-    Object.assign(veil.style, {
-      position: "absolute", pointerEvents: "none", zIndex: "5", borderRadius: "3px",
-      left: panel.offsetLeft + panel.clientLeft + img.offsetLeft + "px", top: panel.offsetTop + panel.clientTop + img.offsetTop + "px",
-      width: f.W + "px", height: f.H + "px",
-    });
-    frame.appendChild(veil);
-    frame.inkLeave = veil;
-    const vx = veil.getContext("2d");
-    vx.imageSmoothingEnabled = false;
-    vx.drawImage(snap, 0, 0);   // the old drawing whole from the first frame, while the new one may still be printing
-    const mask = document.createElement("canvas");
-    mask.width = cw; mask.height = ch;
-    const mx = mask.getContext("2d"), cells = mx.createImageData(cw, ch), open = g.front();
-    const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8)) * HANDOVER_SLOW;
-    // the new drawing must be printed and showing before the old one opens over it, or the frame shows white through
-    // the gaps: until then the old one simply stays (on a slow screen the step drawings are still being printed)
-    const ready = () => {
-      const np = next && plates.get(next);
-      if (!next) return true;
-      if (!np) return next.classList.contains("ink-plain");
-      if (!np.url || np.swapping) return false;
-      if (np.veil) { np.veil.remove(); np.veil = null; }
-      if (!np.shown) { seen.unobserve(next); reveal(np); }
-      return true;
-    };
-    let t0 = 0;
-    const step = (now) => {
-      if (frame.inkLeave !== veil) return;   // a newer hand-over has taken over
-      if (!t0) {
-        if (!ready()) { requestAnimationFrame(step); return; }
-        t0 = now;
-        if (next && next.animate) next.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
-      }
-      const k = Math.min(1, Math.max(0, (now - t0) / ms));
-      open(k, cells.data);
-      mx.putImageData(cells, 0, 0);
-      vx.globalCompositeOperation = "copy";
-      vx.drawImage(mask, 0, 0, W, H);          // the cells still closed
-      vx.globalCompositeOperation = "source-in";
-      vx.drawImage(snap, 0, 0);                // the old drawing, only where they are
-      vx.globalCompositeOperation = "source-over";
-      if (k < 1) requestAnimationFrame(step); else { veil.remove(); frame.inkLeave = null; }
-    };
-    step(performance.now());
-  });
 
   function take(root) {
     const found = root.matches && root.matches(PICTURES) ? [root] : [...(root.querySelectorAll ? root.querySelectorAll(PICTURES) : [])];
