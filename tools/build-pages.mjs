@@ -191,11 +191,14 @@ function notFoundPage(template) {
   const foot = rest.split("</main>")[1];
   const main = `<main id="main">
   <section class="banner plain">
-    <div class="wrap"><div class="head-row"><h1>Page not found</h1><p class="sub">This page doesn't exist, or it has moved. Every report is still on the research page.</p></div></div>
+    <div class="wrap"><div class="head-row"><h1>Page not found</h1></div></div>
   </section>
   <div class="sheet">
-    <section class="block">
-      <div class="wrap"><p><a class="btn" href="research.html">See all reports</a></p></div>
+    <section class="block not-found">
+      <div class="wrap">
+        <p class="big-serif">This page doesn't exist, or it has moved. Every report is still on the research page.</p>
+        <p class="nf-actions"><a class="btn" href="research.html">See all reports</a><a class="more" href="index.html">Back to the homepage</a></p>
+      </div>
     </section>
   </div>
 </main>`;

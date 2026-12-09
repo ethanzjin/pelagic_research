@@ -100,7 +100,7 @@ main h2[id], .cta[id] { scroll-margin-top: calc(var(--nav-h) + 32px); }
 figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; font-size: .95rem; color: var(--ink-soft); }
 .fig-no { margin-right: 8px; font-family: var(--sans); font-style: normal; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #b4472e; }
 .more { color: var(--pen); text-decoration: none; font-weight: 500; }
-.more::after { content: " \203A"; display: inline-block; transition: transform 220ms var(--ease-ui); }
+.more::after { content: " \203A"; display: inline-block; white-space: pre; transition: transform 220ms var(--ease-ui); }
 @media (hover: hover) and (pointer: fine) { .more:hover::after { transform: translateX(3px); } }
 .lead-in { margin-bottom: 8px; font-family: var(--serif); font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--muted); }
 .h2 { font-size: clamp(2.2rem, 4.2vw, 3.5rem); line-height: 1.04; letter-spacing: -.02em; }
@@ -384,3 +384,7 @@ html:has(.nav.open) { overflow: hidden; }
 
 /* the travel-map pins on About me: a bigger invisible target around each small dot */
 .orig .map-dot::after, .orig .map-group::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+/* the 404: the title alone over its rule, then a short note and two ways back */
+.not-found .big-serif { max-width: 30em; font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.nf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
+.not-found { padding-bottom: clamp(96px, 12vw, 160px); }
