@@ -130,3 +130,17 @@ h2[data-split] .w { display: inline-block; }
 .js img[src*="assets/img/ink/"]:not([data-ink="off"]):not(.ink-plain),
 .js img[src*="assets/img/paintings/"]:not([data-ink="off"]):not(.ink-plain),
 .js img[src*="assets/img/photos/"]:not([data-ink="off"]):not(.ink-plain) { visibility: hidden; animation: ink-safety 0s linear 6s forwards; }
+
+/* ---------- paper and ink (step 4 of the dotted site): the pictures are pen drawings now, so the page around them is
+   only paper and ink. The painted colour washes, the notebook's blue rules and red margin, the sea-green panels, the navy
+   footer and the navy shading under card labels all go. The faint ink grid, the blue pen for links and the rating
+   colours stay. ---------- */
+.sheet {
+  background-image: linear-gradient(rgba(22, 24, 29, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 24, 29, .045) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px; background-position: center top, center top; }
+.card, .card.rows { background-color: #fff; background-image: none; }
+.panel { background: transparent; }
+.site-footer { background: var(--ink); }
+.orig .card-media { background: var(--paper); }
+.orig .card-media-meta { background: linear-gradient(0deg, rgba(253, 252, 249, .96) 30%, rgba(253, 252, 249, 0)); }
+.orig .card-media-meta, .orig .card-media-meta .ticker, .orig .card-media-meta * { color: var(--ink); }

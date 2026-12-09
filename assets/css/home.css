@@ -503,26 +503,32 @@ html:has(.nav.open) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .entry-hero { position: relative; } .entry-hero .cue { animation: none; } }
 
-/* ---------- What we do: a centred statement, then the three things the companies we cover have in common, as three
-   even notes on paper, closed by what they add up to. The sectors themselves are shown further down ("Sectors covered"). ---------- */
+/* ---------- What we do: a split. The pen drawing stands on the left; on the right the statement, then the three
+   things the companies we cover have in common as ruled rows, closed by what they add up to.
+   The sectors themselves are shown further down ("Sectors covered"). ---------- */
 /* the page rests with this section's top under the header, so its padding starts below the header */
 .sheet > section.what-we-do { padding-block: calc(var(--nav-h) + clamp(40px, 6vw, 88px)) clamp(24px, 3vw, 48px); }
-.wwd { text-align: center; }
+.wwd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+.wwd-art { margin: 0; }
+.wwd-art img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
 .wwd-kicker { margin-bottom: 10px; font-family: var(--serif); font-size: 1.05rem; color: var(--muted); }
-.wwd-head { font-size: clamp(2.3rem, 1.3rem + 2.8vw, 3.75rem); line-height: 1.02; letter-spacing: -.02em; font-weight: 400; }
+.wwd-head { font-size: clamp(2.3rem, 1.3rem + 2.4vw, 3.5rem); line-height: 1.02; letter-spacing: -.02em; font-weight: 400; text-wrap: balance; }
 .wwd-head em { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
-.wwd-sub { max-width: 34em; margin: 22px auto 0; color: var(--ink-soft); text-wrap: balance; }
-.wwd-traits { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 1040px; margin: 48px auto 0; padding: 0; text-align: left; }
-.wwd-traits li { padding: 20px 22px 24px; background: #fffdf7; border: 1px solid var(--ink); box-shadow: 6px 6px 0 -1px #fff, 6px 6px 0 0 #e3ded2; }
-.wwd-traits .n { font-family: var(--serif); font-style: italic; font-size: .95rem; color: var(--pen); }
-.wwd-traits h3 { margin-top: 8px; font-size: 1.5rem; line-height: 1.15; }
-.wwd-traits p { margin: 6px 0 0; font-size: .96rem; color: var(--ink-soft); }
-.wwd-close { margin: 40px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.3rem, 1rem + .9vw, 1.7rem); color: var(--ink); }
+.wwd-sub { max-width: 32em; margin: 22px 0 0; color: var(--ink-soft); }
+.wwd-traits { list-style: none; margin: 36px 0 0; padding: 0; border-top: 2px solid var(--ink); }
+.wwd-traits li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); column-gap: 8px; align-items: baseline; padding: 18px 0 20px; border-bottom: 1px solid rgba(22, 24, 29, .22); }
+.wwd-traits .n { grid-row: span 2; font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--pen); }
+.wwd-traits h3 { margin: 0; font-size: 1.45rem; line-height: 1.15; }
+.wwd-traits p { margin: 4px 0 0; font-size: .96rem; color: var(--ink-soft); }
+.wwd-close { margin: 28px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.3rem, 1rem + .9vw, 1.7rem); color: var(--ink); }
 @media (max-width: 899.98px) {
   .sheet > section.what-we-do { padding-top: calc(var(--nav-h) + 28px); }
+  /* phones: the words come first, the drawing follows as a wide crop so it doesn't push the rows a screen down */
+  .wwd { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .wwd-text { order: -1; }
+  .wwd-art img { aspect-ratio: 4 / 3; object-position: 50% 55%; }
   .wwd-head { font-size: clamp(2.1rem, 9vw, 2.6rem); }
-  .wwd-traits { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 32px; }
-  .wwd-close { margin-top: 32px; }
+  .wwd-traits { margin-top: 28px; }
 }
 
 /* ---------- the contact band on paper: the pen-drawn manta sits on the same paper as the page, so the words are ink ---------- */
