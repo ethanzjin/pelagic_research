@@ -218,5 +218,8 @@
 .route-step > .route-panel.is-art { min-height: 0; aspect-ratio: 4 / 3; max-width: 640px; margin: 26px 8px 8px; outline: 1px solid rgba(22, 24, 29, .3); outline-offset: 7px; }
 /* pinned: the outer line belongs to the frame, so it holds still while the drawings change inside it */
 .route-steps.is-live .route-frame:has(.is-art) { border: 1px solid rgba(22, 24, 29, .3); border-radius: 11px; }
-.route-frame .route-panel.is-art { inset: 7px; transform: none; transition: opacity 1100ms ease; }
+/* changing drawings: the new one fades in on top of the old, which stays fully drawn beneath until it is covered and
+   only then drops away, so the frame never washes through to the paper between them */
+.route-frame .route-panel.is-art { inset: 7px; transform: none; z-index: 1; transition: opacity 0s linear 1100ms, z-index 0s linear 1100ms; }
+.route-frame .route-panel.is-art.is-on { z-index: 2; transition: opacity 1100ms ease; }
 @media (max-width: 899px) { .route-frame .route-panel.is-art { padding: 0; inset: 6px; } }

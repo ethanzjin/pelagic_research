@@ -205,8 +205,7 @@ void main() {
   }
 
   // slow: a step's drawing printing in again as its step comes on takes its time, like a page being turned
-  const SLOW = 1.8;
-  function dissolve(plate, slow) {
+  function dissolve(plate) {
     const img = plate.img, parent = img.parentElement;
     if (reduce || !parent) return reveal(plate);
     // a fine paper screen over the finished print, two page px a cell, that thins away cell by cell along a ragged front
@@ -237,7 +236,7 @@ void main() {
       order[c] = b8(i, j);
       px[c * 4] = paper[0]; px[c * 4 + 1] = paper[1]; px[c * 4 + 2] = paper[2];
     }
-    const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8)) * (slow ? SLOW : 1);
+    const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8));
     // like the cover, the picture pushes in a little as it settles
     if (img.animate) img.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
     const t0 = performance.now();
@@ -316,16 +315,6 @@ void main() {
     if (img.complete) go(); else img.addEventListener("load", go, { once: true });
     img.addEventListener("error", () => showPlain(img), { once: true });
   }
-
-  // a picture shown again (a step's drawing coming on in a pinned step section, painted.js) prints in again through its
-  // paper screen; one not printed yet prints in when it is ready, as usual
-  document.addEventListener("ink:replay", (e) => {
-    const plate = plates.get(e.target);
-    if (!plate || !plate.url || plate.swapping) return;
-    seen.unobserve(e.target);
-    if (plate.veil) { plate.veil.remove(); plate.veil = null; }
-    dissolve(plate, true);
-  });
 
   function take(root) {
     const found = root.matches && root.matches(PICTURES) ? [root] : [...(root.querySelectorAll ? root.querySelectorAll(PICTURES) : [])];
