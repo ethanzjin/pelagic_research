@@ -204,7 +204,26 @@ void main() {
     return [253, 252, 249];
   }
 
-  // slow: a step's drawing printing in again as its step comes on takes its time, like a page being turned
+  // the ragged front, shared by the entrance and the hand-over between step drawings: for a screen of cw x ch cells it
+  // works out once where each cell sits on the climb from the lower left, and its own dither order; open(k) then says,
+  // for a moment k from 0 to 1, whether each cell has opened yet
+  function frontOf(cw, ch, bc) {
+    const n = .045 * bc / 2.5, at = new Float32Array(cw * ch), order = new Float32Array(cw * ch);
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+      const c = j * cw + i;
+      at[c] = (1 - (j + .5) / ch) * .7 + ((i + .5) / cw) * .3 + (vnoise(i * n, j * n) - .5) * .35;
+      order[c] = b8(i, j);
+    }
+    return (k, alpha) => {
+      const e = 1 - Math.pow(1 - k, 3);   // ease-out: quick to start, gentle to finish
+      const head = e * (1.4 + 2 * FADE_BAND) - FADE_BAND - .2;   // the front starts below every cell and ends past every cell
+      for (let c = 0; c < at.length; c++) {
+        const m = Math.min(1, Math.max(0, (head - at[c]) / FADE_BAND * .5 + .5));
+        alpha[c * 4 + 3] = order[c] < m ? 0 : 255;
+      }
+    };
+  }
+
   function dissolve(plate) {
     const img = plate.img, parent = img.parentElement;
     if (reduce || !parent) return reveal(plate);
@@ -227,27 +246,15 @@ void main() {
     plate.veil = veil;
     const vx = veil.getContext("2d");
     const cells = vx.createImageData(cw, ch), px = cells.data;
-    const paper = paperBehind(img), n = .045 * bc / 2.5;
-    // each cell's place on the front, worked out once: how far along the climb it sits, plus its own dither order
-    const at = new Float32Array(cw * ch), order = new Float32Array(cw * ch);
-    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
-      const c = j * cw + i;
-      at[c] = (1 - (j + .5) / ch) * .7 + ((i + .5) / cw) * .3 + (vnoise(i * n, j * n) - .5) * .35;
-      order[c] = b8(i, j);
-      px[c * 4] = paper[0]; px[c * 4 + 1] = paper[1]; px[c * 4 + 2] = paper[2];
-    }
+    const paper = paperBehind(img), open = frontOf(cw, ch, bc);
+    for (let c = 0; c < cw * ch; c++) { px[c * 4] = paper[0]; px[c * 4 + 1] = paper[1]; px[c * 4 + 2] = paper[2]; }
     const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8));
     // like the cover, the picture pushes in a little as it settles
     if (img.animate) img.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
     const t0 = performance.now();
     const frame = (now) => {
       const k = Math.min(1, Math.max(0, (now - t0) / ms));
-      const e = 1 - Math.pow(1 - k, 3);   // ease-out: quick to start, gentle to finish
-      const head = e * (1.4 + 2 * FADE_BAND) - FADE_BAND - .2;   // the front starts below every cell and ends past every cell
-      for (let c = 0; c < at.length; c++) {
-        const m = Math.min(1, Math.max(0, (head - at[c]) / FADE_BAND * .5 + .5));
-        px[c * 4 + 3] = order[c] < m ? 0 : 255;
-      }
+      open(k, px);
       vx.putImageData(cells, 0, 0);
       if (!plate.shown) reveal(plate);   // the veil is painted over it: now the print can show beneath
       if (plate.veil !== veil) return;   // a newer dissolve has taken over
@@ -315,6 +322,60 @@ void main() {
     if (img.complete) go(); else img.addEventListener("load", go, { once: true });
     img.addEventListener("error", () => showPlain(img), { once: true });
   }
+
+  /* ---------- the hand-over between step drawings (painted.js): the old drawing thins away through its dots ---------- */
+  // the outgoing drawing is copied onto a canvas laid over its frame, the new one is shown beneath at once, and the copy
+  // opens cell by cell along the same ragged front as the entrance, slower, like a page being turned. Nothing passes
+  // through the paper, so the frame never washes out, and it runs the same forwards and backwards
+  const HANDOVER_SLOW = 1.8;
+  document.addEventListener("ink:leave", (e) => {
+    const img = e.target, next = e.detail && e.detail.next;
+    const panel = img.parentElement, frame = panel && panel.parentElement;
+    if (!frame || !(img instanceof HTMLImageElement)) return;
+    const nextPlate = next && plates.get(next);
+    if (nextPlate && nextPlate.veil) { nextPlate.veil.remove(); nextPlate.veil = null; if (!nextPlate.shown) reveal(nextPlate); }
+    if (frame.inkLeave) { frame.inkLeave.remove(); frame.inkLeave = null; }   // a hand-over still running gives way
+    if (reduce || !img.complete || !img.naturalWidth) return;
+    const f = fitOf(img), d = f.d;
+    if (!f.W || !f.H) return;
+    const W = Math.round(f.W * d), H = Math.round(f.H * d), bc = Math.max(2, Math.round(FADE_PX * d));
+    const cw = Math.ceil(W / bc), ch = Math.ceil(H / bc);
+    const snap = document.createElement("canvas");
+    snap.width = W; snap.height = H;
+    try { snap.getContext("2d").drawImage(img, f.ox * d, f.oy * d, f.cw * d, f.ch * d); }
+    catch (err) { console.error("ink plates: could not hand a step drawing over", err); return; }
+    const veil = document.createElement("canvas");
+    veil.setAttribute("aria-hidden", "true");
+    veil.width = W; veil.height = H;
+    Object.assign(veil.style, {
+      position: "absolute", pointerEvents: "none", zIndex: "5", borderRadius: "3px",
+      left: panel.offsetLeft + panel.clientLeft + img.offsetLeft + "px", top: panel.offsetTop + panel.clientTop + img.offsetTop + "px",
+      width: f.W + "px", height: f.H + "px",
+    });
+    frame.appendChild(veil);
+    frame.inkLeave = veil;
+    const vx = veil.getContext("2d");
+    vx.imageSmoothingEnabled = false;
+    const mask = document.createElement("canvas");
+    mask.width = cw; mask.height = ch;
+    const mx = mask.getContext("2d"), cells = mx.createImageData(cw, ch), open = frontOf(cw, ch, bc);
+    const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8)) * HANDOVER_SLOW;
+    if (next && next.animate) next.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
+    const t0 = performance.now();
+    const step = (now) => {
+      if (frame.inkLeave !== veil) return;   // a newer hand-over has taken over
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
+      open(k, cells.data);
+      mx.putImageData(cells, 0, 0);
+      vx.globalCompositeOperation = "copy";
+      vx.drawImage(mask, 0, 0, W, H);          // the cells still closed
+      vx.globalCompositeOperation = "source-in";
+      vx.drawImage(snap, 0, 0);                // the old drawing, only where they are
+      vx.globalCompositeOperation = "source-over";
+      if (k < 1) requestAnimationFrame(step); else { veil.remove(); frame.inkLeave = null; }
+    };
+    step(t0);
+  });
 
   function take(root) {
     const found = root.matches && root.matches(PICTURES) ? [root] : [...(root.querySelectorAll ? root.querySelectorAll(PICTURES) : [])];
