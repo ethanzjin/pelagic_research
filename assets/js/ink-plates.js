@@ -10,7 +10,7 @@
 (() => {
   const PICTURES = 'img[src*="assets/img/ink/"]:not([data-ink="off"]), img[src*="assets/img/paintings/"]:not([data-ink="off"]), img[src*="assets/img/photos/"]:not([data-ink="off"])';
   const LIGHTEN = 0.3;          // as on the cover: how far the grey shading is lifted towards the paper
-  const FADE_PX = 2;            // the entrance's paper screen: page px a cell
+  const FADE_PX = 1;            // the entrance's paper screen: page px a cell, as fine as the dots so no squares show
   const FADE_BAND = 0.45;       // how wide the soft front is, as a share of the picture
   // a small picture is printed finer than the screen and each screen pixel averages the fine dots under it, so its dots
   // shrink below a screen pixel and read as fine engraving rather than blocks: up to SUPER fine dots per page px, aiming
@@ -209,10 +209,19 @@ void main() {
   // for a moment k from 0 to 1, whether each cell has opened yet
   function frontOf(cw, ch, bc) {
     const n = .045 * bc / 2.5, at = new Float32Array(cw * ch), order = new Float32Array(cw * ch);
-    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
-      const c = j * cw + i;
-      at[c] = (1 - (j + .5) / ch) * .7 + ((i + .5) / cw) * .3 + (vnoise(i * n, j * n) - .5) * .35;
-      order[c] = b8(i, j);
+    // the ragged edge's noise is smooth, so it is worked out every NOISE_STEP cells and blended between, which keeps a
+    // fine grid on a big picture quick to set up
+    const NOISE_STEP = 4, gw = Math.ceil(cw / NOISE_STEP) + 2, gh = Math.ceil(ch / NOISE_STEP) + 2, grid = new Float32Array(gw * gh);
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) grid[y * gw + x] = vnoise(x * NOISE_STEP * n, y * NOISE_STEP * n);
+    for (let j = 0; j < ch; j++) {
+      const gy = j / NOISE_STEP, y0 = Math.floor(gy), fy = gy - y0;
+      for (let i = 0; i < cw; i++) {
+        const gx = i / NOISE_STEP, x0 = Math.floor(gx), fx = gx - x0, r = y0 * gw + x0;
+        const top = grid[r] + (grid[r + 1] - grid[r]) * fx, bottom = grid[r + gw] + (grid[r + gw + 1] - grid[r + gw]) * fx;
+        const c = j * cw + i;
+        at[c] = (1 - (j + .5) / ch) * .7 + ((i + .5) / cw) * .3 + (top + (bottom - top) * fy - .5) * .35;
+        order[c] = b8(i, j);
+      }
     }
     return (k, alpha) => {
       const e = 1 - Math.pow(1 - k, 3);   // ease-out: quick to start, gentle to finish
@@ -229,7 +238,7 @@ void main() {
     if (reduce || !parent) return reveal(plate);
     // a fine paper screen over the finished print, two page px a cell, that thins away cell by cell along a ragged front
     // climbing from the lower left; the front is wide and soft, so the print reads as fading in through its own dots
-    const f = fitOf(img), d = f.d, bc = Math.max(2, Math.round(FADE_PX * d));
+    const f = fitOf(img), d = f.d, bc = Math.max(1, Math.round(FADE_PX * d));
     const cw = Math.ceil(f.W * d / bc), ch = Math.ceil(f.H * d / bc);
     if (!cw || !ch) return reveal(plate);
     const veil = document.createElement("canvas");
