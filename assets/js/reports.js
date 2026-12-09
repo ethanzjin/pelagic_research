@@ -33,12 +33,12 @@
      pdf          path to the PDF, or "" if not uploaded yet
      tearsheet    optional; true once tools/tearsheets.json has this report's entry
                   (adds a "One-page tear sheet" link; text must be copied from the PDF)
-     image        optional picture for this report's card (e.g. "assets/img/paintings/plate-<id>-900.jpg",
-                  a 4:3 crop); otherwise the sector photo is used
-     plate        optional painting behind the report page's header:
-                  { wide: "assets/img/paintings/plate-<id>-wide", credit: "Artist, <i>Title</i> (year)" }
-                  where -1200.jpg and -2400.jpg (2.4:1 crops) both exist. Public-domain paintings
-                  only; the credit appears in the page footer.
+     image        optional picture for this report's card (e.g. "assets/img/ink/plate-<id>-900.jpg",
+                  a 4:3 crop), plus a 180px-wide copy beside it (plate-<id>-180.jpg) for the homepage list;
+                  otherwise the sector photo is used
+     plate        optional pen drawing behind the report page's header:
+                  { wide: "assets/img/ink/plate-<id>-wide" }
+                  where -1200.jpg and -2400.jpg (2.4:1 crops) both exist.
      author       optional, e.g. "Ethan Jin"
      format       optional; "pitch" marks a slide-deck pitch rather than a
                   written report (adds a "Pitch deck" tag and button labels)
@@ -76,8 +76,8 @@ window.PELAGIC_REPORTS = [
   {
     id: "2026-11-ora",
     tearsheet: true,
-    image: "assets/img/paintings/plate-2026-11-ora-900.jpg",
-    plate: { wide: "assets/img/paintings/plate-2026-11-ora-wide", credit: "Johan Christian Dahl, <i>An Eruption of Vesuvius</i> (1824)" },
+    image: "assets/img/ink/plate-2026-11-ora-900.jpg",
+    plate: { wide: "assets/img/ink/plate-2026-11-ora-wide" },
     title: "Ormat Technologies: A Hot Story That Pays Off Too Late",
     company: "Ormat Technologies",
     ticker: "NYSE: ORA",
@@ -111,8 +111,8 @@ window.PELAGIC_REPORTS = [
   {
     id: "2026-11-fslr",
     tearsheet: true,
-    image: "assets/img/paintings/plate-2026-11-fslr-900.jpg",
-    plate: { wide: "assets/img/paintings/plate-2026-11-fslr-wide", credit: "Vincent van Gogh, <i>Wheat Field with Cypresses</i> (1889)" },
+    image: "assets/img/ink/plate-2026-11-fslr-900.jpg",
+    plate: { wide: "assets/img/ink/plate-2026-11-fslr-wide" },
     aliases: ["2026-11-fslr-pitch"],
     title: "First Solar: Policy Tailwinds Behind America's Largest Solar Maker",
     company: "First Solar",
@@ -154,8 +154,8 @@ window.PELAGIC_REPORTS = [
   {
     id: "2026-10-ceg",
     tearsheet: true,
-    image: "assets/img/paintings/plate-2026-10-ceg-900.jpg",
-    plate: { wide: "assets/img/paintings/plate-2026-10-ceg-wide", credit: "Camille Pissarro, <i>Morning, An Overcast Day, Rouen</i> (1896)" },
+    image: "assets/img/ink/plate-2026-10-ceg-900.jpg",
+    plate: { wide: "assets/img/ink/plate-2026-10-ceg-wide" },
     title: "Constellation Energy: Upside Without Beating the Street",
     company: "Constellation Energy",
     ticker: "NASDAQ: CEG",

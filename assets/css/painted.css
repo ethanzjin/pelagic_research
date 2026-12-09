@@ -22,15 +22,17 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
 p { margin: 0; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 .wrap { max-width: 1200px; margin: 0 auto; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
-.skip { position: absolute; left: -9999px; }
-.skip:focus { left: 16px; top: 12px; z-index: 50; background: var(--paper); padding: 8px 12px; }
+/* the skip link waits just above the screen and drops in, above the header, when it gets keyboard focus */
+.skip { position: fixed; left: 16px; top: 12px; z-index: 90; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--ink); transform: translateY(calc(-100% - 24px)); }
+.skip:focus { transform: none; }
 
 /* ---------- header: white on the painting, ink on paper once you scroll past it ---------- */
 .site-header { position: fixed; z-index: 60; top: 0; left: 0; right: 0; color: var(--ink);
   transition: background-color 220ms var(--ease-ui), color 220ms var(--ease-ui), box-shadow 220ms var(--ease-ui); }
 .site-header.on-paper { background: var(--paper); color: var(--ink); box-shadow: 0 1px 0 var(--hair); }
 .site-header .wrap { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--serif); font-size: 1.4rem; }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font-family: var(--serif); font-size: 1.4rem; }
 .brand img { width: 50px; height: auto; filter: invert(1) brightness(.18); }
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav a { position: relative; text-decoration: none; font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 6px 0; }
@@ -58,6 +60,29 @@ p { margin: 0; }
 .banner h1 { font-size: clamp(3rem, 7vw, 6.2rem); line-height: .95; letter-spacing: -.03em; }
 .banner h1 .w { display: inline-block; animation: rise 800ms var(--ease-out) both; animation-delay: calc(180ms + var(--i) * 60ms); }
 .banner .sub { margin-top: 20px; max-width: 40em; font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.55; color: var(--ink-soft); animation: fade-up 700ms var(--ease-out) 480ms both; text-wrap: pretty; }
+/* a heading with no picture: just the title on paper, sized to its words (the report pages keep their plates) */
+.banner.plain, .p-report .banner.plain { min-height: 0; }
+.banner.plain::before { content: none; }
+.banner.plain .wrap { padding-block: calc(var(--nav-h) + clamp(40px, 5vw, 72px)) 0; }
+/* the page starts close under its heading */
+.banner.plain + .sheet > .block:first-child { padding-top: clamp(32px, 3.5vw, 48px); }
+/* a masthead: the title and its line side by side, closed by an ink rule, then the page's own sections */
+.banner.plain .head-row { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px clamp(32px, 5vw, 72px); align-items: end;
+  padding-bottom: clamp(22px, 2.6vw, 32px); border-bottom: 2px solid var(--ink); }
+.banner.plain .head-row .sub { margin-top: 0; max-width: 34em; padding-bottom: .35em; }
+.banner.plain .head-row h1:only-child { grid-column: 1 / -1; }
+.page-index { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; padding-top: 12px; font-family: var(--sans); font-size: .95rem;
+  animation: fade-up 700ms var(--ease-out) 560ms both; }
+.page-index span { color: var(--muted); margin-right: 4px; }
+.page-index a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: transparent;
+  text-underline-offset: .28em; text-decoration-thickness: 1px; transition: text-decoration-color 220ms var(--ease-ui); }
+.page-index a:hover, .page-index a:focus-visible { text-decoration-color: currentColor; }
+main h2[id], .cta[id] { scroll-margin-top: calc(var(--nav-h) + 32px); }
+@media (max-width: 899.98px) {
+  .banner.plain .head-row { grid-template-columns: minmax(0, 1fr); }
+  .page-index { gap: 0 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .page-index { animation: none; } }
 @keyframes rise { from { opacity: 0; transform: translate3d(0, .35em, 0); } }
 @keyframes fade-up { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
 
@@ -75,7 +100,7 @@ p { margin: 0; }
 figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; font-size: .95rem; color: var(--ink-soft); }
 .fig-no { margin-right: 8px; font-family: var(--sans); font-style: normal; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #b4472e; }
 .more { color: var(--pen); text-decoration: none; font-weight: 500; }
-.more::after { content: " \203A"; display: inline-block; transition: transform 220ms var(--ease-ui); }
+.more::after { content: " \203A"; display: inline-block; white-space: pre; transition: transform 220ms var(--ease-ui); }
 @media (hover: hover) and (pointer: fine) { .more:hover::after { transform: translateX(3px); } }
 .lead-in { margin-bottom: 8px; font-family: var(--serif); font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--muted); }
 .h2 { font-size: clamp(2.2rem, 4.2vw, 3.5rem); line-height: 1.04; letter-spacing: -.02em; }
@@ -136,7 +161,8 @@ figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; fo
 .btn.light:active { box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) and (pointer: fine) { .btn.light:hover { background: var(--pen); } }
 .link { color: var(--pen); text-decoration: underline; text-decoration-color: rgba(47, 53, 214, .35); text-underline-offset: .2em; transition: text-decoration-color 180ms ease; font-weight: 500; }
-@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-color: currentColor; } }
+.link, main :is(p, li) a:not([class]) { color: var(--pen); text-decoration: underline; text-decoration-color: rgba(47, 53, 214, .35); text-underline-offset: .2em; transition: text-decoration-color 180ms ease; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .link:hover, main :is(p, li) a:not([class]):hover { text-decoration-color: currentColor; } }
 
 /* the deep: dark sections with slowly drifting bathymetric contours */
 .deep { position: relative; isolation: isolate; overflow: hidden; background: var(--deep); color: var(--on-deep); padding-block: clamp(72px, 9vw, 128px); }
@@ -183,6 +209,8 @@ figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; fo
 
 @media (hover: hover) and (pointer: fine) { .cta:hover img { transform: scale(1.03); } }
 .cta p { font-family: var(--serif); font-size: clamp(1.5rem, 2.8vw, 2.3rem); line-height: 1.15; max-width: 22em; }
+.cta:not(:has(img)) { border: 1px solid var(--ink); }
+.cta:not(:has(img))::before { content: none; }
 
 /* once-only reveals */
 /* Content is visible by default: only blocks painted.js is actually watching (.is-pending, below the fold when the
@@ -257,6 +285,12 @@ html:has(.nav.open) { overflow: hidden; }
 .footer-grid h2 { font-family: inherit; }
 .site-footer .fine a { color: inherit; }
 .site-footer .fine.credits { margin-top: 12px; padding-top: 0; border-top: 0; }
+/* picture credits fold into one line that opens on click; nothing is dropped */
+.site-footer details.credits summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
+.site-footer details.credits summary::-webkit-details-marker { display: none; }
+.site-footer details.credits summary::after { content: " +"; white-space: pre; }
+.site-footer details.credits[open] summary::after { content: " 2"; }
+.site-footer details.credits p { margin: 4px 0 0; }
 /* "Copied" above the contact page's copy button: rises into place, then fades */
 .orig .copy-bubble { transition: opacity 200ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1); }
 .orig .copy-bubble.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -350,3 +384,7 @@ html:has(.nav.open) { overflow: hidden; }
 
 /* the travel-map pins on About me: a bigger invisible target around each small dot */
 .orig .map-dot::after, .orig .map-group::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+/* the 404: the title alone over its rule, then a short note and two ways back */
+.not-found .big-serif { max-width: 30em; font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.nf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
+.not-found { padding-bottom: clamp(96px, 12vw, 160px); }

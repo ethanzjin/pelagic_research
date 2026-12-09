@@ -18,9 +18,9 @@ const SECTORS = {
 
 // Card and panel photography per sector; a report can override it with an `image` field.
 const SECTOR_PHOTOS = {
-  marine: "assets/img/photos/marine.jpg",
-  energy: "assets/img/photos/energy.jpg",
-  infrastructure: "assets/img/photos/infrastructure.jpg",
+  marine: "assets/img/ink/marine.jpg",
+  energy: "assets/img/ink/energy.jpg",
+  infrastructure: "assets/img/ink/infrastructure.jpg",
 };
 
 const reports = (window.PELAGIC_REPORTS || [])
@@ -144,6 +144,13 @@ function reportUrl(r) {
 
 function reportPhoto(r) {
   return r.image || SECTOR_PHOTOS[r.sector] || "";
+}
+
+// the ledger shows each picture at about 86px, so it loads a 180px copy (made next to the full picture as <name>-180.jpg);
+// if a new report has no small copy yet, the row falls back to the full picture
+function reportThumb(r) {
+  const full = reportPhoto(r);
+  return full ? full.replace(/(-900)?\.jpg$/, "-180.jpg") : "";
 }
 
 const isNum = (v) => typeof v === "number" && isFinite(v) && v > 0;
@@ -323,7 +330,7 @@ function ledgerRow(r) {
   const photo = reportPhoto(r);
   return `
     <a class="ledger-row" href="${reportUrl(r)}" data-reveal>
-      <span class="ledger-plate">${photo ? `<img src="${esc(photo)}" alt="" width="160" height="120" loading="lazy">` : ""}</span>
+      <span class="ledger-plate">${photo ? `<img src="${esc(reportThumb(r))}" data-ink-src="${esc(photo)}" alt="" width="160" height="120" loading="lazy" onerror="this.onerror=null;this.src='${esc(photo)}'">` : ""}</span>
       <span class="ledger-main">
         <span class="ledger-meta">${issueTag(r)}<span>${fmtDate(r.date)}</span><span>${esc(SECTORS[r.sector] || r.sector || "")}</span></span>
         <span class="ledger-company">${esc(r.company)} <span class="ticker">${esc(r.ticker)}</span></span>
