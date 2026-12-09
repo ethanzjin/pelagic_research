@@ -60,6 +60,10 @@ p { margin: 0; }
 .banner h1 { font-size: clamp(3rem, 7vw, 6.2rem); line-height: .95; letter-spacing: -.03em; }
 .banner h1 .w { display: inline-block; animation: rise 800ms var(--ease-out) both; animation-delay: calc(180ms + var(--i) * 60ms); }
 .banner .sub { margin-top: 20px; max-width: 40em; font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.55; color: var(--ink-soft); animation: fade-up 700ms var(--ease-out) 480ms both; text-wrap: pretty; }
+/* a heading with no picture: just the title on paper, sized to its words (the report pages keep their plates) */
+.banner.plain, .p-report .banner.plain { min-height: 0; }
+.banner.plain::before { content: none; }
+.banner.plain .wrap { padding-block: calc(var(--nav-h) + clamp(56px, 9vw, 128px)) clamp(32px, 4vw, 56px); }
 @keyframes rise { from { opacity: 0; transform: translate3d(0, .35em, 0); } }
 @keyframes fade-up { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
 
@@ -186,6 +190,8 @@ figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; fo
 
 @media (hover: hover) and (pointer: fine) { .cta:hover img { transform: scale(1.03); } }
 .cta p { font-family: var(--serif); font-size: clamp(1.5rem, 2.8vw, 2.3rem); line-height: 1.15; max-width: 22em; }
+.cta:not(:has(img)) { border: 1px solid var(--ink); }
+.cta:not(:has(img))::before { content: none; }
 
 /* once-only reveals */
 /* Content is visible by default: only blocks painted.js is actually watching (.is-pending, below the fold when the

@@ -192,8 +192,7 @@ function notFoundPage(template) {
   const [head, rest] = template.split('<main id="main">');
   const foot = rest.split("</main>")[1];
   const main = `<main id="main">
-  <section class="banner">
-    <div class="banner-art" aria-hidden="true"><img src="assets/img/paintings/banner-research-1200.jpg" srcset="assets/img/paintings/banner-research-1200.jpg 1200w, assets/img/paintings/banner-research-2400.jpg 2400w" sizes="(max-width: 899.98px) 350vw, 100vw" alt="" width="2400" height="1000"></div>
+  <section class="banner plain">
     <div class="wrap"><h1>Page not found</h1><p class="sub">This page doesn't exist, or it has moved. Every report is still on the research page.</p></div>
   </section>
   <div class="sheet">
