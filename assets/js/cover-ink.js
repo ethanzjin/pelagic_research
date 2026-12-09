@@ -25,7 +25,9 @@
   const PAPER_RGB = [253, 252, 249];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // a phone or tablet: 1.5 page px per dot; a laptop or monitor: 1 page px, so the dots look as fine there as on a phone
-  const dotPx = () => (Math.max(screen.width || 0, innerWidth) >= 1100 ? 1 : 1.5);
+  // a laptop or monitor: one page px per dot, printed at up to 2x. A phone or tablet: one screen pixel per dot at its full
+  // resolution (up to 3x), where the drawing is smaller, so it is just as fine against the drawing as on a computer
+  const desk = () => Math.max(screen.width || 0, innerWidth) >= 1100;
 
   hero.classList.add("has-ink");
   const canvas = document.createElement("canvas");
@@ -186,7 +188,7 @@ void main() {
   vec2 s = px / res;
   if (outp > 0.) {
     // sinking: columns of dots slide down at slightly different speeds, the bottom first, thinning out as they fall
-    float col = floor(px.x / (cell * 3.));
+    float col = floor(px.x / (3. * max(cell, floor(dpr + .5))));   // three page px wide, however fine the dots
     float speed = .75 + hash(vec2(col, 7.)) * .5;
     float k = clamp(outp * 1.45 - hash(vec2(col, 3.)) * .25 - (1. - s.y) * .2, 0., 1.);
     vec2 drop = floor(vec2(0., 75. * dpr * speed * k * k) / cell + .5) * cell;   // whole dots, so they stay crisp
@@ -250,7 +252,7 @@ void main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(U.res, canvas.width, canvas.height);
     gl.uniform4f(U.rect, ...st.rect);
-    gl.uniform1f(U.cell, Math.max(1, Math.round(dotPx() * st.dpr)));
+    gl.uniform1f(U.cell, desk() ? Math.max(1, Math.round(st.dpr)) : 1);
     gl.uniform1f(U.lighten, LIGHTEN);
     gl.uniform1f(U.prog, st.prog);
     gl.uniform1f(U.outp, st.out);
@@ -263,7 +265,7 @@ void main() {
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
 
   function layout() {
-    st.dpr = Math.min(devicePixelRatio || 1, 2);
+    st.dpr = Math.min(devicePixelRatio || 1, desk() ? 2 : 3);
     const r = place(), d = st.dpr;
     canvas.width = Math.round(r.W * d); canvas.height = Math.round(r.H * d);
     st.rect = [r.x * d, r.y * d, r.w * d, r.h * d];

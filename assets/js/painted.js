@@ -438,7 +438,24 @@
       done.style.strokeDashoffset = String(len * (1 - at[k]));
     };
     // the steps sit on top of one another while pinned, so the list keeps the height of the tallest one
-    const fit = () => { if (list) list.style.setProperty("--tallest", live ? `${Math.max(...steps.map((s) => s.offsetHeight))}px` : ""); };
+    const fit = () => {
+      if (list) list.style.setProperty("--tallest", live ? `${Math.max(...steps.map((s) => s.offsetHeight))}px` : "");
+      trim();
+    };
+    // the pinned frame is a full screen tall with the words and panel centred in it; the empty bands above and below
+    // them are measured so the stylesheet can pull the blocks either side in, leaving one ordinary gap. Above the
+    // frame only when the heading is hidden (wide screens): on a phone the heading sits there and keeps its space.
+    const pin = sec.querySelector(".route-pin"), grid = sec.querySelector(".route-grid"), head = sec.querySelector(".route-head");
+    const trim = () => {
+      if (!live || !pin || !grid) { sec.style.removeProperty("--pin-top"); sec.style.removeProperty("--pin-bot"); return; }
+      const kids = [...grid.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height > 0);
+      if (!kids.length) return;
+      const pr = pin.getBoundingClientRect();
+      const top = Math.max(0, Math.min(...kids.map((r) => r.top)) - pr.top), bot = Math.max(0, pr.bottom - Math.max(...kids.map((r) => r.bottom)));
+      const headShown = !!head && getComputedStyle(head).display !== "none";
+      sec.style.setProperty("--pin-top", `${headShown ? 0 : Math.round(top)}px`);
+      sec.style.setProperty("--pin-bot", `${Math.round(bot)}px`);
+    };
     const update = () => {
       pending = false;
       if (!live) return;
