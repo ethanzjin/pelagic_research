@@ -174,12 +174,17 @@ void main() {
         else if (i === b) halftone(img, ramp(x, IN));
         else halftone(img, 0);
       });
-      const key = `${b}:${a.toFixed(4)}:${canvas.width}`;
+      // between changes the canvas is plain paper, as the frame always was: a drawing still waiting to fade in
+      // (ink-plates.js) must show paper behind it, not its tiles, or it seems to load twice
+      const rest = x <= OUT[0] || x >= IN[1];
+      const key = rest ? `rest:${canvas.width}` : `${b}:${a.toFixed(4)}:${canvas.width}`;
       if (key === drawn) return;
       drawn = key;
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(INK[0] / 255, INK[1] / 255, INK[2] / 255, 1);
+      const ground = rest ? PAPER : INK;
+      gl.clearColor(ground[0] / 255, ground[1] / 255, ground[2] / 255, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
+      if (rest) return;
       gl.uniform2f(u.grid, grid.cols, grid.rows);
       gl.uniform2f(u.res, grid.W, grid.H);
       gl.uniform2f(u.off, grid.off[0], grid.off[1]);
