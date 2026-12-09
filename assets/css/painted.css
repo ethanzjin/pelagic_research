@@ -87,7 +87,7 @@ main h2[id], .cta[id] { scroll-margin-top: calc(var(--nav-h) + 32px); }
 @keyframes fade-up { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
 
 /* ---------- the sheet ---------- */
-.sheet { position: relative; isolation: isolate; overflow: hidden; background-color: var(--paper);
+.sheet { position: relative; isolation: isolate; overflow: hidden; overflow: clip;   /* clip, not hidden: hidden would make the sheet a scroll box, and sticky cards would stick to it instead of the window */ background-color: var(--paper);
   background-image: radial-gradient(54rem 38rem at 108% 10%, rgba(159, 211, 199, .24), transparent 70%),
     radial-gradient(46rem 34rem at -12% 60%, rgba(232, 206, 150, .24), transparent 70%),
     linear-gradient(rgba(22, 24, 29, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 24, 29, .045) 1px, transparent 1px);

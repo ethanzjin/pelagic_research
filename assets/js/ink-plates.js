@@ -22,12 +22,17 @@
   const dotPx = () => (Math.max(screen.width || 0, innerWidth) >= 1100 ? 1 : 1.5);
   const dprNow = () => Math.min(devicePixelRatio || 1, 2);
 
-  const showPlain = (img) => img.classList.add("ink-plain");
+  const showPlain = (img) => { img.classList.remove("ink-wait"); img.classList.add("ink-plain"); };
+  // a printed picture is held hidden (.ink-wait) until its entrance starts, so the finished print never shows first
+  // and then fades in a second time
+  const reveal = (plate) => { plate.shown = true; plate.img.classList.remove("ink-wait"); };
 
   /* ---------- the shared renderer ---------- */
   const glc = document.createElement("canvas");
   const gl = glc.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
   if (!gl) { document.querySelectorAll(PICTURES).forEach(showPlain); return; }
+  // the renderer is running: from here this script decides when each picture shows, not polish.css's safety timer
+  document.documentElement.classList.add("ink-live");
   MAX_SIDE = Math.min(MAX_SIDE, gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
 
   const VS = `#version 300 es
@@ -154,6 +159,7 @@ void main() {
         plate.url = URL.createObjectURL(blob);
         plate.size = [f.bw, f.bh];
         plate.swapping = true;
+        if (!plate.shown) plate.img.classList.add("ink-wait");
         // handed over with its true density, so the browser sizes it as the page showed the original
         plate.img.removeAttribute("sizes");
         plate.img.srcset = `${plate.url} ${f.bw / f.cw}x`;
@@ -188,12 +194,12 @@ void main() {
 
   function dissolve(plate) {
     const img = plate.img, parent = img.parentElement;
-    if (reduce || !parent) return;
+    if (reduce || !parent) return reveal(plate);
     // a fine paper screen over the finished print, two page px a cell, that thins away cell by cell along a ragged front
     // climbing from the lower left; the front is wide and soft, so the print reads as fading in through its own dots
     const f = fitOf(img), d = f.d, bc = Math.max(2, Math.round(FADE_PX * d));
     const cw = Math.ceil(f.W * d / bc), ch = Math.ceil(f.H * d / bc);
-    if (!cw || !ch) return;
+    if (!cw || !ch) return reveal(plate);
     const veil = document.createElement("canvas");
     veil.setAttribute("aria-hidden", "true");
     if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
@@ -229,6 +235,7 @@ void main() {
         px[c * 4 + 3] = order[c] < m ? 0 : 255;
       }
       vx.putImageData(cells, 0, 0);
+      if (!plate.shown) reveal(plate);   // the veil is painted over it: now the print can show beneath
       if (k < 1) requestAnimationFrame(frame); else veil.remove();
     };
     frame(t0);
@@ -236,14 +243,14 @@ void main() {
 
   /* ---------- each picture: print it once it has loaded and is near the screen; dissolve it in when it is seen ---------- */
   const plates = new WeakMap();
-  const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); start(e.target); } }), { rootMargin: "800px 0px" });
+  const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); start(e.target); } }), { rootMargin: "1200px 0px" });
   const seen = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     const plate = plates.get(e.target);
     if (!plate || !plate.url) return;
     seen.unobserve(e.target);
     dissolve(plate);
-  }), { threshold: .15 });
+  }), { threshold: 0, rootMargin: "0px 0px -10% 0px" });   // a tall banner counts as seen as soon as it is well on screen
   // reprint when the picture is shown at a different size, so its dots stay one screen pixel each; a check that comes
   // while a print is still being swapped in waits for it rather than being lost
   function recheck(plate) {
