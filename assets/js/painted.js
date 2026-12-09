@@ -137,9 +137,7 @@
         zoneName.textContent = zone ? zone.name : "";
         ticks.forEach((t, i) => t.classList.toggle("is-past", depth >= ZONES[i].from && zone !== null));
         gauge.classList.toggle("is-on", zone !== null);
-        // over the dark manta painting (it fades in ~200px into the contact band) and the footer, the ink turns light
-        const dark = document.querySelector(".contact-art") || ZONES[ZONES.length - 1].el;
-        gauge.classList.toggle("is-dark", dark.getBoundingClientRect().top + 200 < innerHeight * 0.5);
+        // no colour switching here: polish.css draws the gauge in difference against whatever is behind it
       };
       addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
       addEventListener("resize", draw);
