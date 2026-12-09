@@ -3,16 +3,18 @@
    is printed by one shared WebGL renderer into the same fine ordered dot screen as the cover (finer still on small pictures), pen
    lines kept solid, shading lifted towards the paper. The printed picture goes back into the same <img>, sized so each
    dot lands on one screen pixel, so the page's own layout, crops and hovers keep working.
-   When a picture first comes into view it dissolves in like the cover: a ragged front climbs from its lower left,
-   printing it for a moment in coarse black dots, then leaves the fine print behind.
+   When a picture first comes into view it fades in through a fine paper screen that thins away along a soft, ragged
+   front climbing from its lower left, while the picture settles in slightly, like the cover.
    The pictures stay hidden (polish.css) until printed. No WebGL, or anything fails: the original picture is shown.
    Reduced motion: printed, no dissolve. */
 (() => {
   const PICTURES = 'img[src*="assets/img/ink/"]:not([data-ink="off"]), img[src*="assets/img/paintings/"]:not([data-ink="off"]), img[src*="assets/img/photos/"]:not([data-ink="off"])';
   const LIGHTEN = 0.3;          // as on the cover: how far the grey shading is lifted towards the paper
-  const BAND = 0.2;             // how wide the coarse inked front is, as a share of the picture
-  // a small picture is printed at a higher resolution than the screen and scaled down, so its dots shrink below a
-  // screen pixel and read as fine engraving rather than blocks: it gets at least FINE_PX bitmap px across, up to SUPER per page px
+  const FADE_PX = 2;            // the entrance's paper screen: page px a cell
+  const FADE_BAND = 0.45;       // how wide the soft front is, as a share of the picture
+  // a small picture is printed finer than the screen and each screen pixel averages the fine dots under it, so its dots
+  // shrink below a screen pixel and read as fine engraving rather than blocks: up to SUPER fine dots per page px, aiming
+  // for FINE_PX across
   const FINE_PX = 1600, SUPER = 3;
   let MAX_SIDE = 8192;          // the largest bitmap printed (or the GPU's limit, if lower); anything bigger is scaled
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,7 +36,8 @@ in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
 precision highp float;
 uniform sampler2D tex;
 uniform vec2 res;       // the printed bitmap, device px
-uniform float cell;     // dot size, whole device px
+uniform float ss;       // fine dots per device px along each side (1 to 3): a small picture is printed finer and averaged
+uniform float cell;     // dot size, whole fine px
 uniform float lighten;
 uniform vec2 range;     // the picture's darkest and lightest tones, stretched to ink and paper
 out vec4 o;
@@ -46,15 +49,24 @@ float lum(vec2 uv, float bias) {
   float l = dot(texture(tex, clamp(uv, 0., 1.), bias).rgb, vec3(.299, .587, .114));
   return clamp((l - range.x) / (range.y - range.x), 0., 1.);
 }
-void main() {
-  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
-  float fine = lum(px / res, 0.);
-  // a line darker than its surroundings stays solid; a dark patch is printed in dots like the rest of the shading
-  float solid = (1. - smoothstep(.22, .38, fine)) * smoothstep(.1, .25, lum(px / res, 4.) - fine);
+// the print at one fine px: a line darker than its surroundings stays solid; the shading is printed in dots
+float inkAt(vec2 px, vec2 vres) {
+  float fine = lum(px / vres, 0.);
+  float solid = (1. - smoothstep(.22, .38, fine)) * smoothstep(.1, .25, lum(px / vres, 4.) - fine);
   vec2 c = floor(px / cell);
-  float t = lum((c + .5) * cell / res, 0.);
+  float t = lum((c + .5) * cell / vres, 0.);
   t = mix(t, 1., lighten * (.35 + .65 * smoothstep(0., .6, t)));
-  o = vec4(mix(PAPER, INK, max(solid, step(t, bayer8(c) * .98 + .01))), 1.);
+  return max(solid, step(t, bayer8(c) * .98 + .01));
+}
+void main() {
+  // each device px averages its ss x ss fine px, so a small picture's sub-pixel dots come out as clean grey
+  vec2 base = floor(vec2(gl_FragCoord.x, res.y - gl_FragCoord.y));
+  float acc = 0.;
+  for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) {
+    if (float(i) >= ss || float(j) >= ss) continue;
+    acc += inkAt(base * ss + vec2(float(i), float(j)) + .5, res * ss);
+  }
+  o = vec4(mix(PAPER, INK, acc / (ss * ss)), 1.);
 }`;
   let U;
   try {
@@ -74,7 +86,7 @@ void main() {
     const loc = gl.getAttribLocation(pr, "p");
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    ["res", "cell", "lighten", "range"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    ["res", "ss", "cell", "lighten", "range"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -111,11 +123,12 @@ void main() {
       cw = nw * s; ch = nh * s;
     }
     const [px, py] = (cs.objectPosition || "50% 50%").split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : .5));
-    const p = Math.max(d, Math.min(SUPER, FINE_PX / Math.max(cw, 1)));   // bitmap px per page px
-    let bw = Math.round(cw * p), bh = Math.round(ch * p);
+    // fine dots per device px: up to SUPER per page px in all, for a picture narrower than FINE_PX page px
+    const ss = Math.min(3, Math.max(1, Math.round(Math.min(SUPER, FINE_PX / Math.max(cw, 1)) / d)));
+    let bw = Math.round(cw * d), bh = Math.round(ch * d);
     const over = Math.max(bw, bh) / MAX_SIDE;
     if (over > 1) { bw = Math.round(bw / over); bh = Math.round(bh / over); }
-    return { W, H, d, p, bw, bh, cw, ch, ox: (W - cw) * px, oy: (H - ch) * py };
+    return { W, H, d, ss, bw, bh, cw, ch, ox: (W - cw) * px, oy: (H - ch) * py };
   }
 
   /* ---------- printing, one picture at a time ---------- */
@@ -130,7 +143,8 @@ void main() {
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.uniform2f(U.res, f.bw, f.bh);
       // the dot keeps its screen size on a large picture and shrinks with the extra resolution on a small one
-      gl.uniform1f(U.cell, Math.max(1, Math.round(dotPx() * f.d * f.d / f.p)));
+      gl.uniform1f(U.ss, f.ss);
+      gl.uniform1f(U.cell, Math.max(1, Math.round(dotPx() * f.d / f.ss)));
       gl.uniform1f(U.lighten, LIGHTEN);
       gl.uniform2f(U.range, plate.range[0], plate.range[1]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -175,18 +189,11 @@ void main() {
   function dissolve(plate) {
     const img = plate.img, parent = img.parentElement;
     if (reduce || !parent) return;
-    const f = fitOf(img), d = f.d, bc = Math.max(2, Math.round(2.5 * d));
+    // a fine paper screen over the finished print, two page px a cell, that thins away cell by cell along a ragged front
+    // climbing from the lower left; the front is wide and soft, so the print reads as fading in through its own dots
+    const f = fitOf(img), d = f.d, bc = Math.max(2, Math.round(FADE_PX * d));
     const cw = Math.ceil(f.W * d / bc), ch = Math.ceil(f.H * d / bc);
     if (!cw || !ch) return;
-    // the picture's tones on the coarse grid, placed as the page shows it, for the inked front
-    const tones = document.createElement("canvas");
-    tones.width = cw; tones.height = ch;
-    const tx = tones.getContext("2d", { willReadFrequently: true });
-    tx.drawImage(plate.source, f.ox * d / bc, f.oy * d / bc, f.cw * d / bc, f.ch * d / bc);
-    const td = tx.getImageData(0, 0, cw, ch).data;
-    const [lo, hi] = plate.range;
-    const tone = (i) => Math.min(1, Math.max(0, ((td[i] * .299 + td[i + 1] * .587 + td[i + 2] * .114) / 255 - lo) / (hi - lo)));
-
     const veil = document.createElement("canvas");
     veil.setAttribute("aria-hidden", "true");
     if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
@@ -200,25 +207,26 @@ void main() {
     img.after(veil);
     const vx = veil.getContext("2d");
     const cells = vx.createImageData(cw, ch), px = cells.data;
-    const paper = paperBehind(img), INK = [22, 24, 29], n = .045 * bc / 2.5;
-    const ms = Math.min(2600, Math.max(1300, 1300 + f.W * .9));
+    const paper = paperBehind(img), n = .045 * bc / 2.5;
+    // each cell's place on the front, worked out once: how far along the climb it sits, plus its own dither order
+    const at = new Float32Array(cw * ch), order = new Float32Array(cw * ch);
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+      const c = j * cw + i;
+      at[c] = (1 - (j + .5) / ch) * .7 + ((i + .5) / cw) * .3 + (vnoise(i * n, j * n) - .5) * .35;
+      order[c] = b8(i, j);
+      px[c * 4] = paper[0]; px[c * 4 + 1] = paper[1]; px[c * 4 + 2] = paper[2];
+    }
+    const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8));
+    // like the cover, the picture pushes in a little as it settles
+    if (img.animate) img.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
     const t0 = performance.now();
-    const ease = (x) => (1 - Math.cos(Math.PI * x)) / 2;
     const frame = (now) => {
-      const k = ease(Math.min(1, Math.max(0, (now - t0) / ms)));
-      for (let j = 0; j < ch; j++) {
-        for (let i = 0; i < cw; i++) {
-          const o = (j * cw + i) * 4, sx = (i + .5) / cw, sy = (j + .5) / ch;
-          const fr = (1 - sy) * .7 + sx * .3 + (vnoise(i * n, j * n) - .5) * .35;
-          const m = Math.min(1, Math.max(0, (k * (1 + 2 * BAND) - BAND - fr) / BAND * .5 + .5));
-          const w = 1 - Math.abs(m * 2 - 1);
-          let col = null;   // null: the printed picture shows through
-          if (b8(i + 6, j + 1) < w * 1.15) {
-            const t = tone(o);
-            col = t * .93 + .05 < b8(i + 3, j + 5) && t < .9 ? INK : paper;   // the coarse front: darker, bare paper stays bare
-          } else if (b8(i, j) >= m) col = paper;                               // the front has not reached it yet
-          if (col) { px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; px[o + 3] = 255; } else px[o + 3] = 0;
-        }
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
+      const e = 1 - Math.pow(1 - k, 3);   // ease-out: quick to start, gentle to finish
+      const head = e * (1.4 + 2 * FADE_BAND) - FADE_BAND - .2;   // the front starts below every cell and ends past every cell
+      for (let c = 0; c < at.length; c++) {
+        const m = Math.min(1, Math.max(0, (head - at[c]) / FADE_BAND * .5 + .5));
+        px[c * 4 + 3] = order[c] < m ? 0 : 255;
       }
       vx.putImageData(cells, 0, 0);
       if (k < 1) requestAnimationFrame(frame); else veil.remove();
