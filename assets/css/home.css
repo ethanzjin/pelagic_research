@@ -524,3 +524,16 @@ html:has(.nav.open) { overflow: hidden; }
   .wwd-traits { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 32px; }
   .wwd-close { margin-top: 32px; }
 }
+
+/* ---------- the contact band on paper: the pen-drawn manta sits on the same paper as the page, so the words are ink ---------- */
+.contact { color: var(--ink); }
+.contact-art { background: var(--paper); -webkit-mask-image: none; mask-image: none; }
+.contact-art::after { content: none; }
+.contact p { color: var(--muted); }
+.contact .btn.light { background: var(--ink); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .contact .btn.light:hover { background: var(--pen); color: #fff; } }
+.contact .more { color: var(--pen); text-decoration-color: currentColor; }
+@media (max-width: 899.98px) { .contact-art img { -webkit-mask-image: none; mask-image: none; } }
+/* the drawn manta sits right of centre in its sheet, so phones and tablets slide the sheet further left to keep it whole */
+@media (max-width: 899.98px) { .contact-art img { left: -175%; } }
+@media (min-width: 600px) and (max-width: 899.98px) { .contact-art img { left: -86%; } }

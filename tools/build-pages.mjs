@@ -123,8 +123,6 @@ function reportPage(template, r) {
     const src = `${attr(r.plate.wide)}-1200.jpg`;
     html = setHead(html, /<img data-plate [^>]*>/,
       `<img data-plate src="${src}" srcset="${src} 1200w, ${attr(r.plate.wide)}-2400.jpg 2400w" sizes="(max-width: 899.98px) 350vw, 100vw" alt="" width="2400" height="1000">`);
-    html = setHead(html, /<span data-plate-credit>[^<]*(?:<i>[^<]*<\/i>[^<]*)*<\/span>/,
-      `<span data-plate-credit>Painting: ${r.plate.credit}, public domain, courtesy of The Metropolitan Museum of Art.</span>`);
   }
   return html.replace("<!doctype html>", "<!doctype html>\n<!-- Built by tools/build-pages.mjs from report.html and assets/js/reports.js. Edit those, not this file. -->");
 }

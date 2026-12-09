@@ -219,11 +219,7 @@
     addEventListener("scroll", () => { clearTimeout(sweepTimer); sweepTimer = setTimeout(sweep, 120); }, { passive: true });
   }
 
-  /* ---------- footers credit the paintings on the report cards, straight from reports.js ---------- */
-  const credits = (window.PELAGIC_REPORTS || []).filter((r) => r.plate && r.plate.credit).map((r) => r.plate.credit);
-  document.querySelectorAll("[data-plate-credits]").forEach((el) => {
-    if (credits.length) el.innerHTML = `Report paintings: ${credits.join("; ")}, public domain, courtesy of The Metropolitan Museum of Art. `;
-  });
+
 
   /* ---------- the call's numbers count up once, the first time they come into view ---------- */
   // site.js draws the latest-report card and the report header on DOMContentLoaded; this runs right after it.

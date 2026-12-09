@@ -18,9 +18,9 @@ const SECTORS = {
 
 // Card and panel photography per sector; a report can override it with an `image` field.
 const SECTOR_PHOTOS = {
-  marine: "assets/img/photos/marine.jpg",
-  energy: "assets/img/photos/energy.jpg",
-  infrastructure: "assets/img/photos/infrastructure.jpg",
+  marine: "assets/img/ink/marine.jpg",
+  energy: "assets/img/ink/energy.jpg",
+  infrastructure: "assets/img/ink/infrastructure.jpg",
 };
 
 const reports = (window.PELAGIC_REPORTS || [])

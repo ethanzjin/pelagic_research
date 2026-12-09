@@ -8,7 +8,7 @@
    The pictures stay hidden (polish.css) until printed. No WebGL, or anything fails: the original picture is shown.
    Reduced motion: printed, no dissolve. */
 (() => {
-  const PICTURES = 'img[src*="assets/img/paintings/"]:not([data-ink="off"]), img[src*="assets/img/photos/"]:not([data-ink="off"])';
+  const PICTURES = 'img[src*="assets/img/ink/"]:not([data-ink="off"]), img[src*="assets/img/paintings/"]:not([data-ink="off"]), img[src*="assets/img/photos/"]:not([data-ink="off"])';
   const LIGHTEN = 0.3;          // as on the cover: how far the grey shading is lifted towards the paper
   const BAND = 0.2;             // how wide the coarse inked front is, as a share of the picture
   let MAX_SIDE = 8192;          // the largest bitmap printed (or the GPU's limit, if lower); anything bigger is scaled
