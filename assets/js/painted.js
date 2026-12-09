@@ -428,11 +428,6 @@
     };
     const show = (k) => {
       if (k === current) return;
-      // a drawing panel hands over to the next one through the dots: the old drawing thins away cell by cell over the
-      // new one, the same way forwards and backwards (ink-plates.js)
-      const was = current >= 0 && panels[current] && panels[current].querySelector("img");
-      const next = panels[k] && panels[k].querySelector("img");
-      if (was && next) was.dispatchEvent(new CustomEvent("ink:leave", { bubbles: true, detail: { next } }));
       current = k;
       steps.forEach((s, i) => s.classList.toggle("is-on", i === k));
       // the step's panel shows; on a pile (.is-stack) the earlier ones stay beneath it
