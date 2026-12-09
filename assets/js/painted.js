@@ -432,9 +432,6 @@
       steps.forEach((s, i) => s.classList.toggle("is-on", i === k));
       // the step's panel shows; on a pile (.is-stack) the earlier ones stay beneath it
       panels.forEach((p, i) => { if (p) { p.classList.toggle("is-on", i === k); p.classList.toggle("is-past", i < k); } });
-      // a drawing panel prints its drawing in again as its step comes on (ink-plates.js)
-      const art = panels[k] && panels[k].querySelector("img");
-      if (art) art.dispatchEvent(new CustomEvent("ink:replay", { bubbles: true }));
       [...stops.children].forEach((li, i) => { li.classList.toggle("is-on", i === k); li.classList.toggle("is-done", i < k); });
       done.style.strokeDashoffset = String(len * (1 - at[k]));
     };
