@@ -217,6 +217,7 @@ void main() {
     });
     veil.width = cw; veil.height = ch;
     img.after(veil);
+    plate.veil = veil;
     const vx = veil.getContext("2d");
     const cells = vx.createImageData(cw, ch), px = cells.data;
     const paper = paperBehind(img), n = .045 * bc / 2.5;
@@ -242,7 +243,8 @@ void main() {
       }
       vx.putImageData(cells, 0, 0);
       if (!plate.shown) reveal(plate);   // the veil is painted over it: now the print can show beneath
-      if (k < 1) requestAnimationFrame(frame); else veil.remove();
+      if (plate.veil !== veil) return;   // a newer dissolve has taken over
+      if (k < 1) requestAnimationFrame(frame); else { veil.remove(); plate.veil = null; }
     };
     frame(t0);
   }
@@ -306,6 +308,16 @@ void main() {
     if (img.complete) go(); else img.addEventListener("load", go, { once: true });
     img.addEventListener("error", () => showPlain(img), { once: true });
   }
+
+  // a picture shown again (a step's drawing coming on in a pinned step section, painted.js) prints in again through its
+  // paper screen; one not printed yet prints in when it is ready, as usual
+  document.addEventListener("ink:replay", (e) => {
+    const plate = plates.get(e.target);
+    if (!plate || !plate.url || plate.swapping) return;
+    seen.unobserve(e.target);
+    if (plate.veil) { plate.veil.remove(); plate.veil = null; }
+    dissolve(plate);
+  });
 
   function take(root) {
     const found = root.matches && root.matches(PICTURES) ? [root] : [...(root.querySelectorAll ? root.querySelectorAll(PICTURES) : [])];
