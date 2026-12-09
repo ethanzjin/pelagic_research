@@ -208,14 +208,15 @@
 .route-snap { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; }
 .route-steps:not(.is-live) .route-snap { display: none; }
 
-/* ---------- drawing panels (homepage, Methodology): each step's panel is a pen drawing on bare paper, no card. The
-   drawing fills the frame and is cropped to it; when the step comes on, ink-plates.js prints it in again through its
-   paper screen (painted.js asks it to) while the last one fades ---------- */
-.route-panel.is-art { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
-/* the crop never ends in a hard line: the drawing thins out into the paper at all four edges */
-.route-panel.is-art { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+/* ---------- drawing panels (homepage, Methodology): each step's panel is a pen drawing that fills a fixed frame: a
+   hairline round the picture and a second one a few px outside it. The frame stays put while the drawings change
+   inside it; when a step comes on, ink-plates.js prints its drawing in again through its paper screen (painted.js asks
+   it to) while the last one slowly fades ---------- */
+.route-panel.is-art { padding: 0; background: #fdfcf9; border: 1px solid rgba(22, 24, 29, .5); border-radius: 4px; box-shadow: none; overflow: hidden; }
 .route-panel.is-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); }
-.route-step > .route-panel.is-art { min-height: 0; aspect-ratio: 4 / 3; max-width: 640px; }
-.route-frame .route-panel.is-art { transform: none; transition: opacity 520ms ease; }
-@media (max-width: 899px) { .route-frame .route-panel.is-art { padding: 0; } }
+/* the stacked list: each drawing carries its own frame */
+.route-step > .route-panel.is-art { min-height: 0; aspect-ratio: 4 / 3; max-width: 640px; margin: 26px 8px 8px; outline: 1px solid rgba(22, 24, 29, .3); outline-offset: 7px; }
+/* pinned: the outer line belongs to the frame, so it holds still while the drawings change inside it */
+.route-steps.is-live .route-frame:has(.is-art) { border: 1px solid rgba(22, 24, 29, .3); border-radius: 11px; }
+.route-frame .route-panel.is-art { inset: 7px; transform: none; transition: opacity 1100ms ease; }
+@media (max-width: 899px) { .route-frame .route-panel.is-art { padding: 0; inset: 6px; } }
