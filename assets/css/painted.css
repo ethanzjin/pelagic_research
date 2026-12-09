@@ -63,7 +63,9 @@ p { margin: 0; }
 /* a heading with no picture: just the title on paper, sized to its words (the report pages keep their plates) */
 .banner.plain, .p-report .banner.plain { min-height: 0; }
 .banner.plain::before { content: none; }
-.banner.plain .wrap { padding-block: calc(var(--nav-h) + clamp(44px, 6vw, 88px)) clamp(28px, 3.5vw, 48px); }
+.banner.plain .wrap { padding-block: calc(var(--nav-h) + clamp(40px, 5vw, 72px)) 0; }
+/* the page starts close under its heading */
+.banner.plain + .sheet > .block:first-child { padding-top: clamp(32px, 3.5vw, 48px); }
 /* a masthead: the title and its line side by side, closed by an ink rule, then the page's own sections */
 .banner.plain .head-row { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px clamp(32px, 5vw, 72px); align-items: end;
   padding-bottom: clamp(22px, 2.6vw, 32px); border-bottom: 2px solid var(--ink); }
