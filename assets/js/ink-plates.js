@@ -198,7 +198,9 @@ void main() {
     return [253, 252, 249];
   }
 
-  function dissolve(plate) {
+  // slow: a step's drawing printing in again as its step comes on takes its time, like a page being turned
+  const SLOW = 1.8;
+  function dissolve(plate, slow) {
     const img = plate.img, parent = img.parentElement;
     if (reduce || !parent) return reveal(plate);
     // a fine paper screen over the finished print, two page px a cell, that thins away cell by cell along a ragged front
@@ -229,7 +231,7 @@ void main() {
       order[c] = b8(i, j);
       px[c * 4] = paper[0]; px[c * 4 + 1] = paper[1]; px[c * 4 + 2] = paper[2];
     }
-    const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8));
+    const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8)) * (slow ? SLOW : 1);
     // like the cover, the picture pushes in a little as it settles
     if (img.animate) img.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
     const t0 = performance.now();
@@ -316,7 +318,7 @@ void main() {
     if (!plate || !plate.url || plate.swapping) return;
     seen.unobserve(e.target);
     if (plate.veil) { plate.veil.remove(); plate.veil = null; }
-    dissolve(plate);
+    dissolve(plate, true);
   });
 
   function take(root) {
