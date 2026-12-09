@@ -266,12 +266,16 @@ void main() {
   /* ---------- each picture: print it once it has loaded and is near the screen; dissolve it in when it is seen ---------- */
   const plates = new WeakMap();
   const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); start(e.target); } }), { rootMargin: "1200px 0px" });
+  // a drawing waiting in a hidden step of a pinned step section (painted.js) is shown as soon as it is printed, with
+  // no paper entrance: its step hands over to it through the dots, and a paper screen over it would flash white
+  const waitingStep = (img) => { const p = img.closest(".route-frame > .route-panel"); return !!p && !p.classList.contains("is-on"); };
   const seen = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     const plate = plates.get(e.target);
     if (!plate || !plate.url) return;
     seen.unobserve(e.target);
-    dissolve(plate);
+    if (plate.shown) return;
+    if (waitingStep(e.target)) reveal(plate); else dissolve(plate);
   }), { threshold: 0, rootMargin: "0px 0px -10% 0px" });   // a tall banner counts as seen as soon as it is well on screen
   // reprint when the picture is shown at a different size, so its dots stay one screen pixel each; a check that comes
   // while a print is still being swapped in waits for it rather than being lost
@@ -332,8 +336,6 @@ void main() {
     const img = e.target, next = e.detail && e.detail.next;
     const panel = img.parentElement, frame = panel && panel.parentElement;
     if (!frame || !(img instanceof HTMLImageElement)) return;
-    const nextPlate = next && plates.get(next);
-    if (nextPlate && nextPlate.veil) { nextPlate.veil.remove(); nextPlate.veil = null; if (!nextPlate.shown) reveal(nextPlate); }
     if (frame.inkLeave) { frame.inkLeave.remove(); frame.inkLeave = null; }   // a hand-over still running gives way
     if (reduce || !img.complete || !img.naturalWidth) return;
     const f = fitOf(img), d = f.d;
@@ -356,14 +358,30 @@ void main() {
     frame.inkLeave = veil;
     const vx = veil.getContext("2d");
     vx.imageSmoothingEnabled = false;
+    vx.drawImage(snap, 0, 0);   // the old drawing whole from the first frame, while the new one may still be printing
     const mask = document.createElement("canvas");
     mask.width = cw; mask.height = ch;
     const mx = mask.getContext("2d"), cells = mx.createImageData(cw, ch), open = frontOf(cw, ch, bc);
     const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8)) * HANDOVER_SLOW;
-    if (next && next.animate) next.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
-    const t0 = performance.now();
+    // the new drawing must be printed and showing before the old one opens over it, or the frame shows white through
+    // the gaps: until then the old one simply stays (on a slow screen the step drawings are still being printed)
+    const ready = () => {
+      const np = next && plates.get(next);
+      if (!next) return true;
+      if (!np) return next.classList.contains("ink-plain");
+      if (!np.url || np.swapping) return false;
+      if (np.veil) { np.veil.remove(); np.veil = null; }
+      if (!np.shown) { seen.unobserve(next); reveal(np); }
+      return true;
+    };
+    let t0 = 0;
     const step = (now) => {
       if (frame.inkLeave !== veil) return;   // a newer hand-over has taken over
+      if (!t0) {
+        if (!ready()) { requestAnimationFrame(step); return; }
+        t0 = now;
+        if (next && next.animate) next.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
+      }
       const k = Math.min(1, Math.max(0, (now - t0) / ms));
       open(k, cells.data);
       mx.putImageData(cells, 0, 0);
@@ -374,7 +392,7 @@ void main() {
       vx.globalCompositeOperation = "source-over";
       if (k < 1) requestAnimationFrame(step); else { veil.remove(); frame.inkLeave = null; }
     };
-    step(t0);
+    step(performance.now());
   });
 
   function take(root) {
