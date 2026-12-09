@@ -139,7 +139,9 @@ void main() {
     // the dots still show but the cover stays the coarsest picture on the site; a smaller one (a thumbnail) keeps
     // finer dots, or it turns to blocks. A phone or tablet prints every picture in those same dots, so it looks as
     // it does on a computer
-    const mid = desk() ? cw >= PIXEL_PX : true;   // a phone prints every picture in the same dots as a computer
+    // a phone prints its pictures in the same dots as a computer, except the small report pictures (the homepage's
+    // Earlier reports, the Research cards), which keep the phone's full-resolution fine dots so they stay sharp
+    const mid = desk() ? cw >= PIXEL_PX : !img.closest(".ledger-plate, .card-media");
     const ss = mid ? Math.max(1, Math.round(MID_DOTS / d)) : Math.min(3, Math.max(1, Math.round(k / d)));
     const cell = mid ? Math.max(1, Math.round(d * ss / MID_DOTS)) : desk() ? Math.max(1, Math.round(d / ss)) : 1;
     let bw = Math.round(cw * d), bh = Math.round(ch * d);
