@@ -252,7 +252,7 @@ void main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(U.res, canvas.width, canvas.height);
     gl.uniform4f(U.rect, ...st.rect);
-    gl.uniform1f(U.cell, desk() ? Math.max(1, Math.round(st.dpr)) : 1);
+    gl.uniform1f(U.cell, Math.max(1, Math.round(st.dpr)));   // one page px a dot, on a phone as on a computer
     gl.uniform1f(U.lighten, LIGHTEN);
     gl.uniform1f(U.prog, st.prog);
     gl.uniform1f(U.outp, st.out);

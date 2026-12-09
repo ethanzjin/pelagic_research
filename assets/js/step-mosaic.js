@@ -16,6 +16,9 @@
   const TILES = [-0.3, 0.3];  //   the tiles change over
   const IN = [0.3, 0.45];     //   the new drawing grows back out of its dots
   const FOLLOW_MS = 380;      // the picture follows the scroll with this much give, so a flick doesn't snap it
+  // on a phone a change never stops halfway: once the step changes, its picture plays the whole change through, this
+  // long a step, forwards or backwards (a computer follows the scroll exactly)
+  const PHONE = matchMedia("(max-width: 899px)"), PHONE_MS = 1100;
 
   const VS = `#version 300 es
 precision highp float;
@@ -133,7 +136,8 @@ void main() {
 
     const progress = () => {
       const span = run.offsetHeight - innerHeight, top = run.getBoundingClientRect().top;
-      return clamp01(-top / Math.max(span, 1)) * n;
+      const f = clamp01(-top / Math.max(span, 1)) * n;
+      return PHONE.matches ? Math.min(n - 1, Math.floor(f)) + 0.5 : f;   // a phone aims for the step's settled picture
     };
 
     function layout() {
@@ -202,8 +206,13 @@ void main() {
       if (!on) return;
       const dt = Math.min(64, now - (last || now));
       last = now;
-      cur += (target - cur) * (1 - Math.exp(-dt / FOLLOW_MS));
-      if (Math.abs(target - cur) < .0005) cur = target;
+      if (PHONE.matches) {
+        const step = dt / PHONE_MS;
+        cur = Math.abs(target - cur) <= step ? target : cur + Math.sign(target - cur) * step;
+      } else {
+        cur += (target - cur) * (1 - Math.exp(-dt / FOLLOW_MS));
+        if (Math.abs(target - cur) < .0005) cur = target;
+      }
       if (seen && grid) draw(cur);
       if (cur !== target) raf = requestAnimationFrame(tick); else last = 0;
     };

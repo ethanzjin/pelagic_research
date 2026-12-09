@@ -137,9 +137,9 @@ void main() {
     // fine dots per device px (averaged by the shader), and the dot's size in fine dots. On a laptop or monitor a
     // picture PIXEL_PX wide or more gets MID_DOTS dots per page px: half the size of the cover's one-page-px dots, so
     // the dots still show but the cover stays the coarsest picture on the site; a smaller one (a thumbnail) keeps
-    // finer dots, or it turns to blocks. A phone or tablet prints every dot one screen pixel or finer, at full
-    // resolution, as the cover does there
-    const mid = desk() && cw >= PIXEL_PX;
+    // finer dots, or it turns to blocks. A phone or tablet prints every picture in those same dots, so it looks as
+    // it does on a computer
+    const mid = desk() ? cw >= PIXEL_PX : true;   // a phone prints every picture in the same dots as a computer
     const ss = mid ? Math.max(1, Math.round(MID_DOTS / d)) : Math.min(3, Math.max(1, Math.round(k / d)));
     const cell = mid ? Math.max(1, Math.round(d * ss / MID_DOTS)) : desk() ? Math.max(1, Math.round(d / ss)) : 1;
     let bw = Math.round(cw * d), bh = Math.round(ch * d);
