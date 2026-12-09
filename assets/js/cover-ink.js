@@ -16,6 +16,7 @@
   const IMG_W = 3160, IMG_H = 1745;
   const RIDGE = 0.215;   // share of the drawing's height where the mountains peak inside the entry's width
   const LAST = 0.965;    // share of the height where the barge's reflection ends
+  const REFLECT_CROP = 0.03;   // on a wide screen this much of the reflection may fall below the screen
   const LOUPE_R = 92, LOUPE_MAG = 2.6;   // the printer's loupe: its radius in page px, and how much it magnifies
   const OVERSCAN = 1.04;  // how much wider than the screen the drawing is at least, so the mountains never stop short
   const GAP = 22;        // px between the definition and the mountains
@@ -39,7 +40,7 @@
   img.alt = "";
   img.src = SRC;
 
-  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, sides: 1 };
+  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, sides: 1, over: [0, 0] };
   const lp = { x: 0, y: 0, tx: 0, ty: 0, open: 0, want: 0, running: false };   // the loupe (bottom of this file)
 
   // where the drawing goes: its lowest peaks just under the definition, the barge still in view at the bottom
@@ -48,13 +49,14 @@
     const lift = parseFloat((entry.style.translate || "0 0").split(" ")[1]) || 0;   // painted.js lifts the entry on scroll
     const below = entry.offsetTop + entry.offsetHeight - lift + GAP;
     const narrow = W / H < 0.9;
-    const fitH = (H - below - (narrow ? 56 : 4)) / (LAST - RIDGE);
-    // as wide as the screen (a little over) when the barge still fits below; otherwise sized so it does, the sides then
-    // filled by the shader's mirror; never much narrower than the page
+    // a phone keeps the whole barge and its reflection; a wide screen lets the tail of the reflection run off the bottom
+    const fitH = narrow ? (H - below - 56) / (LAST - RIDGE) : (H - below) / (LAST - REFLECT_CROP - RIDGE);
+    // as wide as the screen (a little over) when the barge still fits below; otherwise sized so it does, its outer parts
+    // then widened by the shader to reach both edges; never much narrower than the page
     let h = narrow ? fitH : Math.min(W * OVERSCAN * IMG_H / IMG_W, fitH);
     if (!narrow) h = Math.max(h, W * 0.8 * IMG_H / IMG_W);
     const w = h * IMG_W / IMG_H, cx = narrow ? 0.55 : 0.5;
-    return { x: W / 2 - cx * w, y: below - RIDGE * h, w, h, W, H, sides: w < W * 0.8 ? 1 : 0 };
+    return { x: W / 2 - cx * w, y: below - RIDGE * h, w, h, W, H, sides: w < W * 0.79 ? 1 : 0 };
   }
 
   /* ---------- the definition's veil ----------
@@ -145,6 +147,7 @@ uniform float prog;    // printing in, 0 to 1
 uniform float outp;    // sinking away, 0 to 1
 uniform float dpr;
 uniform vec4 loupe;    // the printer's loupe: centre x, y (from the top), radius, all device px; w: how open it is, 0 to 1
+uniform vec2 over;     // how far past the drawing's left and right edges the screen's edges lie, in drawing widths
 uniform float sides;   // 1: the drawing is narrower than the screen and thins out at its sides; 0: it runs past both edges
 out vec4 o;
 const vec3 PAPER = vec3(253., 252., 249.) / 255.;
@@ -157,14 +160,21 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 bool inside(vec2 uv) { return uv.x >= 0. && uv.y >= 0. && uv.x <= 1. && uv.y <= 1.; }
-// past its left or right edge the drawing is read back from that edge, as in a mirror, so the mountains carry on to the
-// screen's edge with one more slope instead of stopping short (only the last few percent are ever mirrored)
-vec2 across(vec2 uv) { uv.x = uv.x < 0. ? -uv.x : (uv.x > 1. ? 2. - uv.x : uv.x); return uv; }
+// when the drawing is a little narrower than the screen, its outer parts are widened to reach both edges: the middle
+// stays exactly as drawn, and the stretch grows smoothly towards each edge (1.25 times on average), so slopes just
+// run a little wider and nothing is ever repeated. over: how far past the drawing each screen edge lies, in its widths
+const float KEEP = .5;   // the stretch starts this far in from each side of the drawing
+float widen(float x, float o, float d) { float D = KEEP + o, a = o / (D * D); return d - a * d * d; }
+vec2 across(vec2 uv) {
+  if (uv.x < KEEP && over.x > 0.) uv.x = KEEP - widen(uv.x, over.x, KEEP - uv.x);
+  else if (uv.x > 1. - KEEP && over.y > 0.) uv.x = 1. - KEEP + widen(uv.x, over.y, uv.x - 1. + KEEP);
+  return uv;
+}
 float lum(vec2 px, float bias) { vec2 uv = across((px - rect.xy) / rect.zw); return inside(uv) ? texture(tex, uv, bias).r : 1.; }
 // the drawing at a point, read from px + off: a pen line darker than its surroundings stays solid, the rest is dots
 float ink(vec2 px, vec2 off) {
   vec2 sp = px + off, uv = across((sp - rect.xy) / rect.zw);
-  float edge = mix(1., smoothstep(-.25, -.05, uv.x) * smoothstep(1.25, 1.05, uv.x), sides);   // a very wide screen: thin out far past the mirror
+  float edge = mix(1., smoothstep(0., .06, uv.x) * smoothstep(1., .94, uv.x), sides);   // much narrower than the screen: thins out at its sides
   float fine = lum(sp, 0.);
   float around = inside(uv) ? texture(tex, uv, 4.).r : 1.;
   float solid = (1. - smoothstep(.22, .38, fine)) * smoothstep(.1, .25, around - fine) * edge;
@@ -238,7 +248,7 @@ void main() {
     const loc = gl.getAttribLocation(pr, "p");
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    ["res", "rect", "cell", "lighten", "prog", "outp", "dpr", "sides", "loupe"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    ["res", "rect", "cell", "lighten", "prog", "outp", "dpr", "sides", "loupe", "over"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
   } catch (err) {
     console.error("cover drawing: WebGL setup failed, showing the plain drawing", err);
     plain();
@@ -261,6 +271,7 @@ void main() {
     gl.uniform1f(U.outp, st.out);
     gl.uniform1f(U.dpr, st.dpr);
     gl.uniform1f(U.sides, st.sides);
+    gl.uniform2f(U.over, ...st.over);
     gl.uniform4f(U.loupe, lp.x * st.dpr, lp.y * st.dpr, LOUPE_R * st.dpr, st.out > 0 ? 0 : lp.open);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     drawVeil();
@@ -273,6 +284,8 @@ void main() {
     canvas.width = Math.round(r.W * d); canvas.height = Math.round(r.H * d);
     st.rect = [r.x * d, r.y * d, r.w * d, r.h * d];
     st.sides = r.sides;
+    // widen only as far as needed (the drawing is never under .8 of the screen, so at most .125 per side)
+    st.over = r.sides ? [0, 0] : [Math.min(.14, Math.max(0, r.x / r.w)), Math.min(.14, Math.max(0, (r.W - r.x - r.w) / r.w))];
     draw();
   }
 
