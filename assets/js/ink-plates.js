@@ -18,9 +18,11 @@
   const FINE_PX = 1600, SUPER = 3;
   let MAX_SIDE = 8192;          // the largest bitmap printed (or the GPU's limit, if lower); anything bigger is scaled
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // as on the cover: a phone or tablet gets 1.5 page px per dot, a laptop or monitor 1
-  const dotPx = () => (Math.max(screen.width || 0, innerWidth) >= 1100 ? 1 : 1.5);
-  const dprNow = () => Math.min(devicePixelRatio || 1, 2);
+  // a laptop or monitor (as on the cover): one page px per dot on a large picture, finer on a small one, printed at up to
+  // 2x. A phone or tablet prints at its screen's full resolution (up to 3x), one screen pixel per dot, so a picture is
+  // as sharp there as on a computer
+  const desk = () => Math.max(screen.width || 0, innerWidth) >= 1100;
+  const dprNow = () => Math.min(devicePixelRatio || 1, desk() ? 2 : 3);
 
   const showPlain = (img) => { img.classList.remove("ink-wait"); img.classList.add("ink-plain"); };
   // a printed picture is held hidden (.ink-wait) until its entrance starts, so the finished print never shows first
@@ -128,12 +130,16 @@ void main() {
       cw = nw * s; ch = nh * s;
     }
     const [px, py] = (cs.objectPosition || "50% 50%").split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : .5));
-    // fine dots per device px: up to SUPER per page px in all, for a picture narrower than FINE_PX page px
-    const ss = Math.min(3, Math.max(1, Math.round(Math.min(SUPER, FINE_PX / Math.max(cw, 1)) / d)));
+    // dots per page px: up to SUPER for a picture narrower than FINE_PX page px, one on a large one
+    const k = Math.min(SUPER, Math.max(1, FINE_PX / Math.max(cw, 1)));
+    // fine dots per device px (averaged by the shader), and the dot's size in fine dots. A computer keeps the dot at
+    // one page px on a large picture; a phone or tablet prints every dot one screen pixel or finer, at full resolution
+    const ss = Math.min(3, Math.max(1, Math.round(k / d)));
+    const cell = desk() ? Math.max(1, Math.round(d / ss)) : 1;
     let bw = Math.round(cw * d), bh = Math.round(ch * d);
     const over = Math.max(bw, bh) / MAX_SIDE;
     if (over > 1) { bw = Math.round(bw / over); bh = Math.round(bh / over); }
-    return { W, H, d, ss, bw, bh, cw, ch, ox: (W - cw) * px, oy: (H - ch) * py };
+    return { W, H, d, ss, cell, bw, bh, cw, ch, ox: (W - cw) * px, oy: (H - ch) * py };
   }
 
   /* ---------- printing, one picture at a time ---------- */
@@ -149,7 +155,7 @@ void main() {
       gl.uniform2f(U.res, f.bw, f.bh);
       // the dot keeps its screen size on a large picture and shrinks with the extra resolution on a small one
       gl.uniform1f(U.ss, f.ss);
-      gl.uniform1f(U.cell, Math.max(1, Math.round(dotPx() * f.d / f.ss)));
+      gl.uniform1f(U.cell, f.cell);
       gl.uniform1f(U.lighten, LIGHTEN);
       gl.uniform2f(U.range, plate.range[0], plate.range[1]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

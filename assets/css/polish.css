@@ -177,3 +177,27 @@ h2[data-split] .w { display: inline-block; }
 /* running text and small text */
 .route-step p, .route-steps.is-live .route-step p, .p-about .story-row .prose, .wwd-traits p, .contact p, .route-steps.is-live .route-lede, .route-lede { font-size: var(--body-size); }
 .hint, .sub-head .hint, .p-about .sub-head .hint, .card-body .summary { font-size: var(--small-size); }
+
+/* ---------- one gap between blocks ----------
+   Every block on the sheet takes the same padding above and below, so the space between any two blocks is twice it:
+   about 96px on a phone and 176px on a wide screen, the spacing the homepage's opening blocks have always had. The
+   pinned step sections cancel the empty frame round their centred panel (painted.js measures it into --pin-top and
+   --pin-bot), so their words and panel sit one ordinary gap from the blocks either side. */
+:root { --sec-pad: clamp(48px, 6vw, 88px); }
+.sheet > section, .sheet > section.block, .block + .block, .sheet > section:last-of-type,
+.sheet > section.route-steps, .sheet > section.route-steps.is-live, .sheet > section.strata.process { padding-block: var(--sec-pad); }
+.sheet > section.what-we-do { padding-bottom: var(--sec-pad); }
+.banner.plain + .sheet > .block:first-child { padding-top: clamp(32px, 3.5vw, 48px); }
+.route-steps.is-live .route-run { margin-top: calc(-1 * var(--pin-top, 0px)); margin-bottom: calc(-1 * var(--pin-bot, 0px)); }
+
+/* ---------- Get in touch: the words, and the manta beside them (below them on a phone) ---------- */
+.contact, .contact[class] { padding-block: var(--sec-pad); min-height: 0; overflow: visible; }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.contact .contact-art { position: relative; inset: auto; z-index: auto; background: none; -webkit-mask-image: none; mask-image: none; }
+.contact .contact-art::after { content: none; }
+.contact .contact-art img, .contact .contact-art img[src] { position: static; display: block; left: auto; top: auto; bottom: auto; width: 100%; max-width: 100%; height: auto;
+  object-fit: fill; -webkit-mask-image: none; mask-image: none; }
+@media (max-width: 899.98px) {
+  .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .contact .contact-art { width: min(100%, 440px); justify-self: center; }
+}
