@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="assets/css/strata.css?v=20261201a">
   <link rel="stylesheet" href="assets/css/route.css?v=20261205b">
   <link rel="stylesheet" href="assets/css/legacy.css?v=20261206i">
-  <link rel="stylesheet" href="assets/css/painted.css?v=20261209b">
+  <link rel="stylesheet" href="assets/css/painted.css?v=20261209c">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
   <link rel="stylesheet" href="assets/css/polish.css?v=20261209a">
   <script>document.documentElement.classList.add("js")</script>
@@ -39,7 +39,7 @@
 </header>
 <main id="main">
   <section class="banner plain">
-    <div class="wrap"><h1><span class="w" style="--i:0">Methodology</span></h1><p class="sub">How each report is put together, what the ratings mean, and the legal disclaimer.</p></div>
+    <div class="wrap"><div class="head-row"><h1><span class="w" style="--i:0">Methodology</span></h1><p class="sub">How each report is put together, what the ratings mean, and the legal disclaimer.</p></div><nav class="page-index" aria-label="On this page"><span>On this page</span><a href="#report">What goes into a report</a><a href="#ratings">Ratings</a><a href="#disclaimer">Disclaimer</a></nav></div>
   </section>
   <div class="sheet">
 
@@ -60,7 +60,7 @@
     </section>
     <section class="route-steps" data-route style="--n:6">
       <div class="wrap">
-        <div class="route-head" data-reveal><h2>What goes into a report</h2><p class="route-lede">Not every report needs every section, so a report only covers what matters for that company. Each section opens with the question it answers, and every figure is cited to a numbered list of sources at the end.</p></div>
+        <div class="route-head" data-reveal><h2 id="report">What goes into a report</h2><p class="route-lede">Not every report needs every section, so a report only covers what matters for that company. Each section opens with the question it answers, and every figure is cited to a numbered list of sources at the end.</p></div>
         <div class="route-run">
           <div class="route-pin">
             <div class="route-grid">
@@ -113,7 +113,7 @@
     </section>
     <section class="block" style="padding-top:clamp(56px,7vw,104px)">
       <div class="wrap">
-        <h2 class="h2" data-reveal>Ratings</h2>
+        <h2 id="ratings" class="h2" data-reveal>Ratings</h2>
         <p class="prose" style="margin-top:16px;max-width:44em" data-reveal>Each rating is based on the expected return over the next 12 months, measured from the reference share price and date noted in the report.</p>
         <div class="orig ratings-old" data-reveal><figure class="return-scale" data-reveal="" style="--i: 0;">
       <div class="scale-bar" aria-hidden="true">
@@ -143,7 +143,7 @@
     <section class="block">
       <div class="wrap">
         <div class="orig disclaimer-old" id="disclaimer" data-reveal><div class="fine-print" data-reveal="" style="--i: 0;">
-      <h2 class="mt-0">Disclaimer</h2>
+      <h2 id="disclaimer" class="mt-0">Disclaimer</h2>
       <p>Pelagic Research is an independent research publication. All content on this website and in any report is provided for informational and educational purposes only and reflects the opinions of its authors at the time of publication.</p>
       <ol>
         <li>Nothing published by Pelagic Research constitutes investment, financial, tax or legal advice, or an offer or solicitation to buy or sell any security.</li>
