@@ -330,7 +330,7 @@ function ledgerRow(r) {
   const photo = reportPhoto(r);
   return `
     <a class="ledger-row" href="${reportUrl(r)}" data-reveal>
-      <span class="ledger-plate">${photo ? `<img src="${esc(reportThumb(r))}" alt="" width="160" height="120" loading="lazy" onerror="this.onerror=null;this.src='${esc(photo)}'">` : ""}</span>
+      <span class="ledger-plate">${photo ? `<img src="${esc(reportThumb(r))}" data-ink-src="${esc(photo)}" alt="" width="160" height="120" loading="lazy" onerror="this.onerror=null;this.src='${esc(photo)}'">` : ""}</span>
       <span class="ledger-main">
         <span class="ledger-meta">${issueTag(r)}<span>${fmtDate(r.date)}</span><span>${esc(SECTORS[r.sector] || r.sector || "")}</span></span>
         <span class="ledger-company">${esc(r.company)} <span class="ticker">${esc(r.ticker)}</span></span>

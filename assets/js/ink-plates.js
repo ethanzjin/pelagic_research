@@ -1,6 +1,6 @@
 /* Pelagic Research — every picture printed in dots, like the homepage cover
    Each painting and photograph (anything under assets/img/paintings/ or assets/img/photos/, unless it has data-ink="off")
-   is printed by one shared WebGL renderer into the same fine ordered dot screen as the cover: whole-pixel dots, pen
+   is printed by one shared WebGL renderer into the same fine ordered dot screen as the cover (finer still on small pictures), pen
    lines kept solid, shading lifted towards the paper. The printed picture goes back into the same <img>, sized so each
    dot lands on one screen pixel, so the page's own layout, crops and hovers keep working.
    When a picture first comes into view it dissolves in like the cover: a ragged front climbs from its lower left,
@@ -11,6 +11,9 @@
   const PICTURES = 'img[src*="assets/img/ink/"]:not([data-ink="off"]), img[src*="assets/img/paintings/"]:not([data-ink="off"]), img[src*="assets/img/photos/"]:not([data-ink="off"])';
   const LIGHTEN = 0.3;          // as on the cover: how far the grey shading is lifted towards the paper
   const BAND = 0.2;             // how wide the coarse inked front is, as a share of the picture
+  // a small picture is printed at a higher resolution than the screen and scaled down, so its dots shrink below a
+  // screen pixel and read as fine engraving rather than blocks: it gets at least FINE_PX bitmap px across, up to SUPER per page px
+  const FINE_PX = 1600, SUPER = 3;
   let MAX_SIDE = 8192;          // the largest bitmap printed (or the GPU's limit, if lower); anything bigger is scaled
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // as on the cover: a phone or tablet gets 1.5 page px per dot, a laptop or monitor 1
@@ -108,10 +111,11 @@ void main() {
       cw = nw * s; ch = nh * s;
     }
     const [px, py] = (cs.objectPosition || "50% 50%").split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : .5));
-    let bw = Math.round(cw * d), bh = Math.round(ch * d);
+    const p = Math.max(d, Math.min(SUPER, FINE_PX / Math.max(cw, 1)));   // bitmap px per page px
+    let bw = Math.round(cw * p), bh = Math.round(ch * p);
     const over = Math.max(bw, bh) / MAX_SIDE;
     if (over > 1) { bw = Math.round(bw / over); bh = Math.round(bh / over); }
-    return { W, H, d, bw, bh, cw, ch, ox: (W - cw) * px, oy: (H - ch) * py };
+    return { W, H, d, p, bw, bh, cw, ch, ox: (W - cw) * px, oy: (H - ch) * py };
   }
 
   /* ---------- printing, one picture at a time ---------- */
@@ -125,7 +129,8 @@ void main() {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, plate.source);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.uniform2f(U.res, f.bw, f.bh);
-      gl.uniform1f(U.cell, Math.max(1, Math.round(dotPx() * f.d)));
+      // the dot keeps its screen size on a large picture and shrinks with the extra resolution on a small one
+      gl.uniform1f(U.cell, Math.max(1, Math.round(dotPx() * f.d * f.d / f.p)));
       gl.uniform1f(U.lighten, LIGHTEN);
       gl.uniform2f(U.range, plate.range[0], plate.range[1]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -137,7 +142,7 @@ void main() {
         plate.swapping = true;
         // handed over with its true density, so the browser sizes it as the page showed the original
         plate.img.removeAttribute("sizes");
-        plate.img.srcset = `${plate.url} ${f.d * f.bw / Math.round(f.cw * f.d)}x`;
+        plate.img.srcset = `${plate.url} ${f.bw / f.cw}x`;
         plate.img.src = plate.url;
         const settle = () => { plate.swapping = false; if (old) URL.revokeObjectURL(old); done(); };
         plate.img.decode ? plate.img.decode().then(settle, settle) : settle();
@@ -246,10 +251,25 @@ void main() {
     if (plate && plate.size) recheck(plate);
   }));
 
+  // the print is made from the sharpest copy of the picture: its data-ink-src, or the widest one in its srcset,
+  // when that is wider than the copy the page loaded
+  function sharpest(img) {
+    let url = img.dataset.inkSrc || "", w = url ? Infinity : 0;
+    (img.getAttribute("srcset") || "").split(",").forEach((c) => {
+      const [u, d] = c.trim().split(/\s+/);
+      const n = d && d.endsWith("w") ? parseFloat(d) : 0;
+      if (u && n > w) { url = u; w = n; }
+    });
+    if (!url || w <= img.naturalWidth) return Promise.resolve(img);
+    const big = new Image();
+    big.src = url;
+    return big.decode().then(() => big, () => img);
+  }
+
   function start(img) {
     const go = () => {
       if (!img.naturalWidth) { showPlain(img); return; }
-      createImageBitmap(img).then((source) => {
+      sharpest(img).then((pic) => createImageBitmap(pic)).then((source) => {
         const plate = { img, source, range: toneRange(source) };
         plates.set(img, plate);
         // a banner has its own fade-in; the dissolve takes its place
