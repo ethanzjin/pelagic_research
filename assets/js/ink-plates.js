@@ -16,6 +16,7 @@
   // shrink below a screen pixel and read as fine engraving rather than blocks: up to SUPER fine dots per page px, aiming
   // for FINE_PX across
   const FINE_PX = 1600, SUPER = 3;
+  const PIXEL_PX = 360;         // on a laptop or monitor, pictures at least this wide get the cover's one-page-px dots
   let MAX_SIDE = 8192;          // the largest bitmap printed (or the GPU's limit, if lower); anything bigger is scaled
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // a laptop or monitor (as on the cover): one page px per dot on a large picture, finer on a small one, printed at up to
@@ -132,10 +133,13 @@ void main() {
     const [px, py] = (cs.objectPosition || "50% 50%").split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : .5));
     // dots per page px: up to SUPER for a picture narrower than FINE_PX page px, one on a large one
     const k = Math.min(SUPER, Math.max(1, FINE_PX / Math.max(cw, 1)));
-    // fine dots per device px (averaged by the shader), and the dot's size in fine dots. A computer keeps the dot at
-    // one page px on a large picture; a phone or tablet prints every dot one screen pixel or finer, at full resolution
-    const ss = Math.min(3, Math.max(1, Math.round(k / d)));
-    const cell = desk() ? Math.max(1, Math.round(d / ss)) : 1;
+    // fine dots per device px (averaged by the shader), and the dot's size in fine dots. On a laptop or monitor a
+    // picture PIXEL_PX wide or more is printed like the cover: one crisp dot per page px, nothing averaged, so the dots
+    // show; a smaller one (a thumbnail) keeps finer dots, or it turns to blocks. A phone or tablet prints every dot one
+    // screen pixel or finer, at full resolution, as the cover does there
+    const pixel = desk() && cw >= PIXEL_PX;
+    const ss = pixel ? 1 : Math.min(3, Math.max(1, Math.round(k / d)));
+    const cell = pixel ? Math.max(1, Math.round(d)) : desk() ? Math.max(1, Math.round(d / ss)) : 1;
     let bw = Math.round(cw * d), bh = Math.round(ch * d);
     const over = Math.max(bw, bh) / MAX_SIDE;
     if (over > 1) { bw = Math.round(bw / over); bh = Math.round(bh / over); }
