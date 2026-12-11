@@ -14,7 +14,7 @@
 /* ---------- the stacked list (phones, no script, reduced motion) ---------- */
 .route-eyebrow, .route-title, .route-line, .route-more, .route-frame, .route-head .route-lede { display: none; }
 .route-list { list-style: none; margin: clamp(28px, 3.4vw, 40px) 0 0; padding: 0; display: grid; gap: 44px; }
-.route-count { display: block; font: 500 .78rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .08em; color: #625f57; }
+.route-count { display: block; font: 500 .78rem/1 var(--sans, "Switzer", sans-serif); letter-spacing: .08em; color: #625f57; }
 .route-count b { color: #16181d; font-weight: 600; }
 .route-step h3 { margin: 10px 0 0; font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 2.2rem); line-height: 1.1; letter-spacing: -.01em; }
 .route-step p { margin: 10px 0 0; max-width: 32em; font-size: 1rem; line-height: 1.65; color: #3a3c42; text-wrap: pretty; }
@@ -30,7 +30,7 @@
 .route-watch { width: 100%; border-collapse: collapse; font-size: .98rem; }
 .route-watch th { text-align: left; padding: 0 0 12px; border-bottom: 1px solid #16181d; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #625f57; }
 .route-watch td { padding: 14px 0; border-bottom: 1px solid rgba(22, 24, 29, .12); }
-.route-watch td:first-child { width: 22%; font: 600 .9rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .04em; }
+.route-watch td:first-child { width: 22%; font: 600 .9rem/1 var(--sans, "Switzer", sans-serif); letter-spacing: .04em; }
 .route-watch .is-pick td { font-weight: 600; }
 .route-watch .is-pick td:first-child { position: relative; }
 .route-watch .is-pick td:first-child::before { content: ""; position: absolute; left: -10px; top: 50%; width: 58px; height: 34px; margin-top: -17px;
@@ -38,7 +38,7 @@
 /* 2. the sources */
 .route-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .route-files li { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border: 1px solid rgba(22, 24, 29, .12); border-radius: 3px; background: #fdfcf9; font-size: .98rem; color: #3a3c42; }
-.route-files b { min-width: 3.4em; font: 600 .78rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .06em; color: #16181d; }
+.route-files b { min-width: 3.4em; font: 600 .78rem/1 var(--sans, "Switzer", sans-serif); letter-spacing: .06em; color: #16181d; }
 /* 3. the valuation range: bear to bull, the price as a dot, the target as a red tick */
 .route-range { position: relative; height: 34px; margin-top: 36px; }
 .route-range .bar { position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: #16181d; }
@@ -60,7 +60,7 @@
 .route-steps.is-live .route-run { position: relative; height: calc(100vh + (var(--n, 4) - 1) * 72vh); }
 .route-steps.is-live .route-pin { position: sticky; top: var(--nav-h, 72px); height: calc(100vh - var(--nav-h, 72px)); display: grid; align-content: center; }
 .route-steps.is-live .route-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-.route-steps.is-live .route-eyebrow { display: block; margin: 0; font: 500 .72rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: #625f57; }
+.route-steps.is-live .route-eyebrow { display: block; margin: 0; font: 500 .72rem/1 var(--sans, "Switzer", sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #625f57; }
 .route-steps.is-live .route-title { display: block; margin: 14px 0 36px; font-size: clamp(2.2rem, 3.6vw, 3.1rem); line-height: 1.04; }
 .route-steps.is-live .route-more { display: inline-block; margin-top: 8px; }
 /* the line and its stops */
