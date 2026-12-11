@@ -186,7 +186,7 @@ ${items.join("\n")}
 
 // The 404 page can be served at any path, so every relative link and asset becomes root-absolute.
 function notFoundPage(template) {
-  const absolute = (html) => html.replace(/(href|src)="(?!https?:|\/|#|mailto:|data:)([^"]+)"/g, '$1="/$2"');
+  const absolute = (html) => html.replace(/(href|src)="(?!https?:|\/|#|mailto:|data:)([^"]+)"/g, '$1="/$2"').replace(/href="\/\.\/(#[^"]*)?"/g, 'href="/$1"');
   const [head, rest] = template.split('<main id="main">');
   const foot = rest.split("</main>")[1];
   const main = `<main id="main">
@@ -197,7 +197,7 @@ function notFoundPage(template) {
     <section class="block not-found">
       <div class="wrap">
         <p class="big-serif">This page doesn't exist, or it has moved. Every report is still on the research page.</p>
-        <p class="nf-actions"><a class="btn" href="research.html">See all reports</a><a class="more" href="index.html">Back to the homepage</a></p>
+        <p class="nf-actions"><a class="btn" href="research.html">See all reports</a><a class="more" href="/">Back to the homepage</a></p>
       </div>
     </section>
   </div>
