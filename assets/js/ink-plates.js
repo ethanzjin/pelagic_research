@@ -318,11 +318,25 @@ void main() {
     return big.decode().then(() => big, () => img);
   }
 
+  // the picture's pixels, ready to print. Safari (and so every browser on an iPhone) can hand over a lazy picture
+  // before its pixels are decoded, as a blank black copy, and the print then comes out black; so the picture is decoded
+  // first, and a copy that still reads as nearly all black is read again, up to READ_TRIES times
+  const READ_TRIES = 3, READ_WAIT_MS = 250, BLANK = .2;
+  function readable(pic, tries = READ_TRIES) {
+    const decoded = pic.decode ? pic.decode().catch(() => {}) : Promise.resolve();
+    return decoded.then(() => createImageBitmap(pic)).then((source) => {
+      const range = toneRange(source);
+      if (range[1] >= BLANK || tries <= 1) return { source, range };
+      source.close();
+      return new Promise((r) => setTimeout(r, READ_WAIT_MS)).then(() => readable(pic, tries - 1));
+    });
+  }
+
   function start(img) {
     const go = () => {
       if (!img.naturalWidth) { showPlain(img); return; }
-      sharpest(img).then((pic) => createImageBitmap(pic)).then((source) => {
-        const plate = { img, source, range: toneRange(source) };
+      sharpest(img).then(readable).then(({ source, range }) => {
+        const plate = { img, source, range };
         plates.set(img, plate);
         // a banner has its own fade-in; the dissolve takes its place
         const art = img.closest(".banner-art");
