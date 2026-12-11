@@ -200,3 +200,7 @@ h2[data-split] .w { display: inline-block; }
   .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .contact .contact-art { width: min(100%, 440px); justify-self: center; }
 }
+
+/* footer: the manta on its own, as in the header, with the address beneath it */
+.footer-grid img { width: 132px; height: auto; opacity: .9; }
+.footer-address { margin-top: 18px; font-style: normal; line-height: 1.6; color: var(--on-deep-soft, rgba(255, 255, 255, .72)); }
