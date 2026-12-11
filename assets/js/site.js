@@ -137,7 +137,7 @@ function tearsheetLink(r, cls) {
 
 // Each report has its own built page (tools/build-pages.mjs), so shared links preview that report.
 function reportUrl(r) {
-  return `report-${encodeURIComponent(r.id)}.html`;
+  return `report-${encodeURIComponent(r.id)}`;
 }
 
 /* ---------- components ---------- */
@@ -237,7 +237,7 @@ function reportCard(r) {
 // Opens the PDF in a sheet (motion.js); without JavaScript it links to the file itself.
 // reader.html shows the PDF as paper pages, the same look as the one-page tear sheets.
 function readerUrl(r, doc) {
-  return `reader.html?id=${encodeURIComponent(r.id)}${doc ? `&amp;doc=${doc}` : ""}`;
+  return `reader?id=${encodeURIComponent(r.id)}${doc ? `&amp;doc=${doc}` : ""}`;
 }
 
 function sheetButton(r) {
@@ -267,7 +267,7 @@ function renderLatest() {
     el.innerHTML = `<div class="feature-body"><span class="eyebrow">Latest report</span>
       <h2>No reports yet</h2>
       <p class="summary">The first report is being written and will be posted here when it's done.</p>
-      <div class="hero-actions"><a class="btn btn-primary" href="contact.html">Ask to be notified</a></div></div>`;
+      <div class="hero-actions"><a class="btn btn-primary" href="contact">Ask to be notified</a></div></div>`;
     el.style.display = "block";
     return;
   }
@@ -397,7 +397,7 @@ function renderArchive() {
         : emptyState({
             title: "No reports yet",
             body: "The first report is being written and will appear here when it's published.",
-            action: `<a class="btn btn-primary" href="contact.html">Ask to be notified</a>`,
+            action: `<a class="btn btn-primary" href="contact">Ask to be notified</a>`,
           });
   }
 
@@ -433,9 +433,9 @@ function renderReport() {
   const hero = $("#report-hero");
 
   if (!r) {
-    hero.innerHTML = `<a class="back-link" href="research.html">← All reports</a><h1>Report not found</h1>
+    hero.innerHTML = `<a class="back-link" href="research">← All reports</a><h1>Report not found</h1>
       <p>This report may have moved. Try the full list of reports instead.</p>`;
-    el.innerHTML = `<p><a class="btn btn-primary" href="research.html">See all reports</a></p>`;
+    el.innerHTML = `<p><a class="btn btn-primary" href="research">See all reports</a></p>`;
     return;
   }
 
@@ -443,7 +443,7 @@ function renderReport() {
   const up = fmtUpside(r);
 
   hero.innerHTML = `
-    <a class="back-link" href="research.html">← All reports</a>
+    <a class="back-link" href="research">← All reports</a>
     <div class="meta">${issueTag(r)} ${sectorTag(r.sector)} ${formatTag(r)} ${sampleTag(r)}<span>${fmtDate(r.date)}</span>${r.author ? `<span>by ${esc(r.author)}</span>` : ""}</div>
     <h1>${esc(r.title)}</h1>
     <p class="who"><span class="ticker">${esc(r.ticker)}</span> &nbsp;·&nbsp; ${esc(r.company)}</p>
@@ -480,7 +480,7 @@ function renderReport() {
           : emptyState({
               title: "PDF coming soon",
               body: "The full PDF for this report hasn't been uploaded yet. The summary, thesis and risks above are complete.",
-              action: `<a class="btn btn-primary" href="research.html">See all reports</a>`,
+              action: `<a class="btn btn-primary" href="research">See all reports</a>`,
             })}
         ${pitchSection(r)}
       </article>
@@ -505,7 +505,7 @@ function renderReport() {
         ${hasPitch(r) ? pitchLink(r, "more center") : ""}
         <p class="note">
           For information and education only. This is not investment advice. Read the
-          <a href="about.html#disclaimer">full disclaimer</a>.
+          <a href="methodology#disclaimer">full disclaimer</a>.
         </p>
       </aside>
     </div>`;
