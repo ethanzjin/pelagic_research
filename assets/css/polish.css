@@ -200,3 +200,12 @@ h2[data-split] .w { display: inline-block; }
   .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .contact .contact-art { width: min(100%, 440px); justify-self: center; }
 }
+
+/* footer: the manta and the name, as in the header, with the address and two ways to get in touch beneath */
+.footer-grid .footer-brand { display: inline-flex; align-items: center; gap: 14px; color: var(--on-deep, #eef0f8); text-decoration: none; }
+.footer-grid .footer-brand img { width: 96px; height: auto; opacity: .9; }
+.footer-grid .footer-brand span { font-family: "Newsreader", Georgia, serif; font-size: 1.75rem; line-height: 1; letter-spacing: -.01em; }
+.footer-address { margin-top: 18px; font-style: normal; line-height: 1.6; color: var(--on-deep-soft, rgba(238, 240, 248, .74)); }
+.footer-grid .footer-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0; }
+.footer-grid .footer-links a { color: var(--on-deep, #eef0f8); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+@media (max-width: 899.98px) { .footer-grid .footer-links a { display: inline-block; padding: 11px 0; } }
