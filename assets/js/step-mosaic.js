@@ -19,6 +19,9 @@
   // on a phone a change never stops halfway: once the step changes, its picture plays the whole change through, this
   // long a step, forwards or backwards (a computer follows the scroll exactly)
   const PHONE = matchMedia("(max-width: 899px)"), PHONE_MS = 1100;
+  // a drawing whose pixels read back as nearly all ink is a blank read (Safari can hand over a picture before it is
+  // decoded): the mosaic then stands down for that section and the drawings simply switch, never black tiles
+  const BLANK = 0.15;
 
   const VS = `#version 300 es
 precision highp float;
@@ -98,17 +101,19 @@ void main() {
     x.imageSmoothingQuality = "high";
     x.drawImage(pic, sx, sy, sw, sh, 0, 0, c.width, c.height);
     const px = x.getImageData(0, 0, c.width, c.height).data, out = new Uint8Array(cols * rows * 4);
+    let mean = 0;
     for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
       let sum = 0;
       for (let yy = 0; yy < K; yy++) for (let xx = 0; xx < K; xx++) {
         const i = ((ty * K + yy) * c.width + tx * K + xx) * 4;
         sum += px[i] * .299 + px[i + 1] * .587 + px[i + 2] * .114;
       }
+      mean += sum / (K * K * 255);
       const q = Math.round(Math.pow(sum / (K * K * 255), .8) * LEVELS) / LEVELS, o = (ty * cols + tx) * 4;
       for (let k = 0; k < 3; k++) out[o + k] = Math.round(INK[k] + (PAPER[k] - INK[k]) * q);
       out[o + 3] = 255;
     }
-    return out;
+    return mean / (cols * rows) < BLANK ? "blank" : out;
   }
 
   // a drawing's halftone: dots of radius r on two offset grids; none at 0, the whole picture once they merge
@@ -131,7 +136,7 @@ void main() {
     const imgs = panels.map((p) => p.querySelector("img"));
     if (imgs.some((i) => !i)) return;
 
-    let canvas = null, gl = null, prog, u, texs = [], grid = null, on = false, seen = false;
+    let canvas = null, gl = null, prog, u, texs = [], grid = null, on = false, seen = false, off = false;
     let target = 0, cur = 0, last = 0, raf = 0, drawn = "";
 
     const progress = () => {
@@ -162,6 +167,7 @@ void main() {
         if (grid !== g || !gl) return;   // laid out again meanwhile: that layout fills it
         const data = tilesOf(pic, img, g.cols, g.rows, g.W, g.H);
         if (!data) return;
+        if (data === "blank") { console.error("step mosaic: a drawing read as blank; the steps switch without the mosaic"); off = true; stop(); return; }
         gl.bindTexture(gl.TEXTURE_2D, texs[i]);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, g.cols, g.rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
         drawn = "";
@@ -244,7 +250,7 @@ void main() {
     }
 
     function start() {
-      if (on || !frame.contains(panels[0])) return;
+      if (on || off || !frame.contains(panels[0])) return;
       if (!canvas && !build()) return;
       frame.prepend(canvas);
       frame.classList.add("has-mosaic");
