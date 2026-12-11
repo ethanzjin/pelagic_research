@@ -76,7 +76,11 @@ const pages = readdirSync(ROOT).filter((f) => f.endsWith(".html"));
 function localTarget(url) {
   if (!url || /^(https?:|mailto:|tel:|data:|javascript:|#)/i.test(url)) return null;
   const path = url.replace(/[?#].*$/, "").replace(/^\//, "");
-  return path ? decodeURI(path) : null;
+  if (!path) return null;
+  if (path === "." || path === "./") return "index.html"; // the homepage
+  const file = decodeURI(path);
+  // GitHub Pages serves about-me.html at /about-me, so an address without an extension means the .html file
+  return /\.[a-z0-9]+$/i.test(file) ? file : `${file}.html`;
 }
 
 function checkLinks() {
@@ -120,8 +124,8 @@ function checkBuilt(reports) {
     const escTitle = r.title.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     if (!built.includes(`data-report="${r.id}"`) || !built.includes(`<meta property="og:title" content="${escTitle}">`)) rebuild.add(`${file} has an old title`);
     if (assetList(built) !== assetList(template)) rebuild.add(`${file} loads different scripts or styles than report.html`);
-    if (feed && !feed.includes(`/${file}</link>`)) rebuild.add(`feed.xml is missing ${r.id}`);
-    if (sitemap && !sitemap.includes(`/${file}</loc>`)) rebuild.add(`sitemap.xml is missing ${r.id}`);
+    if (feed && !feed.includes(`/report-${r.id}</link>`)) rebuild.add(`feed.xml is missing ${r.id}`);
+    if (sitemap && !sitemap.includes(`/report-${r.id}</loc>`)) rebuild.add(`sitemap.xml is missing ${r.id}`);
     if (!r.tearsheet) continue;
     const t = sheets[r.id];
     if (!t) { fail(`report "${r.id}" has tearsheet: true but no entry in tools/tearsheets.json`); continue; }

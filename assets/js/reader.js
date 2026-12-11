@@ -37,7 +37,7 @@ function findDocument() {
   };
   const chosen = docs[kind] || { pdf: r.pdf, title: r.title };
   if (!chosen.pdf) return null;
-  return { pdf: chosen.pdf, back: `report-${encodeURIComponent(r.id)}.html`, title: chosen.title };
+  return { pdf: chosen.pdf, back: `report-${encodeURIComponent(r.id)}`, title: chosen.title };
 }
 
 function showError(status, doc) {
@@ -47,7 +47,7 @@ function showError(status, doc) {
     ? "The report couldn't be shown here, but the PDF itself is fine. "
     : "This report couldn't be found. ";
   const link = document.createElement("a");
-  link.href = doc ? doc.pdf : "research.html";
+  link.href = doc ? doc.pdf : "research";
   link.textContent = doc ? "Open the PDF" : "See all reports";
   status.append(msg, link);
 }

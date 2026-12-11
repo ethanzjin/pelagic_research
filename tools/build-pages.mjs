@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://pelagicresearch.org";
-const STATIC_PAGES = ["index.html", "research.html", "about.html", "about-me.html", "write.html", "contact.html", "privacy.html", "terms.html"];
+const STATIC_PAGES = ["index.html", "research.html", "methodology.html", "about-me.html", "write.html", "contact.html", "privacy.html", "terms.html"];
 const TEARSHEET_CSS_VERSION = "20261120d"; // bump after editing assets/css/tearsheet.css
 
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
@@ -39,6 +39,7 @@ const attr = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;
 const text = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const reportFile = (r) => `report-${r.id}.html`;
+const reportPath = (r) => `report-${r.id}`; // the address readers see; GitHub Pages serves report-<id>.html there
 const cardFile = (r) => `assets/img/cards/${r.id}.png`;
 
 // Draws the preview cards with Python + Pillow. If Python is missing, reports keep the generic card.
@@ -97,7 +98,7 @@ function setHead(html, pattern, replacement) {
 }
 
 function reportPage(template, r) {
-  const url = `${SITE}/${reportFile(r)}`;
+  const url = `${SITE}/${reportPath(r)}`;
   const title = `${r.title} | Pelagic Research`;
   const call = callLine(r);
   const description = [call && `${call}.`, r.summary].filter(Boolean).join(" ");
@@ -140,7 +141,7 @@ function structuredData(r, url, description) {
     mainEntityOfPage: url,
     image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-entry.png`],
     author: r.author
-      ? { "@type": "Person", name: r.author, url: `${SITE}/about-me.html` }
+      ? { "@type": "Person", name: r.author, url: `${SITE}/about-me` }
       : { "@id": `${SITE}/#org` },
     publisher: { "@type": "Organization", "@id": `${SITE}/#org`, name: "Pelagic Research", logo: { "@type": "ImageObject", url: `${SITE}/assets/img/apple-touch-icon.png` } },
     about: { "@type": "Corporation", name: r.company, tickerSymbol: r.ticker },
@@ -156,7 +157,7 @@ const rssDate = (iso) => new Date(`${iso}T12:00:00Z`).toUTCString();
 function feed(reports) {
   const sorted = reports.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
   const items = sorted.map((r) => {
-    const url = `${SITE}/${reportFile(r)}`;
+    const url = `${SITE}/${reportPath(r)}`;
     const call = callLine(r);
     const description = [call && `${call}.`, r.summary].filter(Boolean).join(" ");
     return `    <item>
@@ -197,16 +198,16 @@ function notFoundPage(template) {
     <section class="block not-found">
       <div class="wrap">
         <p class="big-serif">This page doesn't exist, or it has moved. Every report is still on the research page.</p>
-        <p class="nf-actions"><a class="btn" href="research.html">See all reports</a><a class="more" href="/">Back to the homepage</a></p>
+        <p class="nf-actions"><a class="btn" href="research">See all reports</a><a class="more" href="/">Back to the homepage</a></p>
       </div>
     </section>
   </div>
 </main>`;
   const redirect = `<script>
-    // A report-<id>.html link with no built page falls back to the page that reads the id itself.
+    // A report-<id> link with no built page falls back to the page that reads the id itself.
     (function () {
-      var m = location.pathname.match(/\\/report-([a-z0-9-]+)\\.html$/);
-      if (m) location.replace("/report.html?id=" + m[1]);
+      var m = location.pathname.match(/\\/report-([a-z0-9-]+)(?:\\.html)?$/);
+      if (m) location.replace("/report?id=" + m[1]);
     })();
   </script>
 `;
@@ -250,7 +251,7 @@ function tearsheetPage(r, t) {
   const ratingClass = String(r.rating || "").toLowerCase().replace(/\s+/g, "-");
   const target = t.keyData.find(([k]) => /^12-month target$/i.test(k))?.[1] || "";
   const upside = t.keyData.find(([k]) => /upside/i.test(k))?.[1] || "";
-  const reportUrl = `${SITE}/${reportFile(r)}`;
+  const reportUrl = `${SITE}/${reportPath(r)}`;
   return `<!doctype html>
 <!-- Built by tools/build-pages.mjs from tools/tearsheets.json and assets/js/reports.js. Edit those, not this file. -->
 <html lang="en">
@@ -266,7 +267,7 @@ function tearsheetPage(r, t) {
 </head>
 <body>
   <nav class="ts-toolbar" aria-label="Tear sheet">
-    <a href="${reportFile(r)}">← Back to the full report</a>
+    <a href="${reportPath(r)}">← Back to the full report</a>
     <a class="ts-download" href="${tearsheetPdf(r)}" download>Download PDF</a>
   </nav>
   <main class="sheet">
@@ -366,7 +367,7 @@ function buildTearsheets(reports) {
 
 function sitemap(reports) {
   const today = new Date().toISOString().slice(0, 10);
-  const entry = (path, lastmod) => `  <url><loc>${SITE}/${path === "index.html" ? "" : path}</loc><lastmod>${lastmod}</lastmod></url>`;
+  const entry = (path, lastmod) => `  <url><loc>${SITE}/${path === "index.html" ? "" : path.replace(/\.html$/, "")}</loc><lastmod>${lastmod}</lastmod></url>`;
   const lines = [...STATIC_PAGES.map((p) => entry(p, today)), ...reports.map((r) => entry(reportFile(r), r.date))];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join("\n")}\n</urlset>\n`;
 }
