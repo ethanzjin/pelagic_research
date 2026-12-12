@@ -287,5 +287,9 @@ h2[data-split] .w { display: inline-block; }
 .p-write .cta .prose { display: block; margin-top: 12px; max-width: 34em; }
 @media (max-width: 799.98px) { .role-grid { grid-template-columns: minmax(0, 1fr); } }
 /* homepage What we do: a larger drawing, half the width, so it runs beside more of the text */
-@media (min-width: 900px) { .wwd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 900px) {
+  .wwd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  /* a taller crop, so the drawing starts level with the kicker and runs down most of the text */
+  .wwd-art img { aspect-ratio: 2 / 3; object-position: 40% 50%; }
+}
 .apply-cta { margin-top: 32px; }
