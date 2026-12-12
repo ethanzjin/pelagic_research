@@ -296,3 +296,25 @@ h2[data-split] .w { display: inline-block; }
 /* a button that fades in on its own (the report's side panel) keeps its press and hover, and also gets the fade */
 .js .btn[data-reveal] { transition: opacity 760ms var(--ease-out), transform 860ms var(--ease-out), background-color 220ms var(--ease-ui), box-shadow 140ms var(--ease-ui); }
 .js .btn[data-reveal].is-in:active { transition-duration: 760ms, 140ms, 220ms, 140ms; }
+
+/* the header's Apply button: a solid ink tab beside the menu, on every page and at every width */
+.nav-apply { display: inline-flex; align-items: center; min-height: 38px; margin-left: 28px; padding: 0 16px; border-radius: 2px;
+  background: var(--ink); color: var(--paper); text-decoration: none; font-family: var(--sans); font-size: .74rem; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  transition: background-color 200ms var(--ease-ui, ease), transform 140ms var(--ease-ui, ease); }
+.nav-apply:active { transform: translateY(1px); }
+.nav-apply:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .nav-apply:hover { background: #2a2d35; } }
+.site-header .nav { margin-left: auto; }
+.site-header .brand span { white-space: nowrap; }
+/* a small laptop: the menu tightens so the name, the links and Apply fit on one line */
+.site-header .nav a { white-space: nowrap; }
+@media (min-width: 900px) and (max-width: 1119.98px) { .site-header .nav { gap: 16px; } .site-header .nav a { font-size: .72rem; letter-spacing: .07em; }
+  .nav-apply { margin-left: 16px; padding: 0 12px; font-size: .72rem; letter-spacing: .07em; } .site-header .brand { font-size: 1.2rem; gap: 10px; } .site-header .brand img { width: 42px; } }
+/* a phone: a slightly smaller name so it, Apply and the menu button share the bar */
+@media (max-width: 479.98px) { .site-header .brand { font-size: 1.2rem; gap: 10px; } .site-header .brand img { width: 42px; } .nav-apply { padding: 0 12px; } }
+@media (max-width: 359.98px) { .site-header .wrap { gap: 12px; } .site-header .brand { flex: none; font-size: 1rem; gap: 8px; } .site-header .brand img { width: 36px; } .nav-apply { padding: 0 9px; letter-spacing: .05em; } .site-header .nav-toggle { margin-left: 6px; } }
+@media (max-width: 899.98px) {
+  .nav-apply { order: 1; margin-left: auto; min-height: 36px; padding: 0 14px; }
+  .site-header .nav-toggle { order: 2; margin-left: 10px; }
+}

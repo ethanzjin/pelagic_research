@@ -526,6 +526,9 @@ function setupNav() {
   };
   toggle.addEventListener("click", () => set(!nav.classList.contains("open")));
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  // the header's Apply button sits outside the menu; tapping it with the menu open closes the menu too
+  const apply = $(".nav-apply");
+  if (apply) apply.addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && nav.classList.contains("open")) { set(false); toggle.focus(); }
   });
