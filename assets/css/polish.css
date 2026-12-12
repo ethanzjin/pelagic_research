@@ -278,7 +278,4 @@ h2[data-split] .w { display: inline-block; }
 .wwd-program { max-width: 34em; margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--hair); }
 .wwd-program-kicker { font-family: var(--serif); font-size: clamp(1.3rem, 1.05rem + .6vw, 1.55rem); line-height: 1.2; color: var(--ink); }
 .wwd-program .wwd-body { margin-top: 10px; }
-.wwd-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 20px 0 0; }
-.wwd-facts dt { font-family: var(--sans); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.wwd-facts dd { margin: 4px 0 0; color: var(--ink); line-height: 1.35; }
-@media (max-width: 479.98px) { .wwd-facts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 479.98px) { 
