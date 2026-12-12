@@ -292,3 +292,12 @@ h2[data-split] .w { display: inline-block; }
   .wwd-art img { aspect-ratio: 2 / 3; object-position: 40% 50%; }
 }
 .apply-cta { margin-top: 32px; }
+
+/* Write with us, What the program covers: six numbered topics in a ruled grid */
+.covers-grid { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 56px); border-top: 1px solid var(--ink); }
+.covers-grid li { padding: 24px 0 28px; border-bottom: 1px solid var(--hair); }
+.cover-num { display: block; font-family: var(--serif); font-size: clamp(1.9rem, 3vw, 2.4rem); line-height: 1; color: var(--muted); font-variant-numeric: lining-nums; }
+.covers-grid h3 { margin: 14px 0 8px; font-size: 1.35rem; line-height: 1.2; }
+.covers-grid p { color: var(--ink-soft); text-wrap: pretty; max-width: 30em; }
+@media (max-width: 1023.98px) { .covers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599.98px) { .covers-grid { grid-template-columns: minmax(0, 1fr); } }
