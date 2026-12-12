@@ -215,8 +215,8 @@ figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; fo
 /* once-only reveals */
 /* Content is visible by default: only blocks painted.js is actually watching (.is-pending, below the fold when the
    page loaded) start hidden, so a slow or failed script, or an observer that never fires, can't leave anything blank. */
-.js [data-reveal] { transition: opacity 520ms var(--ease-out), transform 560ms var(--ease-out); }
-.js [data-reveal].is-pending:not(.is-in) { opacity: 0; transform: translate3d(0, 8px, 0); }
+.js [data-reveal] { transition: opacity 760ms var(--ease-out), transform 860ms var(--ease-out); }
+.js [data-reveal].is-pending:not(.is-in) { opacity: 0; transform: translate3d(0, 22px, 0); }
 .js .rule-block[data-reveal].is-pending:not(.is-in) { transform: none; }
 
 
