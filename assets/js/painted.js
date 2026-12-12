@@ -202,12 +202,14 @@
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) items.forEach(show);
   else {
     const pending = new Set();
+    const opening = !!document.querySelector(".banner.plain");
     const reveal = (el) => { show(el); pending.delete(el); io.unobserve(el); };
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) reveal(e.target); });
     }, { rootMargin: "0px 0px -4% 0px" });
     items.forEach((el) => {
-      if (inView(el)) { show(el); return; }
+      // on the plain-banner pages, whatever is on screen at load fades in as one, with the page index (polish.css)
+      if (inView(el)) { if (opening) el.classList.add("is-first"); show(el); return; }
       el.classList.add("is-pending");
       pending.add(el);
       io.observe(el);
@@ -216,6 +218,8 @@
     const sweep = () => pending.forEach((el) => { if (inView(el)) reveal(el); });
     addEventListener("scroll", () => { clearTimeout(sweepTimer); sweepTimer = setTimeout(sweep, 120); }, { passive: true });
   }
+  // releases the subtitle and page index (held in polish.css) so they start with the blocks marked .is-first above
+  document.documentElement.classList.add("is-opened");
 
 
 
