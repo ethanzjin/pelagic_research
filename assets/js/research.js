@@ -7,7 +7,7 @@
 
 (function () {
   const SWEEP_SECONDS = 7; // keep in step with .sonar-sweep in research.css
-  const SECTOR_RING = { marine: 60, energy: 43, infrastructure: 26 }; // radius in the 160-unit sonar
+  const SECTOR_RING = { marine: 60, energy: 43, infrastructure: 26, industrials: 72 }; // radius in the 160-unit sonar
   const reports = window.PELAGIC_REPORTS || [];
 
   // A stable angle for each report from its id, so blips don't move between visits.

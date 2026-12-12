@@ -14,7 +14,7 @@
      title        headline of the report
      company      company name
      ticker       e.g. "NYSE: XYZ"
-     sector       "marine" | "energy" | "infrastructure"
+     sector       "marine" | "energy" | "infrastructure" | "industrials"
      date         publication date, "YYYY-MM-DD"
      rating       "Buy" | "Accumulate" | "Hold" | "Sell" | "Not Rated"
                   (thresholds are on the Methodology page)

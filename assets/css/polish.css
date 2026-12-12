@@ -209,3 +209,9 @@ h2[data-split] .w { display: inline-block; }
 .footer-grid .footer-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0; }
 .footer-grid .footer-links a { color: var(--on-deep, #eef0f8); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 @media (max-width: 899.98px) { .footer-grid .footer-links a { display: inline-block; padding: 11px 0; } }
+
+/* four sectors: four across on wide screens, two by two on laptops and tablets, one column on phones */
+.sectors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.orig .sector-mark.industrials { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V11l5 3v-3l5 3v-3l5 3V4h3v17z'/%3E%3C/svg%3E"); }
+@media (max-width: 1199.98px) { .sectors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899.98px) { .sectors { grid-template-columns: minmax(0, 1fr); } }
