@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://pelagicresearch.org/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://pelagicresearch.org/research.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://pelagicresearch.org/about.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://pelagicresearch.org/about-me.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://pelagicresearch.org/write.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://pelagicresearch.org/contact.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://pelagicresearch.org/privacy.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://pelagicresearch.org/report-2026-11-ora.html</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://pelagicresearch.org/report-2026-11-fslr.html</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://pelagicresearch.org/report-2026-10-ceg.html</loc><lastmod>2026-10-16</lastmod></url>
+  <url><loc>https://pelagicresearch.org/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/research</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/methodology</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/about</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/team</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/ethan-jin</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/write</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/contact</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/privacy</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/terms</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://pelagicresearch.org/report-2026-11-ora</loc><lastmod>2026-11-23</lastmod></url>
+  <url><loc>https://pelagicresearch.org/report-2026-11-fslr</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://pelagicresearch.org/report-2026-10-ceg</loc><lastmod>2026-10-16</lastmod></url>
 </urlset>
