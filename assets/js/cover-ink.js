@@ -83,7 +83,10 @@
     return top + (bottom - top) * fy;
   }
   function setVeil(on) {
-    veilOn = on && !reduce && !!vctx && !!cctx;
+    const root = document.documentElement;
+    // only take over the definition while it is still hidden (index.html's 4s safety may already have shown it)
+    veilOn = on && !reduce && !!vctx && !!cctx && root.classList.contains("ink-pending");
+    if (!veilOn) root.classList.remove("ink-pending");
     hero.classList.toggle("ink-entry", veilOn);
     if (veilOn) entry.prepend(veil); else veil.remove();
   }

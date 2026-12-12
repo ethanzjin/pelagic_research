@@ -205,6 +205,22 @@ function checkTearsheets() {
   warn("Python was not found, so tear-sheet text wasn't checked against the reports");
 }
 
+/* ---------- the homepage definition must not flash on load ----------
+   On phones the entry's own entrance used to play, then vanish under the cover drawing's veil, then print in again
+   (a line flashing twice). The guard: index.html marks the page ink-pending in its head, home.css hides the entry
+   until the veil is on, and cover-ink.js clears the mark whenever it does not take over. All three must stay. */
+function checkHeroGuard() {
+  const before = problems.length;
+  const index = read("index.html"), css = read("assets/css/home.css"), js = read("assets/js/cover-ink.js");
+  const head = index.slice(0, index.indexOf("</head>"));
+  if (!/classList\.add\("ink-pending"\)/.test(head)) fail("index.html: the head no longer marks the page ink-pending, so the homepage definition will flash on load");
+  if (!/\.ink-pending \.entry-hero:not\(\.ink-entry\) \.entry\s*\{\s*visibility:\s*hidden/.test(css)) fail("home.css: the rule hiding the definition until the cover prints it is missing, so it will flash on load");
+  if (!/classList\.remove\("ink-pending"\)/.test(js) || !/classList\.contains\("ink-pending"\)/.test(js)) fail("cover-ink.js: setVeil no longer checks and clears ink-pending, so the definition can flash or stay hidden");
+  const ink = index.indexOf("src=\"assets/js/cover-ink.js"), entry = index.indexOf('class="entry-hero');
+  if (ink !== -1 && ink < entry) fail("index.html: cover-ink.js loads before the hero; keep it at the end of the page");
+  if (problems.length === before) passed.push("Homepage: the definition stays hidden until the cover prints it, so nothing flashes on load");
+}
+
 /* ---------- run ---------- */
 
 const reports = loadReports();
@@ -213,6 +229,7 @@ checkLinks();
 checkBuilt(reports);
 checkVersions();
 checkTearsheets();
+checkHeroGuard();
 
 for (const p of passed) console.log(`  ✓ ${p}`);
 for (const w of warnings) console.log(`  ! ${w}`);

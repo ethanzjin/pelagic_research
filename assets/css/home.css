@@ -470,6 +470,8 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 /* the definition is printed in by the drawing's front (cover-ink.js) instead of its own entrance: a paper veil over the
    entry is opened dot by dot, and the words' own animations are switched off */
 .entry-hero .cover-veil { position: absolute; z-index: 2; left: -16px; top: -8px; width: calc(100% + 32px); height: calc(100% + 16px); pointer-events: none; background: var(--paper); }
+/* index.html marks the page ink-pending in its head, before anything is painted; until cover-ink.js lays its veil (ink-entry) or gives up, the definition stays hidden, so its rules and words never show, vanish and print in again. Keep this guard: without it phones flash the entry on load. */
+.ink-pending .entry-hero:not(.ink-entry) .entry { visibility: hidden; }
 .entry-hero.ink-entry .entry *, .entry-hero.ink-entry .entry *::before, .entry-hero.ink-entry .entry *::after { animation: none !important; }
 
 /* the entrance, once, on load: the rules draw out from the label, the syllables rise one after
