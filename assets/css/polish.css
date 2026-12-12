@@ -228,3 +228,28 @@ h2[data-split] .w { display: inline-block; }
   .sector-body > * { align-self: start; }
   .sector-body > .more { align-self: end; }
 }
+
+/* About: two link cards beside the Writers text */
+.about-links { display: grid; gap: 16px; align-content: start; }
+.about-link { display: grid; gap: 6px; padding: 20px 22px; background: #fff; border: 1px solid rgba(22, 24, 29, .8); border-radius: 2px; color: inherit; text-decoration: none;
+  box-shadow: 6px 6px 0 -1px var(--paper, #fdfcf9), 6px 6px 0 0 rgba(22, 24, 29, .3); transition: transform 260ms var(--ease-out, ease-out), box-shadow 260ms var(--ease-out, ease-out); }
+.about-link-title { font-family: "Newsreader", Georgia, serif; font-size: 1.5rem; line-height: 1.15; }
+/* Team: one card per person, the same paper card as the sector cards */
+.team-lede { max-width: 36em; }
+.p-about-pub .block > .wrap + .wrap.split { margin-top: clamp(24px, 3vw, 36px); }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: clamp(24px, 3vw, 40px); margin-top: 40px; }
+.member { display: flex; flex-direction: column; padding: 12px; background: #fff; border: 1px solid rgba(22, 24, 29, .8); border-radius: 2px;
+  box-shadow: 6px 6px 0 -1px var(--paper, #fdfcf9), 6px 6px 0 0 rgba(22, 24, 29, .3); }
+.member.open { background: transparent; border-style: dashed; box-shadow: none; justify-content: center; }
+.member-photo { display: block; aspect-ratio: 1; overflow: hidden; }
+.member-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.member-body { padding: 18px 10px 14px; }
+.member-body h2 { margin: 6px 0 10px; font-size: var(--h3-size, 1.9rem); line-height: 1.1; }
+.member-body h2 a { color: inherit; text-decoration: none; }
+.member-body p { color: var(--ink-soft); text-wrap: pretty; }
+.member-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; }
+.member-links a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+@media (hover: hover) and (pointer: fine) {
+  .about-link:hover { transform: translate(-2px, -3px); box-shadow: 9px 10px 0 -1px var(--paper, #fdfcf9), 9px 10px 0 0 rgba(22, 24, 29, .3); }
+}
+@media (max-width: 899.98px) { .member-links a { display: inline-block; padding: 11px 0; } }

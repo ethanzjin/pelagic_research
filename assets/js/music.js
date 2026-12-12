@@ -8,7 +8,7 @@
    back and files the record where it was. Nothing plays on its own.
    The audio is started inside the click itself, which is what phones
    require; it streams from Spotify's preview server, so the site never
-   hosts song files. Loaded only on about-me.html; styles in shelf.css.
+   hosts song files. Loaded only on ethan-jin.html; styles in shelf.css.
 
    To add a song, fill in an entry below:
      title, artist   shown in the player and the shelf caption
