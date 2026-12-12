@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://pelagicresearch.org";
-const STATIC_PAGES = ["index.html", "research.html", "methodology.html", "about-me.html", "write.html", "contact.html", "privacy.html", "terms.html"];
+const STATIC_PAGES = ["index.html", "research.html", "methodology.html", "about.html", "team.html", "ethan-jin.html", "write.html", "contact.html", "privacy.html", "terms.html"];
 const TEARSHEET_CSS_VERSION = "20261120d"; // bump after editing assets/css/tearsheet.css
 
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
@@ -141,7 +141,7 @@ function structuredData(r, url, description) {
     mainEntityOfPage: url,
     image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-sectors.png`],
     author: r.author
-      ? { "@type": "Person", name: r.author, url: `${SITE}/about-me` }
+      ? { "@type": "Person", name: r.author, url: `${SITE}/ethan-jin` }
       : { "@id": `${SITE}/#org` },
     publisher: { "@type": "Organization", "@id": `${SITE}/#org`, name: "Pelagic Research", logo: { "@type": "ImageObject", url: `${SITE}/assets/img/apple-touch-icon.png` } },
     about: { "@type": "Corporation", name: r.company, tickerSymbol: r.ticker },

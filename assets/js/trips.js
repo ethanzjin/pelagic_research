@@ -3,7 +3,7 @@
    Each passport stamp in "Favorite trips" opens a scrapbook page
    with a collage of photos from that trip. The page borrows the
    stamp's own ink, shape and tilt, so every album matches its stamp.
-   Loaded only on about-me.html, after motion.js.
+   Loaded only on ethan-jin.html, after motion.js.
 
    To add photos: put them in assets/img/trips/<place>/ and list them
    under the matching country below, e.g.
