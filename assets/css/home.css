@@ -436,7 +436,7 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 /* the sheet clips rather than hides its overflow, so the pinned route steps can stick inside it */
 .sheet { overflow: clip; }
 
-/* ---------- the definition: the homepage opens on the dictionary entry for "pelagic", on plain paper. It stays pinned
+/* ---------- the definition: the homepage opens on a dictionary-style entry for Pelagic Research, on plain paper. It stays pinned
    while the paper slides up over it (painted.js dims and lifts it on the way, and glides on to a resting point).
    The header has no rule at the top of the page; painted.js adds .on-paper once the page moves. ---------- */
 .site-header { box-shadow: 0 1px 0 rgba(22, 24, 29, 0); }
@@ -448,11 +448,9 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 /* the entry is set about 15% smaller than it first was, so it sits back on the page rather than filling it */
 .entry-hero .entry-no { margin: 0 0 9px; font-size: .64rem; }
 .entry-hero .entry-no::before, .entry-hero .entry-no::after { width: 24px; margin: 0 10px; }
-.entry-hero h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.35rem, 1.8rem + 2.267vw, 3.85rem); line-height: 1; letter-spacing: -.01em; margin: 0 0 10px; }
+.entry-hero h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.35rem, 1.8rem + 2.6vw, 4.2rem); line-height: 1; letter-spacing: -.015em; margin: 0 0 6px; }
 .entry-hero .entry-ipa { font-size: clamp(1rem, 1.45vw, 1.25rem); }
 .entry-hero .entry-sense { font-size: clamp(.95rem, 1.36vw, 1.15rem); }
-.entry-hero .syl > * { display: inline-block; }
-.entry-hero h1 b { font-weight: inherit; }
 .entry-hero .entry-ipa { margin: 0 0 5px; }
 .entry-hero .cue { opacity: .5; }
 .entry-hero .cue::after { content: ""; position: absolute; inset: -8px; }
@@ -474,22 +472,16 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 .ink-pending .entry-hero:not(.ink-entry) .entry { visibility: hidden; }
 .entry-hero.ink-entry .entry *, .entry-hero.ink-entry .entry *::before, .entry-hero.ink-entry .entry *::after { animation: none !important; }
 
-/* the entrance, once, on load: the rules draw out from the label, the syllables rise one after
-   another, the dots that split them settle in, then the pronunciation and the sense follow, and last the cue.
-   Kept quiet: small movements on a long, soft ease-out, the syllables close enough together to read as one motion. */
+/* the entrance, once, on load: the rules draw out from the label, the name rises, then the
+   pronunciation and the line beneath follow, and last the cue. Kept quiet: small movements on a long, soft ease-out. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rule-out { from { transform: scaleX(0); } }
   @keyframes syl-rise { from { opacity: 0; transform: translate3d(0, .12em, 0); } }   /* no blur: a blurred word reads as bigger and bolder, then seems to shrink as it sharpens */
-  @keyframes dot-in { from { opacity: 0; } }
   @keyframes soft-up { from { opacity: 0; transform: translate3d(0, 4px, 0); } }
   .entry-hero .entry-no { animation: fade-in 800ms ease both; }
   .entry-hero .entry-no::before { transform-origin: 100% 50%; animation: rule-out 900ms var(--ease-out) 80ms both; }
   .entry-hero .entry-no::after { transform-origin: 0 50%; animation: rule-out 900ms var(--ease-out) 80ms both; }
-  .entry-hero .syl span { animation: syl-rise 1100ms cubic-bezier(.23, 1, .32, 1) both; }
-  .entry-hero .syl span:nth-of-type(1) { animation-delay: 180ms; }
-  .entry-hero .syl span:nth-of-type(2) { animation-delay: 240ms; }
-  .entry-hero .syl span:nth-of-type(3) { animation-delay: 285ms; }
-  .entry-hero .syl b { animation: dot-in 600ms ease 700ms both; }
+  .entry-hero h1 { animation: syl-rise 1100ms cubic-bezier(.23, 1, .32, 1) 180ms both; }
   .entry-hero .entry-ipa { animation: soft-up 900ms var(--ease-out) 760ms both; }
   .entry-hero .entry-sense { animation: soft-up 900ms var(--ease-out) 870ms both; }
   .entry-hero .cue { animation: fade-in 700ms ease 1600ms both, bob 2.4s ease-in-out 2400ms infinite; }
