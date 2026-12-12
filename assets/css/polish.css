@@ -318,3 +318,36 @@ h2[data-split] .w { display: inline-block; }
   .nav-apply { order: 1; margin-left: auto; min-height: 36px; padding: 0 14px; }
   .site-header .nav-toggle { order: 2; margin-left: 10px; }
 }
+
+/* What the program covers: six-week timeline (write.html #covers) */
+.weeks { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 28px; position: relative; }
+.weeks::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: var(--ink); transform-origin: left center; }
+.weeks li { position: relative; padding-top: 34px; }
+.weeks li::before { content: ""; position: absolute; left: 0; top: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.weeks li:first-child::before { background: var(--ink); }
+.weeks-num { display: block; font: 600 .72rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.weeks h3 { margin: 12px 0 8px; font-family: var(--serif); font-weight: 400; font-size: 1.3rem; line-height: 1.2; color: var(--ink); }
+.weeks p { margin: 0; font-size: .95rem; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.weeks-apply { margin: 36px 0 0; font-size: 1.05rem; }
+.weeks-apply a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.weeks-apply a:hover { color: var(--pen); }
+@media (max-width: 1099.98px) and (min-width: 900px) { .weeks { gap: 0 20px; } .weeks h3 { font-size: 1.15rem; } }
+@media (max-width: 899.98px) {
+  .weeks { grid-template-columns: 1fr; gap: 0; margin-top: 36px; padding-left: 30px; }
+  .weeks::before { left: 6px; right: auto; top: 8px; bottom: 8px; width: 1px; height: auto; transform-origin: center top; }
+  .weeks li { padding: 0 0 28px; }
+  .weeks li:last-child { padding-bottom: 0; }
+  .weeks li::before { left: -30px; top: 2px; }
+  .weeks h3 { margin-top: 8px; }
+}
+/* Entrance: the line draws, then the weeks follow it in order. The list itself does not rise. */
+.js .weeks[data-reveal].is-pending:not(.is-in) { opacity: 1; transform: none; }
+.js .weeks[data-reveal]::before { transition: transform 900ms var(--ease-out); }
+.js .weeks[data-reveal] li { transition: opacity 620ms var(--ease-out), transform 720ms var(--ease-out); transition-delay: calc(120ms + var(--k) * 85ms); }
+.js .weeks[data-reveal].is-pending:not(.is-in)::before { transform: scaleX(0); }
+.js .weeks[data-reveal].is-pending:not(.is-in) li { opacity: 0; transform: translate3d(0, 14px, 0); }
+@media (max-width: 899.98px) { .js .weeks[data-reveal].is-pending:not(.is-in)::before { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .js .weeks[data-reveal]::before, .js .weeks[data-reveal].is-pending:not(.is-in)::before { transform: none; transition: none; }
+  .js .weeks[data-reveal] li { transform: none !important; transition: opacity 300ms ease; transition-delay: 0ms; }
+}
