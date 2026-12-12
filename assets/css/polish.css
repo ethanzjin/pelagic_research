@@ -292,3 +292,7 @@ h2[data-split] .w { display: inline-block; }
   .wwd-art img { aspect-ratio: 2 / 3; object-position: 40% 50%; }
 }
 .apply-cta { margin-top: 32px; }
+
+/* a button that fades in on its own (the report's side panel) keeps its press and hover, and also gets the fade */
+.js .btn[data-reveal] { transition: opacity 760ms var(--ease-out), transform 860ms var(--ease-out), background-color 220ms var(--ease-ui), box-shadow 140ms var(--ease-ui); }
+.js .btn[data-reveal].is-in:active { transition-duration: 760ms, 140ms, 220ms, 140ms; }

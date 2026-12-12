@@ -206,13 +206,26 @@
     const reveal = (el) => { show(el); pending.delete(el); io.unobserve(el); };
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) reveal(e.target); });
-    }, { rootMargin: "0px 0px -4% 0px" });
+    }, { rootMargin: "0px 0px -10% 0px" });
     items.forEach((el) => {
       // on the plain-banner pages, whatever is on screen at load fades in as one, with the page index (polish.css)
       if (inView(el)) { if (opening) el.classList.add("is-first"); show(el); return; }
       el.classList.add("is-pending");
       pending.add(el);
       io.observe(el);
+    });
+    // a long block (a report, the privacy notice) would play its entrance once, out of sight below the screen: so its
+    // paragraphs, figures and side panels each fade in as they come up instead. The report is drawn by site.js on
+    // DOMContentLoaded, so this runs after it.
+    const watch = (el) => {
+      if (inView(el) || el.offsetHeight === 0) return;
+      el.setAttribute("data-reveal", "");
+      el.classList.add("is-pending");
+      pending.add(el);
+      io.observe(el);
+    };
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".fine-print > *, #report .prose > *, #report .report-aside > *").forEach(watch);
     });
     let sweepTimer = 0;
     const sweep = () => pending.forEach((el) => { if (inView(el)) reveal(el); });
