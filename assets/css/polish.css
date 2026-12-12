@@ -251,27 +251,13 @@ h2[data-split] .w { display: inline-block; }
 /* About: each section gets its own shape (intro split, numbered steps, a ruled ledger, a closing band) */
 .about-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px clamp(32px, 5vw, 72px); align-items: end; padding-bottom: 22px; border-bottom: 1px solid var(--ink); }
 .about-head .prose { max-width: 36em; }
-.about-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.about-steps li { padding: 28px clamp(16px, 2vw, 28px) 8px 0; }
-.about-steps li + li { padding-left: clamp(16px, 2vw, 28px); border-left: 1px solid var(--hair); }
-.about-num { display: block; font-family: var(--serif); font-size: clamp(2.4rem, 4vw, 3.4rem); line-height: 1; color: var(--muted); font-variant-numeric: lining-nums; }
-.about-steps h3 { margin: 18px 0 8px; font-size: 1.35rem; line-height: 1.2; }
-.about-steps p { color: var(--ink-soft); text-wrap: pretty; }
-.about-more { margin-top: 28px; }
 .about-ledger { margin: 0; }
 .about-ledger > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px clamp(32px, 5vw, 72px); padding: 22px 0; border-bottom: 1px solid var(--hair); }
 .about-ledger dt { font-family: var(--serif); font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.2; }
 .about-ledger dd { margin: 0; color: var(--ink-soft); max-width: 36em; text-wrap: pretty; }
 .about-cta .prose { display: block; margin-top: 12px; max-width: 34em; }
 .about-cta-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; }
-@media (max-width: 1023.98px) {
-  .about-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .about-steps li:nth-child(3) { padding-left: 0; border-left: 0; }
-}
 @media (max-width: 699.98px) {
   .about-head, .about-ledger > div { grid-template-columns: minmax(0, 1fr); }
-  .about-steps { grid-template-columns: minmax(0, 1fr); }
-  .about-steps li, .about-steps li + li { padding: 22px 0 6px; border-left: 0; border-top: 1px solid var(--hair); }
-  .about-steps li:first-child { border-top: 0; }
   .about-cta-actions .link { display: inline-block; padding: 11px 0; }
 }
