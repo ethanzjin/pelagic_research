@@ -441,7 +441,7 @@ function renderReport() {
     return;
   }
 
-  document.title = `${r.title} | Pelagic Research`;
+  document.title = `${r.title} | Pelagic Research Group`;
   const up = fmtUpside(r);
 
   hero.innerHTML = `

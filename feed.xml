@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Pelagic Research</title>
+    <title>Pelagic Research Group</title>
     <link>https://pelagicresearch.org/</link>
     <atom:link href="https://pelagicresearch.org/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Independent equity research on marine, energy and infrastructure companies.</description>

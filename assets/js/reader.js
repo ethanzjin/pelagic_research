@@ -58,7 +58,7 @@ async function renderReport() {
   const doc = findDocument();
   if (!doc) { showError(status, null); return; }
 
-  document.title = `${doc.title} | Pelagic Research`;
+  document.title = `${doc.title} | Pelagic Research Group`;
   document.querySelector("[data-reader-title]").textContent = doc.title;
   document.querySelector("[data-reader-back]").href = doc.back;
   document.querySelector("[data-reader-download]").href = doc.pdf;
