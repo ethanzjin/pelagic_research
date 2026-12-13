@@ -139,7 +139,7 @@ function structuredData(r, url, description) {
     dateModified: r.date,
     url,
     mainEntityOfPage: url,
-    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-prg.png`],
+    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-prg-refined.png`],
     author: r.author
       ? { "@type": "Person", name: r.author, url: `${SITE}/ethan-jin` }
       : { "@id": `${SITE}/#org` },
