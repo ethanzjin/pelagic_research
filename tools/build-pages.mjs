@@ -99,7 +99,7 @@ function setHead(html, pattern, replacement) {
 
 function reportPage(template, r) {
   const url = `${SITE}/${reportPath(r)}`;
-  const title = `${r.title} | Pelagic Research`;
+  const title = `${r.title} | Pelagic Research Group`;
   const call = callLine(r);
   const description = [call && `${call}.`, r.summary].filter(Boolean).join(" ");
   let html = setHead(template, /<html lang="en">/, `<html lang="en" data-report="${attr(r.id)}">`);
@@ -143,7 +143,7 @@ function structuredData(r, url, description) {
     author: r.author
       ? { "@type": "Person", name: r.author, url: `${SITE}/ethan-jin` }
       : { "@id": `${SITE}/#org` },
-    publisher: { "@type": "Organization", "@id": `${SITE}/#org`, name: "Pelagic Research", logo: { "@type": "ImageObject", url: `${SITE}/assets/img/apple-touch-icon.png` } },
+    publisher: { "@type": "Organization", "@id": `${SITE}/#org`, name: "Pelagic Research Group", logo: { "@type": "ImageObject", url: `${SITE}/assets/img/apple-touch-icon.png` } },
     about: { "@type": "Corporation", name: r.company, tickerSymbol: r.ticker },
   };
   const json = JSON.stringify(data, null, 2).replace(/</g, "\\u003c"); // can't close the <script> early
@@ -173,7 +173,7 @@ function feed(reports) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Pelagic Research</title>
+    <title>Pelagic Research Group</title>
     <link>${SITE}/</link>
     <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Independent equity research on marine, energy, infrastructure and industrial companies.</description>
@@ -212,7 +212,7 @@ function notFoundPage(template) {
   </script>
 `;
   let html = head
-    .replace(/<title>[^<]*<\/title>/, "<title>Page not found | Pelagic Research</title>")
+    .replace(/<title>[^<]*<\/title>/, "<title>Page not found | Pelagic Research Group</title>")
     .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="This page could not be found.">\n  <meta name="robots" content="noindex">')
     .replace("</head>", `  ${redirect}</head>`);
   // The template marks Research as the current page; nothing is current on a 404.
@@ -258,8 +258,8 @@ function tearsheetPage(r, t) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${text(r.company)} tear sheet | Pelagic Research</title>
-  <meta name="description" content="${attr(`One-page summary of the Pelagic Research report on ${r.company} (${r.ticker}): ${callLine(r)}.`)}">
+  <title>${text(r.company)} tear sheet | Pelagic Research Group</title>
+  <meta name="description" content="${attr(`One-page summary of the Pelagic Research Group report on ${r.company} (${r.ticker}): ${callLine(r)}.`)}">
   <link rel="canonical" href="${reportUrl}">
   <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261130b">
   <link rel="stylesheet" href="assets/css/fonts.css?v=20261207a">
@@ -272,7 +272,7 @@ function tearsheetPage(r, t) {
   </nav>
   <main class="sheet">
     <header class="ts-head">
-      <span class="ts-brand"><img src="assets/img/mark-white.png" alt="" width="46" height="22">Pelagic Research</span>
+      <span class="ts-brand"><img src="assets/img/mark-white.png" alt="" width="46" height="22">Pelagic Research Group</span>
       <span class="ts-meta">TEAR SHEET · ${text((SECTORS[r.sector] || "").toUpperCase())}<br>${text(longDate(r.date).toUpperCase())}</span>
     </header>
     <div class="ts-title">
@@ -315,7 +315,7 @@ function tearsheetPage(r, t) {
       </aside>
     </div>
     <footer class="ts-foot">
-      <p>Excerpted from the full Pelagic Research report, which includes all sources and the author's disclosures. For information and education only; this is not investment advice, an offer, or a solicitation to buy or sell any security.</p>
+      <p>Excerpted from the full Pelagic Research Group report, which includes all sources and the author's disclosures. For information and education only; this is not investment advice, an offer, or a solicitation to buy or sell any security.</p>
       <span class="ts-link">${reportUrl.replace("https://", "")}</span>
     </footer>
   </main>

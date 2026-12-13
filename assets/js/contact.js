@@ -46,14 +46,14 @@ function readForm(form) {
 
 // The request for whichever relay is in use: where it goes and what it sends.
 function buildRequest(data) {
-  const subject = `Pelagic Research: ${data.topic}`;
+  const subject = `Pelagic Research Group: ${data.topic}`;
   if (WEB3FORMS_KEY) {
     return {
       url: WEB3FORMS_ENDPOINT,
       payload: {
         access_key: WEB3FORMS_KEY,
         subject,
-        from_name: "Pelagic Research website",
+        from_name: "Pelagic Research Group website",
         name: data.name,
         email: data.email,
         topic: data.topic,
