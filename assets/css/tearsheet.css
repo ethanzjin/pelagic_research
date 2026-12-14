@@ -58,7 +58,7 @@ body { margin: 0; background: var(--desk); color: var(--ink); font-family: var(-
 
 .ts-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 3px double var(--ink); }
 .ts-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 9pt; letter-spacing: .28em; text-transform: uppercase; }
-.ts-brand img { width: 46px; height: auto; filter: brightness(0); }
+.ts-brand img { width: auto; height: 30px; }
 .ts-meta { font-family: var(--mono); font-size: 8pt; letter-spacing: .04em; color: var(--muted); text-align: right; }
 
 .ts-title { margin: 14px 0 12px; }

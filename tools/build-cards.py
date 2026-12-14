@@ -79,15 +79,11 @@ def long_date(iso):
     return f"{MONTHS[m - 1]} {d}, {y}"
 
 
-def manta_mark(height):
-    """The site's manta mark, recoloured from white to ink."""
-    mark = Image.open(ROOT / "assets" / "img" / "mark-white-large.png").convert("RGBA")
-    alpha = mark.getchannel("A")
-    inked = Image.new("RGBA", mark.size, INK + (0,))
-    inked.putalpha(alpha)
-    inked = inked.crop(inked.getbbox())
-    width = round(inked.width * height / inked.height)
-    return inked.resize((width, height), Image.LANCZOS)
+def lockup(height):
+    """The P/R/G lockup (letters, a rule and the name), in ink on a clear ground."""
+    mark = Image.open(ROOT / "assets" / "img" / "prg-lockup-ink.png").convert("RGBA")
+    width = round(mark.width * height / mark.height)
+    return mark.resize((width, height), Image.LANCZOS)
 
 
 def double_rule(draw, y, x0, x1):
@@ -117,10 +113,9 @@ def card(r):
     draw.rectangle(PANEL, fill=PAPER, outline=INK, width=2)
     left, right = x0 + PAD, x1 - PAD
 
-    # Masthead: mark and name on the left, sector and date on the right, over a double rule.
-    mark = manta_mark(40)
-    img.paste(mark, (left, y0 + 36), mark)
-    spaced(draw, (left + mark.width + 16, y0 + 44), "PELAGIC RESEARCH", font("seguisb.ttf", 19), INK, tracking=4)
+    # Masthead: the P/R/G lockup on the left, sector and date on the right, over a double rule.
+    mark = lockup(46)
+    img.paste(mark, (left, y0 + 32), mark)
     meta = f"{SECTORS.get(r.get('sector'), '').upper()} · {long_date(r['date']).upper()}"
     spaced(draw, (right, y0 + 47), meta, font("consola.ttf", 17), MUTED, tracking=1, anchor_right=True)
     double_rule(draw, y0 + 100, left, right)
