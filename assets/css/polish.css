@@ -353,3 +353,9 @@ h2[data-split] .w { display: inline-block; }
   .js .weeks[data-reveal]::before, .js .weeks[data-reveal].is-pending:not(.is-in)::before { transform: none; transition: none; }
   .js .weeks[data-reveal] li { transform: none !important; transition: opacity 300ms ease; transition-delay: 0ms; }
 }
+/* P/R/G lockup in the header (ink) and footer (cream); the SVGs carry their own colours */
+.site-header .brand img.brand-lockup, .site-header:has(.nav.open) .brand img.brand-lockup { width: auto; height: 44px; filter: none; }
+.footer-grid .footer-brand img.brand-lockup { width: auto; height: 64px; opacity: 1; }
+@media (min-width: 900px) and (max-width: 1119.98px) { .site-header .brand img.brand-lockup { height: 38px; } }
+@media (max-width: 479.98px) { .site-header .brand img.brand-lockup { height: 40px; } .footer-grid .footer-brand img.brand-lockup { height: 56px; } }
+@media (max-width: 359.98px) { .site-header .brand img.brand-lockup { height: 31px; } }
