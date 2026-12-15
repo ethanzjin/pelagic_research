@@ -53,11 +53,14 @@
   img.alt = "";
   img.src = SRC;
 
+  let dev = null;   // the canvas's size in screen pixels, where the browser reports it
   const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, k: 1, look: 1, sides: 1, over: [0, 0] };
 
   // where the drawing goes: its lowest peaks just under the definition, the barge still in view at the bottom
   function place() {
-    const W = hero.clientWidth, H = hero.clientHeight;
+    // the exact size, fractions kept: rounded (clientWidth), the canvas came out a pixel short at zooms like 90% and
+    // the browser stretched it to fit, smearing the dots
+    const hb = hero.getBoundingClientRect(), W = hb.width, H = hb.height;
     const lift = parseFloat((entry.style.translate || "0 0").split(" ")[1]) || 0;   // painted.js lifts the entry on scroll
     // the entry above is only a spacer; scaled to where it ends at 90% zoom, so zooming doesn't move the drawing
     // never up under the menu bar, which does grow when zoomed in
@@ -289,8 +292,11 @@ void main() {
     st.dpr = Math.min(devicePixelRatio || 1, desk() ? 2 * Math.max(1, REF_ZOOM / st.k) : 3);
     st.look = st.dpr * st.k;   // canvas px to a page px as it would be at 90% zoom: sizes the dots
     const r = place(), d = st.dpr;
-    canvas.width = Math.round(r.W * d); canvas.height = Math.round(r.H * d);
-    st.rect = [r.x * d, r.y * d, r.w * d, r.h * d];
+    // at full resolution, the canvas takes the exact pixel size the browser gives it on screen, so it is never stretched
+    const full = dev && st.dpr === devicePixelRatio && Math.abs(dev[0] - r.W * d) <= 2 && Math.abs(dev[1] - r.H * d) <= 2;
+    canvas.width = full ? dev[0] : Math.round(r.W * d); canvas.height = full ? dev[1] : Math.round(r.H * d);
+    const sx = canvas.width / r.W, sy = canvas.height / r.H;
+    st.rect = [r.x * sx, r.y * sy, r.w * sx, r.h * sy];
     st.sides = r.sides;
     // widen only as far as needed (the drawing is never under .8 of the screen, so at most .125 per side)
     st.over = r.sides ? [0, 0] : [Math.min(.14, Math.max(0, r.x / r.w)), Math.min(.14, Math.max(0, (r.W - r.x - r.w) / r.w))];
@@ -339,6 +345,12 @@ void main() {
     whenTypeset(printIn);
   };
   new ResizeObserver(layout).observe(hero);
+  try {
+    new ResizeObserver((es) => {
+      const b = es[0].devicePixelContentBoxSize && es[0].devicePixelContentBoxSize[0];
+      if (b && (!dev || dev[0] !== b.inlineSize || dev[1] !== b.blockSize)) { dev = [b.inlineSize, b.blockSize]; layout(); }
+    }).observe(canvas, { box: "device-pixel-content-box" });
+  } catch (e) { dev = null; }   // older browsers: sized from the page size as before
   addEventListener("scroll", onScroll, { passive: true });
 
 })();
