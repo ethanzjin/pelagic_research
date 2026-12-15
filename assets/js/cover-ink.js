@@ -28,6 +28,17 @@
   // a laptop or monitor: one page px per dot, printed at up to 2x. A phone or tablet: one screen pixel per dot at its full
   // resolution (up to 3x), where the drawing is smaller, so it is just as fine against the drawing as on a computer
   const desk = () => Math.max(screen.width || 0, innerWidth) >= 1100;
+  // browser zoom: on a computer the drawing always looks as it does at 90% zoom, the same size, place and dot size
+  // whatever the zoom. Chrome and Edge give the zoom away as the window's width over the page's width. Where it can't
+  // be read (a phone, or a side panel open beside the page) the drawing is laid out as it always was.
+  const REF_ZOOM = 0.9;
+  const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
+  function zoomFix() {
+    if (!desk() || !outerWidth || !innerWidth) return 1;
+    const raw = outerWidth / innerWidth;
+    const z = ZOOMS.reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a));
+    return Math.abs(z - raw) / z < 0.04 ? REF_ZOOM / z : 1;
+  }
 
   hero.classList.add("has-ink");
   const canvas = document.createElement("canvas");
@@ -42,13 +53,15 @@
   img.alt = "";
   img.src = SRC;
 
-  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, sides: 1, over: [0, 0] };
+  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, k: 1, look: 1, sides: 1, over: [0, 0] };
 
   // where the drawing goes: its lowest peaks just under the definition, the barge still in view at the bottom
   function place() {
     const W = hero.clientWidth, H = hero.clientHeight;
     const lift = parseFloat((entry.style.translate || "0 0").split(" ")[1]) || 0;   // painted.js lifts the entry on scroll
-    const below = entry.offsetTop + entry.offsetHeight - lift + GAP;
+    // the entry above is only a spacer; scaled to where it ends at 90% zoom, so zooming doesn't move the drawing
+    // never up under the menu bar, which does grow when zoomed in
+    const below = Math.max((entry.offsetTop + entry.offsetHeight - lift + GAP) * st.k, parseFloat(getComputedStyle(hero).paddingTop) || 0);
     const narrow = W / H < 0.9;
     // a phone keeps the whole barge and its reflection; a wide screen lets the tail of the reflection run off the bottom
     const fitH = narrow ? (H - below - 56) / (LAST - RIDGE) : (H - below) / (LAST - REFLECT_CROP - RIDGE);
@@ -258,11 +271,11 @@ void main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(U.res, canvas.width, canvas.height);
     gl.uniform4f(U.rect, ...st.rect);
-    gl.uniform1f(U.cell, Math.max(1, Math.round(st.dpr)));   // one page px a dot, on a phone as on a computer
+    gl.uniform1f(U.cell, Math.max(1, Math.round(st.look)));   // one page px a dot (at 90% zoom on a computer)
     gl.uniform1f(U.lighten, LIGHTEN);
     gl.uniform1f(U.prog, st.prog);
     gl.uniform1f(U.outp, st.out);
-    gl.uniform1f(U.dpr, st.dpr);
+    gl.uniform1f(U.dpr, st.look);
     gl.uniform1f(U.sides, st.sides);
     gl.uniform2f(U.over, ...st.over);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -271,7 +284,10 @@ void main() {
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
 
   function layout() {
-    st.dpr = Math.min(devicePixelRatio || 1, desk() ? 2 : 3);
+    st.k = zoomFix();
+    // zoomed in, a computer screen's pixel ratio climbs past 2 although its pixels are no finer: keep them all
+    st.dpr = Math.min(devicePixelRatio || 1, desk() ? 2 * Math.max(1, REF_ZOOM / st.k) : 3);
+    st.look = st.dpr * st.k;   // canvas px to a page px as it would be at 90% zoom: sizes the dots
     const r = place(), d = st.dpr;
     canvas.width = Math.round(r.W * d); canvas.height = Math.round(r.H * d);
     st.rect = [r.x * d, r.y * d, r.w * d, r.h * d];
