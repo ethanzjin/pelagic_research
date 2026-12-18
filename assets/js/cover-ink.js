@@ -104,13 +104,20 @@
     veilOn = on && !reduce && !!vctx && !!cctx && root.classList.contains("ink-pending");
     if (!veilOn) root.classList.remove("ink-pending");
     hero.classList.toggle("ink-entry", veilOn);
-    if (veilOn) entry.prepend(veil); else veil.remove();
+    if (veilOn) { hero.append(veil); placeVeil(); } else veil.remove();
+  }
+  // the veil spans the whole width over the definition's rows: the rules beside "Letter to readers" and the italic
+  // link run past the definition's own box, and a veil cut to that box left them showing as a stray outline
+  function placeVeil() {
+    veil.style.top = (entry.offsetTop - 8) + "px";
+    veil.style.height = (entry.offsetHeight + 16) + "px";
   }
   function drawVeil() {
     if (!veilOn) return;
     // printed: the veil is done with for good (the class stays, so the words' own entrance never replays)
     if (st.prog >= 1) { veilOn = false; veil.remove(); return; }
     veil.style.background = "transparent";
+    placeVeil();
     const d = st.dpr, r = veil.getBoundingClientRect(), hr = hero.getBoundingClientRect();
     const bc = Math.max(2, Math.round(2.5 * d));
     const W = Math.round(r.width * d), H = Math.round(r.height * d);
@@ -177,12 +184,13 @@ float bayer8(vec2 a) { return bayer2(.25 * a) * .0625 + bayer2(.5 * a) * .25 + b
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-// the drawing's top and bottom edges are blank sky and water; reading them as paper stops some tablet GPUs (iPad)
-// from printing a stray dashed line along the top edge, which their shrunken copies of the drawing pick up
-// phones (iPhone at 3x) needed a wider blank band at the top than tablets: the sky is empty for its first 6% (ink starts
-// at row 112 of 1745), so its top 5% is read as paper. On a phone that edge sits just under the menu bar.
-const float EDGE_Y = .015, EDGE_TOP = .05;
-bool inside(vec2 uv) { return uv.x >= 0. && uv.y >= EDGE_TOP && uv.x <= 1. && uv.y <= 1. - EDGE_Y; }
+// the drawing's top and bottom edges are blank sky and water, read as paper
+const float EDGE_Y = .015;
+bool inside(vec2 uv) { return uv.x >= 0. && uv.y >= EDGE_Y && uv.x <= 1. && uv.y <= 1. - EDGE_Y; }
+// the drawing is always read, and only then kept or dropped: a read taken on one side of the edge only leaves Apple
+// GPUs (iPhone, iPad) guessing how blurred a copy to use along the edge row, and they printed a row of grey dots there,
+// a dashed line across the screen just under the menu bar on a phone
+float at(vec2 uv, float bias) { float v = texture(tex, uv, bias).r; return inside(uv) ? v : 1.; }
 // when the drawing is a little narrower than the screen, its outer parts are widened to reach both edges: the middle
 // stays exactly as drawn, and the stretch grows smoothly towards each edge (1.25 times on average), so slopes just
 // run a little wider and nothing is ever repeated. over: how far past the drawing each screen edge lies, in its widths
@@ -193,13 +201,13 @@ vec2 across(vec2 uv) {
   else if (uv.x > 1. - KEEP && over.y > 0.) uv.x = 1. - KEEP + widen(uv.x, over.y, uv.x - 1. + KEEP);
   return uv;
 }
-float lum(vec2 px, float bias) { vec2 uv = across((px - rect.xy) / rect.zw); return inside(uv) ? texture(tex, uv, bias).r : 1.; }
+float lum(vec2 px, float bias) { return at(across((px - rect.xy) / rect.zw), bias); }
 // the drawing at a point, read from px + off: a pen line darker than its surroundings stays solid, the rest is dots
 float ink(vec2 px, vec2 off) {
   vec2 sp = px + off, uv = across((sp - rect.xy) / rect.zw);
   float edge = mix(1., smoothstep(0., .06, uv.x) * smoothstep(1., .94, uv.x), sides);   // much narrower than the screen: thins out at its sides
   float fine = lum(sp, 0.);
-  float around = inside(uv) ? texture(tex, uv, 4.).r : 1.;
+  float around = at(uv, 4.);
   float solid = (1. - smoothstep(.22, .38, fine)) * smoothstep(.1, .25, around - fine) * edge;
   vec2 c = floor(px / cell);
   float t = lum((c + .5) * cell + off, 0.);
