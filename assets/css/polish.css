@@ -427,34 +427,31 @@ h2[data-split] .w { display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .entry-letter-title, .entry-letter-title .arr { transition: none; } }
 
 /* ---------- Research Associate: Research with AI as a division of labour (AI quiet and narrow, you wide and in full ink) ---------- */
-.labor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: clamp(28px, 4vw, 48px); border-top: 1px solid var(--ink); }
-.labor > div { padding: clamp(24px, 3vw, 40px) 0 0; }
-.labor-ai { padding-right: clamp(24px, 4vw, 56px) !important; color: var(--muted); }
+.labor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: clamp(28px, 4vw, 48px); border-top: 1px solid var(--ink); }
+.labor > div { padding: clamp(24px, 3vw, 36px) 0 0; }
+.labor-ai { padding-right: clamp(24px, 4vw, 56px) !important; }
 .labor-you { padding-left: clamp(24px, 4vw, 56px) !important; border-left: 1px solid var(--hair); }
-.labor h3 { margin: 0 0 10px; font-family: var(--serif); font-weight: 500; line-height: 1.1; }
-.labor-ai h3 { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); color: var(--ink-soft); }
-.labor-you h3 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.8rem); color: var(--ink); letter-spacing: -.01em; }
-.labor p { margin: 0 0 22px; max-width: 46ch; line-height: 1.55; }
+.labor h3 { margin: 0 0 10px; font-family: var(--serif); font-weight: 500; line-height: 1.1; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); color: var(--ink); letter-spacing: -.01em; }
+.labor p { margin: 0 0 22px; max-width: 46ch; line-height: 1.55; color: var(--ink-soft); min-height: 3.1em; }
 .labor ul { list-style: none; margin: 0; padding: 0; }
-.labor li { padding: 12px 0; border-top: 1px solid var(--hair); }
-.labor-ai li { font-size: .95rem; }
-.labor-you li { font-family: var(--serif); font-size: clamp(1.15rem, 1rem + .4vw, 1.35rem); color: var(--ink); }
+.labor li { padding: 12px 0; border-top: 1px solid var(--hair); font-family: var(--serif); font-size: clamp(1.1rem, 1rem + .35vw, 1.3rem); color: var(--ink); }
 @media (max-width: 799.98px) {
   .labor { grid-template-columns: minmax(0, 1fr); }
   .labor-ai { padding-right: 0 !important; }
   .labor-you { padding-left: 0 !important; border-left: 0; margin-top: 28px; border-top: 1px solid var(--ink); }
 }
 
-/* ---------- Research Associate: Report Defense, the claim on the left and the panel's three questions on the right ---------- */
-.defense { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(40px, 6vw, 96px); align-items: end; }
-.defense h2.big { margin: 0 0 22px; }
-.defense-claim { margin: 0; max-width: 30ch; font-family: var(--serif); font-size: clamp(1.45rem, 1.15rem + 1vw, 2rem); line-height: 1.28; text-wrap: balance; }
-.defense-panel { border-top: 1px solid var(--ink); padding-top: 18px; }
-.defense-intro { margin: 0 0 6px; color: var(--muted); line-height: 1.55; }
-.defense-qs { list-style: none; margin: 0; padding: 0; }
-.defense-qs li { padding: 12px 0; border-bottom: 1px solid var(--hair); font-family: var(--serif); font-style: italic; font-size: clamp(1.2rem, 1.05rem + .45vw, 1.45rem); line-height: 1.3; }
-.defense-note { margin: 16px 0 0; color: var(--muted); line-height: 1.55; max-width: 46ch; }
-@media (max-width: 899.98px) { .defense { grid-template-columns: minmax(0, 1fr); align-items: start; } .defense-panel { max-width: 620px; } }
+/* ---------- Research Associate: Report Defense. The claim reads as one statement, then the panel's three questions
+   run across the page as a row, each under its own rule, so the section reads left to right rather than as two lists. ---------- */
+.defense h2.big { margin: 0 0 clamp(16px, 2vw, 22px); }
+.defense-claim { margin: 0; max-width: 44ch; font-family: var(--serif); font-size: clamp(1.45rem, 1.1rem + 1.25vw, 2.25rem); line-height: 1.28; text-wrap: balance; }
+.defense-intro { margin: clamp(32px, 4vw, 48px) 0 16px; color: var(--muted); line-height: 1.55; }
+.defense-qs { position: relative; list-style: none; margin: 0; padding: 0; counter-reset: q; max-width: 860px; }
+/* the thin line the numbered circles sit on, like the week markers in What the program covers */
+.defense-qs::before { content: ""; position: absolute; left: 17px; top: 28px; bottom: 28px; width: 1px; background: var(--ink); }
+.defense-qs li { counter-increment: q; position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; padding: 10px 0; font-family: var(--serif); font-size: clamp(1.25rem, 1.1rem + .55vw, 1.6rem); line-height: 1.25; }
+.defense-qs li::before { content: counter(q); width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 50%; background: var(--paper); font-family: var(--serif); font-size: .95rem; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums; }
+.defense-note { margin: clamp(24px, 3vw, 32px) 0 0; color: var(--muted); line-height: 1.55; max-width: 60ch; }
 
 /* ---------- Intros on Overview, Methodology and Research Associate: the opening statement, with its detail beside it as a margin note ---------- */
 .intro .rule-block { max-width: none; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px clamp(40px, 6vw, 96px); align-items: start; }
