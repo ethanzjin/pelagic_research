@@ -476,12 +476,6 @@ h2[data-split] .w { display: inline-block; }
   .js .defense[data-reveal] .defense-qs::before, .js .defense[data-reveal] .defense-qs li::before { transform: none !important; transition: none; }
 }
 
-/* ---------- Intros on Overview, Methodology and Research Associate: the opening statement, with its detail beside it as a margin note ---------- */
-.intro .rule-block { max-width: none; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px clamp(40px, 6vw, 96px); align-items: start; }
-.intro .rule-block .big-serif { margin: 0; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.95rem); line-height: 1.38; }
-.intro .rule-block .prose { margin: 0; padding-top: .55em; max-width: 46ch; }
-@media (max-width: 899.98px) { .intro .rule-block { grid-template-columns: minmax(0, 1fr); } .intro .rule-block .prose { max-width: 62ch; } }
-
 /* ---------- Sector Head: The role as a statement, then the four sectors you could lead ---------- */
 .sector-pick-wrap { margin-top: clamp(40px, 5vw, 64px); padding-top: 18px; border-top: 1px solid var(--hair); }
 .sector-pick-title { margin: 0 0 18px; font-family: var(--serif); font-weight: 500; font-size: clamp(1.25rem, 1.1rem + .4vw, 1.5rem); line-height: 1.2; }
