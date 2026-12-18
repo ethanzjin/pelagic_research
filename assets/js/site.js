@@ -532,6 +532,27 @@ function setupNav() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && nav.classList.contains("open")) { set(false); toggle.focus(); }
   });
+  setupNavMenus(nav);
+}
+
+// The About and Programs menus: hover opens them with a mouse; a click, tap or Enter toggles them.
+function setupNavMenus(nav) {
+  const groups = [...nav.querySelectorAll(".nav-group")];
+  const show = (g, open) => g.querySelector(".nav-top").setAttribute("aria-expanded", String(open));
+  groups.forEach((g) => {
+    const btn = g.querySelector(".nav-top");
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      groups.forEach((o) => show(o, false));
+      show(g, open);
+    });
+    g.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") show(g, false); });
+    g.addEventListener("focusout", (e) => { if (!g.contains(e.relatedTarget)) show(g, false); });
+    g.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { e.stopPropagation(); show(g, false); btn.focus(); }
+    });
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".nav-group")) groups.forEach((g) => show(g, false)); });
 }
 
 // Start every newly opened page at the top. Browsers already do this, but a page shown
