@@ -406,13 +406,15 @@ h2[data-split] .w { display: inline-block; }
 .entry-hero .entry { position: relative; }
 .entry-letter { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   color: inherit; text-align: center; text-decoration: none; }
-.entry-letter-kicker { font-size: .64rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--muted, #5b5f68); white-space: nowrap; }
-.entry-letter-title { margin-top: 8px; font-family: var(--serif); font-size: clamp(1.4rem, 1.15rem + .6vw, 1.75rem); line-height: 1.1; white-space: nowrap;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size 260ms var(--ease-out, ease-out); }
-.entry-letter-title .arr { display: inline-block; transition: transform 200ms var(--ease-out, ease-out); }
+.entry-letter-kicker { font-size: .6rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--ink, #16181d); white-space: nowrap; }
+.entry-letter-kicker::before, .entry-letter-kicker::after { content: ""; display: inline-block; width: 24px; height: 1px; margin: 0 10px; vertical-align: middle; background: currentColor; opacity: .5; }
+.entry-letter-title { margin-top: 6px; font-family: var(--serif); font-style: italic; font-size: clamp(1.25rem, 1.1rem + .3vw, 1.45rem); line-height: 1.15; white-space: nowrap;
+  color: var(--ink, #16181d); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(22, 24, 29, .45);
+  transition: color 180ms ease, text-decoration-color 180ms ease; }
+.entry-letter-title .arr { display: inline-block; font-style: normal; transition: transform 200ms var(--ease-out, ease-out); }
 @media (hover: hover) and (pointer: fine) {
-  .entry-letter:hover .entry-letter-title { background-size: 100% 1px; }
-  .entry-letter:hover .arr { transform: translateX(3px); }
+  .entry-letter:hover .entry-letter-title { color: var(--pen, #2f35d6); text-decoration-color: currentColor; }
+  .entry-letter:hover .arr { transform: translateX(4px); }
 }
 .entry-letter:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 6px; }
 
