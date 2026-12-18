@@ -179,8 +179,10 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 // the drawing's top and bottom edges are blank sky and water; reading them as paper stops some tablet GPUs (iPad)
 // from printing a stray dashed line along the top edge, which their shrunken copies of the drawing pick up
-const float EDGE_Y = .015;
-bool inside(vec2 uv) { return uv.x >= 0. && uv.y >= EDGE_Y && uv.x <= 1. && uv.y <= 1. - EDGE_Y; }
+// phones (iPhone at 3x) needed a wider blank band at the top than tablets: the sky is empty for its first 6% (ink starts
+// at row 112 of 1745), so its top 5% is read as paper. On a phone that edge sits just under the menu bar.
+const float EDGE_Y = .015, EDGE_TOP = .05;
+bool inside(vec2 uv) { return uv.x >= 0. && uv.y >= EDGE_TOP && uv.x <= 1. && uv.y <= 1. - EDGE_Y; }
 // when the drawing is a little narrower than the screen, its outer parts are widened to reach both edges: the middle
 // stays exactly as drawn, and the stretch grows smoothly towards each edge (1.25 times on average), so slopes just
 // run a little wider and nothing is ever repeated. over: how far past the drawing each screen edge lies, in its widths

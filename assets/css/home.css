@@ -528,3 +528,6 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 /* the drawn manta sits right of centre in its sheet, so phones and tablets slide the sheet further left to keep it whole */
 @media (max-width: 899.98px) { .contact-art img { left: -175%; } }
 @media (min-width: 600px) and (max-width: 899.98px) { .contact-art img { left: -86%; } }
+
+/* phones: no hairline under the menu bar once the page scrolls off the cover */
+@media (max-width: 899.98px) { .site-header.on-paper { box-shadow: none; } }
