@@ -453,33 +453,16 @@ h2[data-split] .w { display: inline-block; }
 .defense-head h2 { grid-column: 1 / -1; margin: 0; }
 .defense-claim { margin: 0; font-family: var(--serif); font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.2rem); line-height: 1.25; text-wrap: balance; }
 .defense-band .prose { margin: 0; padding-top: .4em; color: var(--on-deep-soft); }
-.defense-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(36px, 5vw, 64px) 0 0; border-top: 1px solid rgba(238, 240, 248, .35); }
-.defense-facts > div { padding: 18px 24px 0 0; }
-.defense-facts > div + div { padding-left: 24px; border-left: 1px solid rgba(238, 240, 248, .16); }
-.defense-facts dt { margin-bottom: 8px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sea); }
-.defense-facts dd { margin: 0; font-family: var(--serif); font-size: 1.15rem; line-height: 1.35; }
 @media (max-width: 899.98px) {
   .defense-head { grid-template-columns: minmax(0, 1fr); }
   .defense-claim { max-width: 30ch; }
   .defense-band .prose { max-width: 62ch; }
-  .defense-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .defense-facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .defense-facts > div:nth-child(n+3) { margin-top: 22px; }
-}
-@media (max-width: 479.98px) {
-  .defense-facts { grid-template-columns: minmax(0, 1fr); }
-  .defense-facts > div, .defense-facts > div + div { padding: 16px 0 0; border-left: 0; margin-top: 0; }
-  .defense-facts > div + div { margin-top: 16px; border-top: 1px solid rgba(238, 240, 248, .16); }
 }
 
 /* ---------- Sector Head: The role as a statement, then the four sectors you could lead ---------- */
 .role-claim { max-width: 26ch; margin: 0; font-family: var(--serif); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
-.role-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 72px); margin-top: clamp(28px, 4vw, 44px); align-items: start; }
-.role-body .prose { margin: 0; }
-.role-facts { margin: 0; border-top: 1px solid var(--ink); }
-.role-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
-.role-facts dt { color: var(--muted); font-size: .9rem; }
-.role-facts dd { margin: 0; font-family: var(--serif); font-size: 1.05rem; text-align: right; }
+.role-body { margin-top: clamp(28px, 4vw, 44px); }
+.role-body .prose { margin: 0; max-width: 62ch; }
 .sector-pick-wrap { margin-top: clamp(48px, 6vw, 80px); padding-top: 18px; border-top: 1px solid var(--hair); }
 .sector-pick-title { margin: 0 0 18px; font-family: var(--serif); font-weight: 500; font-size: clamp(1.25rem, 1.1rem + .4vw, 1.5rem); line-height: 1.2; }
 .sector-pick { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin: 0; padding: 0; }
@@ -493,7 +476,6 @@ h2[data-split] .w { display: inline-block; }
   .sector-pick a:hover span::after { transform: translateX(3px); color: var(--pen); }
 }
 .sector-pick a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-@media (max-width: 899.98px) { .role-body { grid-template-columns: minmax(0, 1fr); } .role-body .prose { max-width: 62ch; } .role-facts { max-width: 560px; } }
 @media (max-width: 679.98px) { .sector-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Sector Head: What you do as a duty list (group on the left, duties as serif lines on the right) ---------- */
