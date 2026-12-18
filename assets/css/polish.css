@@ -425,3 +425,80 @@ h2[data-split] .w { display: inline-block; }
 .letter-sign { margin-top: 2em; font-weight: 600; }
 .letter-sign span { display: block; font-weight: 400; font-style: italic; color: var(--muted, #5b5f68); }
 @media (prefers-reduced-motion: reduce) { .entry-letter-title, .entry-letter-title .arr { transition: none; } }
+
+/* ---------- Research Associate: Research with AI as a division of labour (AI quiet and narrow, you wide and in full ink) ---------- */
+.labor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: clamp(28px, 4vw, 48px); border-top: 1px solid var(--ink); }
+.labor > div { padding: clamp(24px, 3vw, 40px) 0 0; }
+.labor-ai { padding-right: clamp(24px, 4vw, 56px) !important; color: var(--muted); }
+.labor-you { padding-left: clamp(24px, 4vw, 56px) !important; border-left: 1px solid var(--hair); }
+.labor h3 { margin: 0 0 10px; font-family: var(--serif); font-weight: 500; line-height: 1.1; }
+.labor-ai h3 { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); color: var(--ink-soft); }
+.labor-you h3 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.8rem); color: var(--ink); letter-spacing: -.01em; }
+.labor p { margin: 0 0 22px; max-width: 46ch; line-height: 1.55; }
+.labor ul { list-style: none; margin: 0; padding: 0; }
+.labor li { padding: 12px 0; border-top: 1px solid var(--hair); }
+.labor-ai li { font-size: .95rem; }
+.labor-you li { font-family: var(--serif); font-size: clamp(1.15rem, 1rem + .4vw, 1.35rem); color: var(--ink); }
+@media (max-width: 799.98px) {
+  .labor { grid-template-columns: minmax(0, 1fr); }
+  .labor-ai { padding-right: 0 !important; }
+  .labor-you { padding-left: 0 !important; border-left: 0; margin-top: 28px; border-top: 1px solid var(--ink); }
+}
+
+/* ---------- Research Associate: Report Defense as a deep band, the gate before publication ---------- */
+.block.defense-band { padding-block: clamp(64px, 8vw, 112px); background: var(--deep); color: var(--on-deep); }
+.block.defense-band + .block { padding-top: clamp(56px, 7vw, 104px); }
+.defense-band h2.big { color: var(--on-deep); }
+.defense-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px clamp(32px, 5vw, 72px); align-items: start; }
+.defense-head h2 { grid-column: 1 / -1; margin: 0; }
+.defense-claim { margin: 0; font-family: var(--serif); font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.2rem); line-height: 1.25; text-wrap: balance; }
+.defense-band .prose { margin: 0; padding-top: .4em; color: var(--on-deep-soft); }
+.defense-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(36px, 5vw, 64px) 0 0; border-top: 1px solid rgba(238, 240, 248, .35); }
+.defense-facts > div { padding: 18px 24px 0 0; }
+.defense-facts > div + div { padding-left: 24px; border-left: 1px solid rgba(238, 240, 248, .16); }
+.defense-facts dt { margin-bottom: 8px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sea); }
+.defense-facts dd { margin: 0; font-family: var(--serif); font-size: 1.15rem; line-height: 1.35; }
+@media (max-width: 899.98px) {
+  .defense-head { grid-template-columns: minmax(0, 1fr); }
+  .defense-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .defense-facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .defense-facts > div:nth-child(n+3) { margin-top: 22px; }
+}
+@media (max-width: 479.98px) {
+  .defense-facts { grid-template-columns: minmax(0, 1fr); }
+  .defense-facts > div, .defense-facts > div + div { padding: 16px 0 0; border-left: 0; margin-top: 0; }
+  .defense-facts > div + div { margin-top: 16px; border-top: 1px solid rgba(238, 240, 248, .16); }
+}
+
+/* ---------- Sector Head: The role as a statement, then the four sectors you could lead ---------- */
+.role-claim { max-width: 26ch; margin: 0; font-family: var(--serif); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+.role-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 72px); margin-top: clamp(28px, 4vw, 44px); align-items: start; }
+.role-body .prose { margin: 0; }
+.role-facts { margin: 0; border-top: 1px solid var(--ink); }
+.role-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+.role-facts dt { color: var(--muted); font-size: .9rem; }
+.role-facts dd { margin: 0; font-family: var(--serif); font-size: 1.05rem; text-align: right; }
+.sector-pick { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; }
+.sector-pick a, .sector-pick a:visited { display: block; color: var(--ink); text-decoration: none; }
+.sector-pick span { color: var(--ink); text-decoration: none; }
+.sector-pick img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--ink); transition: transform 260ms var(--ease-out); }
+.sector-pick span { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; font-family: var(--serif); font-size: 1.2rem; }
+.sector-pick span::after { content: "\2192"; font-family: var(--sans); font-size: .9rem; color: var(--muted); transition: transform 200ms var(--ease-out), color 200ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .sector-pick a:hover img { transform: translateY(-2px); }
+  .sector-pick a:hover span::after { transform: translateX(3px); color: var(--pen); }
+}
+.sector-pick a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (max-width: 899.98px) { .role-body { grid-template-columns: minmax(0, 1fr); } .sector-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Sector Head: What you do as a duty list (group on the left, duties as serif lines on the right) ---------- */
+.duties { margin-top: clamp(28px, 4vw, 48px); border-top: 1px solid var(--ink); }
+.duty { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px clamp(32px, 5vw, 72px); padding: clamp(24px, 3vw, 36px) 0; border-bottom: 1px solid var(--hair); }
+.duty-head h3 { margin: 0 0 8px; font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 1.2rem + .9vw, 2rem); line-height: 1.1; }
+.duty-head p { margin: 0; color: var(--muted); line-height: 1.55; max-width: 34ch; }
+.duty ul { list-style: none; margin: 0; padding: 0; }
+.duty li { padding: 12px 0; font-family: var(--serif); font-size: clamp(1.15rem, 1rem + .4vw, 1.35rem); }
+.duty li + li { border-top: 1px solid var(--hair); }
+.duty li:first-child { padding-top: 4px; }
+@media (max-width: 799.98px) { .duty { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .sector-pick img, .sector-pick span::after { transition: none; } }
