@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://pelagicresearch.org";
 const STATIC_PAGES = ["index.html", "research.html", "methodology.html", "about.html", "team.html", "ethan-jin.html", "research-associate.html", "sector-head.html", "contact.html", "privacy.html", "terms.html"];
-const TEARSHEET_CSS_VERSION = "20261213a"; // bump after editing assets/css/tearsheet.css
+const TEARSHEET_CSS_VERSION = "20261217a"; // bump after editing assets/css/tearsheet.css
 
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
 const write = (file, text) => writeFileSync(join(ROOT, file), text);
@@ -139,7 +139,7 @@ function structuredData(r, url, description) {
     dateModified: r.date,
     url,
     mainEntityOfPage: url,
-    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-prg-refined.png`],
+    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-prg-sextant.png`],
     author: r.author
       ? { "@type": "Person", name: r.author, url: `${SITE}/ethan-jin` }
       : { "@id": `${SITE}/#org` },
@@ -272,7 +272,7 @@ function tearsheetPage(r, t) {
   </nav>
   <main class="sheet">
     <header class="ts-head">
-      <span class="ts-brand"><img src="assets/img/prg-lockup.svg?v=20261213a" alt="Pelagic Research Group" width="138" height="30"></span>
+      <span class="ts-brand"><img src="assets/img/prg-sextant-lockup.svg?v=20261214a" alt="Pelagic Research Group" width="109" height="38"></span>
       <span class="ts-meta">TEAR SHEET · ${text((SECTORS[r.sector] || "").toUpperCase())}<br>${text(longDate(r.date).toUpperCase())}</span>
     </header>
     <div class="ts-title">

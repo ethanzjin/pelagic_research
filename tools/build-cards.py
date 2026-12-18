@@ -80,8 +80,8 @@ def long_date(iso):
 
 
 def lockup(height):
-    """The P/R/G lockup (letters, a rule and the name), in ink on a clear ground."""
-    mark = Image.open(ROOT / "assets" / "img" / "prg-lockup-ink.png").convert("RGBA")
+    """The sextant + PRG lockup, in ink on a clear ground."""
+    mark = Image.open(ROOT / "assets" / "img" / "prg-sextant-lockup-ink.png").convert("RGBA")
     width = round(mark.width * height / mark.height)
     return mark.resize((width, height), Image.LANCZOS)
 
@@ -114,7 +114,7 @@ def card(r):
     left, right = x0 + PAD, x1 - PAD
 
     # Masthead: the P/R/G lockup on the left, sector and date on the right, over a double rule.
-    mark = lockup(46)
+    mark = lockup(64)
     img.paste(mark, (left, y0 + 32), mark)
     meta = f"{SECTORS.get(r.get('sector'), '').upper()} · {long_date(r['date']).upper()}"
     spaced(draw, (right, y0 + 47), meta, font("consola.ttf", 17), MUTED, tracking=1, anchor_right=True)

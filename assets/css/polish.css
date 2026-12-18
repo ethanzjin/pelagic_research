@@ -359,7 +359,7 @@ h2[data-split] .w { display: inline-block; }
 @media (min-width: 900px) and (max-width: 1119.98px) { .site-header .brand img.brand-lockup { height: 38px; } }
 @media (max-width: 479.98px) { .site-header .brand img.brand-lockup { height: 40px; } .footer-grid .footer-brand img.brand-lockup { height: 56px; } }
 @media (max-width: 359.98px) { .site-header .brand img.brand-lockup { height: 31px; } }
-.p-about .id-band img.brand-lockup { height: 26px; }
+.p-about .id-band img.brand-lockup { height: 32px; }
 /* homepage hero: P/R/G and the date keep their space (so the drawing sits where it did) but are not shown */
 .entry-hero .entry-spacer { visibility: hidden; }
 
