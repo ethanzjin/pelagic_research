@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://pelagicresearch.org";
 const STATIC_PAGES = ["index.html", "research.html", "methodology.html", "about.html", "team.html", "ethan-jin.html", "research-associate.html", "sector-head.html", "letter.html", "contact.html", "privacy.html", "terms.html"];
-const TEARSHEET_CSS_VERSION = "20261217a"; // bump after editing assets/css/tearsheet.css
+const TEARSHEET_CSS_VERSION = "20261219a"; // bump after editing assets/css/tearsheet.css
 
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
 const write = (file, text) => writeFileSync(join(ROOT, file), text);
@@ -272,7 +272,7 @@ function tearsheetPage(r, t) {
   </nav>
   <main class="sheet">
     <header class="ts-head">
-      <span class="ts-brand"><img src="assets/img/prg-sextant-lockup.svg?v=20261219c" alt="Pelagic Research Group" width="105" height="38"></span>
+      <span class="ts-brand"><img src="assets/img/prg-sextant-lockup.svg?v=20261219c" alt="Pelagic Research Group" width="89" height="32"></span>
       <span class="ts-meta">TEAR SHEET · ${text((SECTORS[r.sector] || "").toUpperCase())}<br>${text(longDate(r.date).toUpperCase())}</span>
     </header>
     <div class="ts-title">
