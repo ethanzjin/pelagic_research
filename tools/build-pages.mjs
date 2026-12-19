@@ -261,7 +261,7 @@ function tearsheetPage(r, t) {
   <title>${text(r.company)} tear sheet | Pelagic Research Group</title>
   <meta name="description" content="${attr(`One-page summary of the Pelagic Research Group report on ${r.company} (${r.ticker}): ${callLine(r)}.`)}">
   <link rel="canonical" href="${reportUrl}">
-  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261214b">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261219a">
   <link rel="stylesheet" href="assets/css/fonts.css?v=20261207a">
   <link rel="stylesheet" href="assets/css/tearsheet.css?v=${TEARSHEET_CSS_VERSION}">
 </head>
@@ -272,7 +272,7 @@ function tearsheetPage(r, t) {
   </nav>
   <main class="sheet">
     <header class="ts-head">
-      <span class="ts-brand"><img src="assets/img/prg-sextant-lockup.svg?v=20261214a" alt="Pelagic Research Group" width="109" height="38"></span>
+      <span class="ts-brand"><img src="assets/img/prg-sextant-lockup.svg?v=20261219b" alt="Pelagic Research Group" width="105" height="38"></span>
       <span class="ts-meta">TEAR SHEET · ${text((SECTORS[r.sector] || "").toUpperCase())}<br>${text(longDate(r.date).toUpperCase())}</span>
     </header>
     <div class="ts-title">
