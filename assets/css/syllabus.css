@@ -77,3 +77,45 @@
   .syl-table thead { display: table-header-group; }
   a.link { text-decoration: none; color: inherit; }
 }
+
+/* How a week runs */
+.syl-steps { list-style: none; counter-reset: st; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 40px); border-top: 1px solid var(--ink); }
+.syl-steps li { counter-increment: st; padding: 22px 0 0; }
+.syl-steps li::before { content: "0" counter(st); display: block; font: 600 .74rem/1 var(--sans); letter-spacing: .12em; color: var(--muted); }
+.syl-steps b { display: block; margin-top: 10px; font-family: var(--serif); font-weight: 500; font-size: 1.35rem; color: var(--ink); }
+.syl-steps span { display: block; margin-top: 6px; color: var(--ink-soft); }
+
+a.syl-topic { text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .25s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { a.syl-topic:hover { background-size: 100% 1px; } }
+
+/* Week by week modules */
+.syl-mods { margin-top: clamp(28px, 4vw, 44px); }
+.syl-mod { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 72px); padding: clamp(28px, 4vw, 44px) 0; border-top: 1px solid var(--ink); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.syl-mod:last-child { border-bottom: 1px solid var(--ink); }
+.syl-mod-head { align-self: start; position: sticky; top: calc(var(--nav-h) + 24px); }
+.syl-mod-head h3 { margin-top: 8px; font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.syl-mod-head p { margin: 16px 0 0; color: var(--ink-soft); text-wrap: pretty; }
+.syl-mod-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px clamp(24px, 4vw, 48px); }
+.syl-mod-body h4 { margin: 0 0 10px; font: 600 .74rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.syl-mod-body ul, .syl-mod-body ol { margin: 0; padding-left: 1.05em; color: var(--ink-soft); }
+.syl-mod-body li + li { margin-top: 6px; }
+.syl-mod-concepts { grid-column: 1 / -1; }
+.syl-mod-concepts ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.syl-mod-concepts li, .syl-mod-concepts li + li { margin: 0; padding: 5px 12px; border: 1px solid var(--hair); border-radius: 999px; font-family: var(--serif); font-size: .98rem; color: var(--ink); background: var(--paper); }
+.syl-mod-due p { margin: 0; color: var(--ink); }
+.syl-mod-due b { font-weight: 600; }
+.syl-done { margin-top: 12px !important; padding-top: 12px; border-top: 1px solid var(--hair); color: var(--ink-soft) !important; }
+.syl-done span { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 4px; }
+.syl-mod-check ol { font-family: var(--serif); font-size: 1.05rem; color: var(--ink); }
+
+@media (max-width: 860px) {
+  .syl-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .syl-steps li:nth-child(n+3) { margin-top: 22px; border-top: 1px solid var(--hair); }
+  .syl-mod, .syl-mod-body { grid-template-columns: minmax(0, 1fr); }
+  .syl-mod-head { position: static; }
+}
+@media print {
+  .syl-mod { break-inside: avoid-page; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
+  .syl-mod-head { position: static; }
+  .syl-steps li { break-inside: avoid; }
+}
