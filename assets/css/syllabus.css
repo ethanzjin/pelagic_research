@@ -1,0 +1,79 @@
+/* Founding cohort syllabus (syllabus.html). Uses the site's tokens from painted.css / polish.css. */
+
+.syl-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 18px; font-size: var(--small-size, .875rem); color: var(--muted); }
+.syl-print { appearance: none; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: 600 .9rem/1 var(--sans); padding: 11px 16px; border-radius: 999px; cursor: pointer; transition: background-color .18s ease, color .18s ease, transform .16s var(--ease-ui); }
+.syl-print:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .syl-print:hover { background: var(--ink); color: var(--paper); } }
+.syl-print:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; }
+
+/* Section heads carry a syllabus-style number */
+.syl-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: baseline; max-width: 52em; }
+.syl-no { font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--muted); }
+.syl-head h2 { grid-column: 2; }
+.syl-head .prose { grid-column: 2; margin-top: 14px; }
+
+/* Objectives */
+.syl-goals { list-style: none; counter-reset: g; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 72px); border-top: 1px solid var(--ink); }
+.syl-goals li { counter-increment: g; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--hair); font-family: var(--serif); font-size: 1.15rem; line-height: 1.45; color: var(--ink); }
+.syl-goals li::before { content: counter(g, lower-roman) "."; font-style: italic; color: var(--muted); }
+
+/* Materials and policies share one two-column layout */
+.syl-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 72px); margin-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--ink); }
+.syl-pairs > div { padding: 22px 0 24px; border-bottom: 1px solid var(--hair); }
+.syl-pairs h3 { font-size: 1.25rem; }
+.syl-pairs p { margin: 8px 0 0; color: var(--ink-soft); text-wrap: pretty; }
+
+/* Weekly schedule */
+.syl-table { width: 100%; margin-top: clamp(28px, 4vw, 44px); border-collapse: collapse; font-size: .98rem; }
+.syl-table thead th { padding: 0 16px 12px 0; text-align: left; vertical-align: bottom; font: 600 .74rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); }
+.syl-table tbody td, .syl-table tbody th { padding: 22px 16px 24px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hair); color: var(--ink-soft); font-weight: 400; }
+.syl-table tbody tr:last-child > * { border-bottom: 1px solid var(--ink); }
+.syl-table col.c-week { width: 22%; }
+.syl-table col.c-prep, .syl-table col.c-work { width: 27%; }
+.syl-table col.c-due { width: 24%; }
+.syl-wk { display: block; font: 600 .74rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.syl-topic { display: block; margin-top: 8px; font-family: var(--serif); font-size: 1.3rem; line-height: 1.25; color: var(--ink); }
+.syl-sec { display: block; margin-top: 8px; font-family: var(--serif); font-style: italic; font-size: .95rem; color: var(--muted); }
+.syl-table ul { margin: 0; padding-left: 1.05em; }
+.syl-table li + li { margin-top: 6px; }
+.syl-due { color: var(--ink); }
+.syl-due b { font-weight: 600; }
+
+/* Report Defense */
+.syl-defense { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); margin-top: clamp(28px, 4vw, 44px); padding-top: clamp(24px, 3vw, 36px); border-top: 1px solid var(--ink); }
+.syl-defense .big-serif { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.45; color: var(--ink); text-wrap: pretty; margin: 0; }
+.syl-defense ol { margin: 0; padding: 0; list-style: none; counter-reset: q; }
+.syl-defense li { counter-increment: q; display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--hair); font-family: var(--serif); font-size: 1.2rem; color: var(--ink); }
+.syl-defense li:first-child { padding-top: 0; }
+.syl-defense li::before { content: counter(q) "."; font-style: italic; color: var(--muted); }
+.syl-defense .prose { margin-top: 18px; }
+
+/* Key dates */
+.syl-dates { list-style: none; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); border-top: 1px solid var(--ink); }
+.syl-dates li { padding: 22px 0 0; }
+.syl-dates b { display: block; font-family: var(--serif); font-weight: 500; font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.2; color: var(--ink); }
+.syl-dates span { display: block; margin-top: 8px; color: var(--ink-soft); }
+
+@media (max-width: 860px) {
+  .syl-goals, .syl-pairs, .syl-dates, .syl-defense { grid-template-columns: minmax(0, 1fr); }
+  .syl-dates li + li { border-top: 1px solid var(--hair); margin-top: 22px; }
+  .syl-table, .syl-table tbody, .syl-table tr, .syl-table td, .syl-table th { display: block; width: auto; }
+  .syl-table thead, .syl-table colgroup { display: none; }
+  .syl-table tbody tr { padding: 22px 0 24px; border-bottom: 1px solid var(--hair); }
+  .syl-table tbody tr:first-child { border-top: 1px solid var(--ink); }
+  .syl-table tbody tr:last-child { border-bottom: 1px solid var(--ink); }
+  .syl-table tbody td, .syl-table tbody th, .syl-table tbody tr:last-child > * { padding: 0; border: 0; }
+  .syl-table tbody td { margin-top: 16px; }
+  .syl-table tbody td::before { content: attr(data-label); display: block; margin-bottom: 6px; font: 600 .7rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+}
+
+@media print {
+  .site-header, .site-footer, .page-index, .syl-actions, .skip { display: none !important; }
+  body { background: #fff; font-size: 10.5pt; }
+  .banner { padding: 0 0 12pt !important; }
+  .block { padding-block: 14pt !important; break-inside: auto; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  .syl-table tr, .syl-pairs > div, .syl-goals li, .syl-dates li { break-inside: avoid; }
+  .syl-table thead { display: table-header-group; }
+  a.link { text-decoration: none; color: inherit; }
+}
