@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://pelagicresearch.org";
-const STATIC_PAGES = ["index.html", "research.html", "methodology.html", "about.html", "team.html", "ethan-jin.html", "research-associate.html", "sector-head.html", "letter.html", "contact.html", "privacy.html", "terms.html"];
+const STATIC_PAGES = ["index.html", "research.html", "methodology.html", "about.html", "team.html", "ethan-jin.html", "research-associate.html", "syllabus.html", "sector-head.html", "letter.html", "contact.html", "privacy.html", "terms.html"];
 const TEARSHEET_CSS_VERSION = "20261219a"; // bump after editing assets/css/tearsheet.css
 
 const read = (file) => readFileSync(join(ROOT, file), "utf8");

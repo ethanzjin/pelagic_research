@@ -1,0 +1,82 @@
+/* Founding cohort syllabus (syllabus.html). One layout for every section:
+   a label column (number + heading) and a body column, on the site's tokens. */
+
+.syl-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 18px; font-size: var(--small-size, .875rem); color: var(--muted); }
+.syl-print { appearance: none; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: 600 .9rem/1 var(--sans); padding: 11px 16px; border-radius: 999px; cursor: pointer; transition: background-color .18s ease, color .18s ease, transform .16s var(--ease-ui); }
+.syl-print:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .syl-print:hover { background: var(--ink); color: var(--paper); } }
+.syl-print:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; }
+
+/* Section rhythm: tight, ruled, the same everywhere */
+.p-syl .sheet > section.syl-s { padding-block: 0; }
+.p-syl .sheet > section.syl-s:last-of-type { padding-bottom: clamp(48px, 6vw, 80px); }
+.syl-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 0 clamp(28px, 4vw, 56px); padding-block: clamp(28px, 3vw, 40px); border-top: 1px solid var(--ink); }
+.syl-label { display: flex; flex-direction: column; gap: 6px; }
+.syl-no { font: 600 .74rem/1 var(--sans); letter-spacing: .12em; color: var(--muted); }
+.syl-label h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(1.45rem, 2vw, 1.75rem); line-height: 1.15; letter-spacing: -.01em; color: var(--ink); }
+.syl-body { min-width: 0; }
+.syl-intro, .syl-note { margin: 0 0 14px; color: var(--ink-soft); }
+.syl-note { margin: 14px 0 0; }
+.syl-lead { margin: 0 0 14px; font-family: var(--serif); font-size: 1.2rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+
+/* Shared term / description rows (week steps, materials, policies, dates, week detail) */
+.syl-defs { margin: 0; }
+.syl-defs > div { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 6.6fr); gap: 4px clamp(20px, 3vw, 40px); padding: 12px 0; border-top: 1px solid var(--hair); }
+.syl-defs > div:first-child { border-top: 0; padding-top: 0; }
+.syl-defs dt { font-family: var(--serif); font-size: 1.05rem; line-height: 1.45; color: var(--ink); }
+.syl-defs dd { margin: 0; color: var(--ink-soft); text-wrap: pretty; }
+.syl-defs dd b { font-weight: 600; color: var(--ink); }
+.syl-defs ul, .syl-defs ol { margin: 0; padding-left: 1.1em; }
+.syl-defs li + li { margin-top: 4px; }
+
+/* Numbered lists (objectives, panel questions) */
+.syl-list { list-style: none; counter-reset: n; margin: 0; padding: 0; }
+.syl-list li { counter-increment: n; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--hair); font-family: var(--serif); font-size: 1.1rem; line-height: 1.45; color: var(--ink); }
+.syl-list li:first-child { border-top: 0; padding-top: 0; }
+.syl-list li::before { content: counter(n, lower-roman) "."; font-style: italic; color: var(--muted); }
+.syl-q li::before { content: counter(n) "."; }
+
+/* Schedule */
+.syl-table { width: 100%; border-collapse: collapse; }
+.syl-table th { padding: 0 16px 10px 0; text-align: left; font: 600 .72rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); }
+.syl-table td { padding: 11px 16px 11px 0; vertical-align: baseline; border-bottom: 1px solid var(--hair); color: var(--ink-soft); }
+.syl-table th:last-child, .syl-table td:last-child { padding-right: 0; }
+.syl-n { width: 3.5em; font-family: var(--serif); color: var(--muted) !important; }
+.syl-t { font-family: var(--serif); font-size: 1.08rem; color: var(--ink); text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .25s var(--ease-ui); }
+@media (hover: hover) and (pointer: fine) { .syl-t:hover { background-size: 100% 1px; } }
+.syl-i { font-family: var(--serif); font-style: italic; }
+
+/* Week by week */
+.syl-week { padding: 22px 0; border-top: 1px solid var(--hair); scroll-margin-top: calc(var(--nav-h, 72px) + 16px); }
+.syl-week:first-child { border-top: 0; padding-top: 0; }
+.syl-week:last-child { padding-bottom: 0; }
+.syl-week h3 { display: flex; align-items: baseline; gap: 14px; margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.35rem; line-height: 1.2; color: var(--ink); }
+.syl-week h3 span { flex: none; width: 4.6em; font: 600 .72rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.syl-over { margin: 8px 0 14px; color: var(--ink-soft); text-wrap: pretty; }
+.syl-week .syl-defs > div:first-child { border-top: 1px solid var(--hair); padding-top: 12px; }
+
+/* Apply */
+.syl-apply { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--hair); }
+.syl-apply p { margin: 0; max-width: 34em; color: var(--ink-soft); }
+
+@media (max-width: 860px) {
+  .syl-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .syl-label { flex-direction: row; align-items: baseline; gap: 12px; }
+  .syl-defs > div { grid-template-columns: minmax(0, 1fr); }
+  .syl-defs dt { font-size: 1rem; }
+  .syl-table thead { display: none; }
+  .syl-table tr { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .syl-table td { padding: 0; border: 0; }
+  .syl-table td:nth-child(n+3) { grid-column: 2; }
+  .syl-table td:nth-child(3) { font-size: .9rem; }
+  .syl-week h3 { flex-direction: column; gap: 6px; }
+}
+
+@media print {
+  .site-header, .site-footer, .page-index, .syl-actions, .syl-apply .btn, .skip { display: none !important; }
+  body { background: #fff; font-size: 10.5pt; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  .syl-grid { padding-block: 14pt; }
+  .syl-week, .syl-defs > div, .syl-table tr, .syl-list li { break-inside: avoid; }
+  a.link, .syl-t { text-decoration: none; color: inherit; }
+}
