@@ -261,7 +261,7 @@ function tearsheetPage(r, t) {
   <title>${text(r.company)} tear sheet | Pelagic Research Group</title>
   <meta name="description" content="${attr(`One-page summary of the Pelagic Research Group report on ${r.company} (${r.ticker}): ${callLine(r)}.`)}">
   <link rel="canonical" href="${reportUrl}">
-  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261219a">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261220a">
   <link rel="stylesheet" href="assets/css/fonts.css?v=20261207a">
   <link rel="stylesheet" href="assets/css/tearsheet.css?v=${TEARSHEET_CSS_VERSION}">
 </head>
