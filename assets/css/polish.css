@@ -13,6 +13,9 @@
   /* two typefaces only: the small labels, tickers and counts that were in a monospace now use the sans */
   --mono: var(--sans);
 }
+/* phones: two quick flicks can count as a double tap, which zooms the page. Scrolling and pinch zoom work as always */
+html, body { touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* no enlarged text when the phone is turned */
 body { font-family: var(--sans); font-kerning: normal; }
 
 /* ---------- figures line up, and don't jitter while they count ---------- */

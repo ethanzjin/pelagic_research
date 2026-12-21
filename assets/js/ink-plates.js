@@ -18,6 +18,7 @@
   const FINE_PX = 1600, SUPER = 3;
   const PIXEL_PX = 360;         // on a laptop or monitor, pictures at least this wide get MID_DOTS dots per page px
   const MID_DOTS = 2;           // twice as fine as the cover's dots: clean, but the dots still show
+  const PHONE = matchMedia("(max-width: 899px)");
   let MAX_SIDE = 8192;          // the largest bitmap printed (or the GPU's limit, if lower); anything bigger is scaled
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // a laptop or monitor (as on the cover): one page px per dot on a large picture, finer on a small one, printed at up to
@@ -260,8 +261,9 @@ void main() {
     const paper = paperBehind(img), open = frontOf(cw, ch, bc);
     for (let c = 0; c < cw * ch; c++) { px[c * 4] = paper[0]; px[c * 4 + 1] = paper[1]; px[c * 4 + 2] = paper[2]; }
     const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8));
-    // like the cover, the picture pushes in a little as it settles
-    if (img.animate) img.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
+    // like the cover, the picture pushes in a little as it settles; not on a phone, where the pictures fill the width
+    // and the push read as the page itself zooming while the reader scrolled
+    if (img.animate && !PHONE.matches) img.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
     const t0 = performance.now();
     const frame = (now) => {
       const k = Math.min(1, Math.max(0, (now - t0) / ms));

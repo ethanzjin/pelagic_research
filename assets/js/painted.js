@@ -14,6 +14,37 @@
 (function () {
   const root = document.documentElement;
 
+  /* ---------- a phone's screen height, held still. Phone browsers slide their bars away while the reader scrolls, and
+     in some of them (apps' built-in browsers, Chrome on iPhone) the page is then told the screen has grown: everything
+     sized from the height grew with it, and the drawings, which fill their frames, zoomed in mid-scroll. So on a touch
+     screen both heights are measured once and kept (--screen-s, --screen-l) until the width changes, as when the phone
+     is turned. Elsewhere the variables are never set and the stylesheets use the live heights.
+     .is-short (route.css) marks a screen too short for the pinned steps' roomy layout, by the held height on a phone
+     so the layout doesn't switch halfway down the page either. ---------- */
+  const SHORT_SCREEN = 720;
+  const markShort = (height) => root.classList.toggle("is-short", height <= SHORT_SCREEN);
+  if (matchMedia("(hover: none) and (pointer: coarse)").matches) {
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    let heldWidth = 0;
+    const hold = () => {
+      if (root.clientWidth === heldWidth) return;   // not innerWidth: a pinch zoom changes that
+      heldWidth = root.clientWidth;
+      document.body.append(probe);
+      [["--screen-s", "100svh"], ["--screen-l", "100vh"]].forEach(([name, height]) => {
+        probe.style.cssText = `position: fixed; top: 0; width: 0; visibility: hidden; height: 100vh; height: ${height}`;
+        root.style.setProperty(name, `${probe.getBoundingClientRect().height}px`);
+      });
+      probe.remove();
+      markShort(parseFloat(root.style.getPropertyValue("--screen-s")));
+    };
+    hold();
+    addEventListener("resize", hold);
+  } else {
+    markShort(innerHeight);
+    addEventListener("resize", () => markShort(innerHeight));
+  }
+
   /* ---------- the banner painting fades in only when it has to load; if the browser already has it (a page
      visited before), it is simply there from the first frame, so moving between pages shows no second flash ---------- */
   const art = document.querySelector(".banner-art");
