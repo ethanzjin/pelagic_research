@@ -139,7 +139,7 @@ function structuredData(r, url, description) {
     dateModified: r.date,
     url,
     mainEntityOfPage: url,
-    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-prg-sextant.png`],
+    image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-prg-stella.png`],
     author: r.author
       ? { "@type": "Person", name: r.author, url: `${SITE}/ethan-jin` }
       : { "@id": `${SITE}/#org` },
@@ -261,7 +261,7 @@ function tearsheetPage(r, t) {
   <title>${text(r.company)} tear sheet | Pelagic Research Group</title>
   <meta name="description" content="${attr(`One-page summary of the Pelagic Research Group report on ${r.company} (${r.ticker}): ${callLine(r)}.`)}">
   <link rel="canonical" href="${reportUrl}">
-  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261220a">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261221c">
   <link rel="stylesheet" href="assets/css/fonts.css?v=20261207a">
   <link rel="stylesheet" href="assets/css/tearsheet.css?v=${TEARSHEET_CSS_VERSION}">
 </head>
@@ -272,7 +272,7 @@ function tearsheetPage(r, t) {
   </nav>
   <main class="sheet">
     <header class="ts-head">
-      <span class="ts-brand"><img src="assets/img/prg-sextant-lockup.svg?v=20261220a" alt="Pelagic Research Group" width="89" height="32"></span>
+      <span class="ts-brand"><img src="assets/img/prg-stella-lockup.svg?v=20261221e" alt="Pelagic Research Group" width="79" height="32"></span>
       <span class="ts-meta">TEAR SHEET · ${text((SECTORS[r.sector] || "").toUpperCase())}<br>${text(longDate(r.date).toUpperCase())}</span>
     </header>
     <div class="ts-title">
