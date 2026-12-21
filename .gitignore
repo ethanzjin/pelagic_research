@@ -1,1 +1,6 @@
 tools/.print-profile/
+# leftovers from local tools
+.playwright-cli/
+.playwright-mcp/
+.taste-skill/
+graphify-out/

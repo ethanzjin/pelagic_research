@@ -1,7 +1,7 @@
 /* Report pages: the report's own painting in the banner, the title and the call (rating, target, upside)
    set over it, then the summary, thesis and risks beside the familiar side card. The report body keeps the
    earlier design's styles, scoped under .orig and copied below. */
-.p-report .banner { min-height: clamp(520px, 74vh, 720px); }
+.p-report .banner { min-height: clamp(520px, calc(var(--screen-l, 100vh) * .74), 720px); }
 .p-report .banner-art img { object-position: 50% 55%; }
 /* a heavier paper wash on the left, where the title sits, so it reads over a busy canvas */
 .p-report .banner::before { background:

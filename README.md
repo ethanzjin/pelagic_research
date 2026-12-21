@@ -27,10 +27,11 @@ The homepage "Latest report" card, the list of earlier reports, the research arc
 
 ## Releasing style or script changes
 
-The pages load `assets/css/style.css` and the scripts in `assets/js/` with a version
-query (`?v=20261021`). After changing any of those files, bump the version in all four
-HTML pages (search for `?v=`) so browsers fetch the new files instead of reusing a
-cached copy. `reports.js` is covered too, so bump it when you publish a report.
+The pages load the files in `assets/css/` and `assets/js/` with a version query
+(`?v=20261221a`). After changing one, bump its version in every page that loads it
+(`tools/check-site.mjs` reports pages that disagree) so browsers fetch the new file
+instead of reusing a cached copy. `reports.js` is covered too, so bump it when you
+publish a report. The version of `tearsheet.css` is set in `tools/build-pages.mjs`.
 
 ## Settings
 
@@ -41,18 +42,20 @@ At the top of `assets/js/site.js`:
 ## Structure
 
 ```
-index.html        Home: hero, latest report, about me, sectors, earlier reports, process
-research.html     Full archive with sector filter and search
-report.html       Report detail page (summary, thesis, risks, embedded PDF)
-about.html        Mission, methodology, rating definitions, disclaimer
-assets/css/       Styles (system type, deep-navy hero and footer; brand blue #4248ED from the logo)
-assets/js/        reports.js (your data), site.js (rendering), motion.js (springs and gestures)
-assets/vendor/    PDF.js 3.11.174 (Mozilla, Apache-2.0), loaded when a report PDF is opened
-assets/img/       Logo variants, favicon, social share image
-assets/img/photos Ocean and sector photographs (Unsplash License; credited in the footer)
+index.html        Home: the definition over the cover drawing, latest report, sectors, process
+research.html     Every report, with sector filters
+about.html        Overview of the group
+methodology.html  How a report is made, ratings, disclaimer
+report.html       Template the build turns into report-<id>.html
+reader.html       Shows a report or tear sheet PDF in the page
+assets/css/       fonts.css, then home.css (homepage) or painted.css (other pages), polish.css last
+assets/js/        reports.js (your data), site.js (fills the pages), painted.js (page behaviour),
+                  ink-plates.js, cover-ink.js and step-mosaic.js (the dotted drawings)
+assets/vendor/    PDF.js 3.11.174 (Mozilla, Apache-2.0), loaded by the reader
+assets/img/       Logo (prg-stella-lockup), favicon, link-preview cards, drawings and photographs
 reports/          Report PDFs
 ```
 
 ## Hosting on GitHub Pages
 
-Go to Settings → Pages, choose "Deploy from a branch", then pick the branch and the `/ (root)` folder. The `.nojekyll` file is already in place.
+Go to Settings → Pages, choose "Deploy from a branch", then pick the branch and the `/ (root)` folder. `_config.yml` lists what is kept off the public site.
