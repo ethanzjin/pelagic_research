@@ -272,7 +272,7 @@ function tearsheetPage(r, t) {
   </nav>
   <main class="sheet">
     <header class="ts-head">
-      <span class="ts-brand"><img src="assets/img/prg-stella-lockup.svg?v=20261221d" alt="Pelagic Research Group" width="83" height="32"></span>
+      <span class="ts-brand"><img src="assets/img/prg-stella-lockup.svg?v=20261221e" alt="Pelagic Research Group" width="79" height="32"></span>
       <span class="ts-meta">TEAR SHEET · ${text((SECTORS[r.sector] || "").toUpperCase())}<br>${text(longDate(r.date).toUpperCase())}</span>
     </header>
     <div class="ts-title">
