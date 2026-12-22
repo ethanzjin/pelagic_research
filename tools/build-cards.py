@@ -80,8 +80,8 @@ def long_date(iso):
 
 
 def lockup(height):
-    """The cut-letter PRG logo, in ink on a clear ground."""
-    mark = Image.open(ROOT / "assets" / "img" / "prg-cut-lockup-ink.png").convert("RGBA")
+    """The PRG monogram, in ink on a clear ground."""
+    mark = Image.open(ROOT / "assets" / "img" / "prg-logo-ink.png").convert("RGBA")
     width = round(mark.width * height / mark.height)
     return mark.resize((width, height), Image.LANCZOS)
 
