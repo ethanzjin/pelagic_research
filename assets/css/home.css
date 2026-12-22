@@ -543,3 +543,29 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 @media (hover: hover) and (pointer: fine) { .try-links .btn:hover { background: var(--ink); color: var(--paper); } }
 @media (max-width: 899.98px) { .try-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 @media (max-width: 599.98px) { .try-links .btn { flex: 1 1 100%; } }
+
+/* The moving row of follower logos (assets/js/logo-belt.js). Without the script it is a plain wrapped row. */
+.sheet > section.followed { padding-block: calc(var(--nav-h, 72px) + clamp(16px, 2.2vw, 30px)) clamp(32px, 3.4vw, 44px); border-bottom: 1px solid rgba(22, 24, 29, .12); }
+.sheet > section.followed + section.what-we-do { padding-top: clamp(48px, 6vw, 88px); }
+.followed-head { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin-bottom: 14px; }
+.followed-head h2 { margin: 0; font: 600 .78rem/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-align: center; text-wrap: balance; color: #625f57; }
+.followed-head:has(.belt-toggle:not([hidden])) { padding-left: 48px; }
+.belt-toggle { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #625f57; cursor: pointer; display: grid; place-items: center; }
+.belt-toggle[hidden] { display: none; }
+.belt-toggle svg { width: 12px; height: 12px; fill: currentColor; }
+.belt-toggle .is-play, .belt-toggle[aria-pressed="true"] .is-pause { display: none; }
+.belt-toggle[aria-pressed="true"] .is-play { display: block; }
+@media (hover: hover) and (pointer: fine) { .belt-toggle:hover { color: var(--ink); } }
+.belt-set { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px 56px; }
+.belt-set li { margin: 0; flex: none; }
+.belt-set img { display: block; max-width: none; }
+.belt.is-live { overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.belt.is-live.is-dragging { cursor: grabbing; }
+.belt-track { display: flex; width: max-content; will-change: transform; }
+.is-live .belt-set { flex-wrap: nowrap; justify-content: flex-start; gap: 64px; padding-right: 64px; min-height: 56px; }
+@media (max-width: 899.98px) {
+  .belt.is-live { margin-inline: calc(50% - 50vw); }
+  .is-live .belt-set { gap: 44px; padding-right: 44px; }
+  .followed-head h2 { font-size: .7rem; }
+}
