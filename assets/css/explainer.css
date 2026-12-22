@@ -1,0 +1,56 @@
+/* The interactive explainer on a report page (assets/js/geothermal.js). */
+.explainer { margin-top: clamp(56px, 8vw, 96px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--hair); }
+.explainer > h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.04; letter-spacing: -.02em; margin: 0; }
+.explainer > .explainer-lede { margin-top: 14px; max-width: 58ch; color: var(--ink-soft); }
+.explainer [data-geo] { margin-top: 28px; }
+.explainer [data-geo]:not(.is-live) ol { max-width: 68ch; padding-left: 1.2em; }
+.explainer [data-geo]:not(.is-live) li { margin-top: 12px; }
+.geo-small { font-size: .86rem; color: var(--muted); }
+
+[data-geo].is-live { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: clamp(24px, 3vw, 44px); align-items: start; }
+.geo-stage { position: relative; aspect-ratio: 1.18; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.geo-stage.is-dragging { cursor: grabbing; }
+.geo-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  /* close-up views run past the frame, so its edges fade into the paper */
+  -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 4%, #000 95%, transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent) intersect, linear-gradient(transparent, #000 4%, #000 95%, transparent); }
+.geo-pins { position: absolute; inset: 0; pointer-events: none; }
+.geo-pin { position: absolute; left: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; pointer-events: auto;
+  font: 600 .95rem/1 var(--sans); display: grid; place-items: center; isolation: isolate; }
+.geo-pin::before { content: ""; position: absolute; inset: 6px; z-index: -1; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); transition: background-color 160ms ease; }
+.geo-pin[aria-pressed="true"] { color: var(--paper); }
+.geo-pin[aria-pressed="true"]::before { background: var(--ink); }
+.geo-pin.is-off { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) { .geo-pin:not([aria-pressed="true"]):hover::before { background: #e3ded2; } }
+.geo-key { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .84rem; }
+.geo-key li { display: flex; align-items: center; gap: 7px; margin: 0; }
+.geo-key li::before { content: ""; width: 16px; height: 5px; background: currentColor; }
+.geo-key .hot::before { background: #b4472e; } .geo-key .fluid::before { background: #1d8348; } .geo-key .cool::before { background: #2f35d6; }
+
+.geo-copy { min-height: 19.5em; }
+.geo-copy h3 { font-size: 1.75rem; line-height: 1.12; }
+.geo-copy p { margin-top: 12px; }
+.geo-copy .geo-count { margin: 0 0 6px; font-size: .86rem; color: var(--muted); }
+.geo-copy .geo-ormat { padding-top: 12px; border-top: 1px solid var(--hair); font-size: .95rem; color: var(--ink-soft); }
+.geo-ormat b { display: block; color: var(--ink); }
+.geo-nav { display: flex; gap: 10px; }
+.geo-btn { min-height: 44px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 6px; background: transparent; color: var(--ink); font: 600 .92rem/1 var(--sans); cursor: pointer; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+.geo-btn:active { transform: scale(.97); }
+.geo-btn:disabled { opacity: .35; cursor: default; transform: none; }
+.geo-next { background: var(--ink); color: var(--paper); }
+.geo-try { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--hair); }
+.geo-try h3 { font-size: 1.2rem; }
+.geo-try label { display: grid; grid-template-columns: 1fr auto; margin-top: 14px; font-size: .94rem; }
+.geo-try output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.geo-try input { grid-column: 1 / -1; width: 100%; height: 32px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.geo-result { margin-top: 10px; }
+.geo-result b { font: 500 1.7rem/1 var(--serif); font-variant-numeric: tabular-nums; }
+.geo-try .geo-small { margin-top: 6px; }
+
+@media (max-width: 899.98px) {
+  [data-geo].is-live { grid-template-columns: minmax(0, 1fr); }
+  .geo-stage { aspect-ratio: 1 / 1.02; }
+  .geo-copy { min-height: 0; }
+  .geo-nav { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .geo-btn, .geo-pin::before { transition: none; } }
