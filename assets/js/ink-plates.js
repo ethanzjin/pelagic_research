@@ -236,9 +236,24 @@ void main() {
     };
   }
 
+  // On a phone, a picture inside a section that is still sliding in is drawn a little soft, then snaps sharp when the slide
+  // stops. A picture marked data-ink-steady waits for the slide to end (never longer than 1.5s) before it fades in.
+  const SLIDE_WAIT = 1500;
+  function slidesOver(el) {
+    const slides = [];
+    for (let e = el; e; e = e.parentElement) for (const a of e.getAnimations ? e.getAnimations() : [])
+      if (a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime)) slides.push(a.finished);
+    return slides.length ? Promise.race([Promise.allSettled(slides), new Promise((done) => setTimeout(done, SLIDE_WAIT))]) : null;
+  }
+
   function dissolve(plate) {
     const img = plate.img, parent = img.parentElement;
     if (reduce || !parent) return reveal(plate);
+    if (PHONE.matches && "inkSteady" in img.dataset && !plate.waited) {
+      plate.waited = true;
+      const slide = slidesOver(parent);
+      if (slide) return void slide.then(() => dissolve(plate));
+    }
     // a fine paper screen over the finished print, two page px a cell, that thins away cell by cell along a ragged front
     // climbing from the lower left; the front is wide and soft, so the print reads as fading in through its own dots
     const f = fitOf(img), d = f.d, bc = Math.max(1, Math.round(FADE_PX * d));
