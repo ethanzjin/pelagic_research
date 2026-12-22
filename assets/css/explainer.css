@@ -6,6 +6,14 @@
 .explainer [data-geo]:not(.is-live) ol { max-width: 68ch; padding-left: 1.2em; }
 .explainer [data-geo]:not(.is-live) li { margin-top: 12px; }
 .geo-small { font-size: .86rem; color: var(--muted); }
+/* While the model loads, its place is held open. The note only shows if that takes more than a moment. */
+@media screen {
+  .explainer.is-loading ol { display: none; }
+  .explainer.is-loading [data-geo] { min-height: 700px; }
+  .explainer.is-loading [data-geo]::before { content: "Loading the model"; display: grid; place-items: center; width: 62%; aspect-ratio: 1.18; font-size: .86rem; color: var(--muted); animation: geo-note 200ms ease 600ms both; }
+  @keyframes geo-note { from { opacity: 0; } }
+}
+@media screen and (max-width: 899.98px) { .explainer.is-loading [data-geo] { min-height: 950px; } .explainer.is-loading [data-geo]::before { width: 100%; aspect-ratio: 1 / 1.02; } }
 
 [data-geo].is-live { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: clamp(24px, 3vw, 44px); align-items: start; }
 .geo-stage { position: relative; aspect-ratio: 1.18; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
