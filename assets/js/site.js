@@ -454,7 +454,7 @@ function renderReport() {
       ${r.target > 0 ? `<span class="call-fig"><span>12-month target</span><b>${fmtMoney(r.target, r.currency)}</b></span>` : ""}
       ${upside(r) !== null ? `<span class="call-fig"><span>Upside</span><b class="upside ${up.cls}">${up.text}</b></span>` : ""}
     </div>
-    ${r.pdf ? `<div class="hero-actions report-hero-actions">${sheetButton(r)}${tearsheetLink(r, "btn btn-light")}</div>` : ""}`;
+    ${r.pdf ? `<div class="hero-actions report-hero-actions">${sheetButton(r)}${tearsheetLink(r, "btn btn-light")}${EXPLAINERS[r.explainer] ? `<a class="btn btn-light" href="#how-it-works">Try the 3D model</a>` : ""}</div>` : ""}`;
 
   const list = (items, cls = "") =>
     items && items.length ? `<ol class="thesis ${cls}">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : "";
@@ -465,7 +465,6 @@ function renderReport() {
         ${reportNote(r)}
         <h2 class="mt-0">Summary</h2>
         <p>${esc(r.summary)}</p>
-        ${EXPLAINERS[r.explainer] ? `<p><a class="more" href="#how-it-works">${EXPLAINERS[r.explainer].link}</a></p>` : ""}
         ${r.thesis && r.thesis.length ? `<h2>Investment thesis</h2>${list(r.thesis)}` : ""}
         ${r.risks && r.risks.length ? `<h2>Key risks</h2>${list(r.risks, "risks")}` : ""}
         ${r.pdf
@@ -515,7 +514,7 @@ function renderReport() {
 /* ---------- interactive explainers: set `explainer: "geothermal"`, "solar" or "nuclear" on a report ---------- */
 
 const EXPLAINERS = {
-  geothermal: { link: "See how a geothermal plant works", load: () => import("./geothermal.js?v=20261222a"), html: `
+  geothermal: { load: () => import("./geothermal.js?v=20261222a"), html: `
     <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
       <h2 id="explainer-title">How a geothermal plant works</h2>
       <p class="explainer-lede">A simplified model of a binary plant, the kind Ormat builds. It is not to scale: real wells go thousands of feet down.</p>
@@ -530,7 +529,7 @@ const EXPLAINERS = {
         </ol>
       </div>
     </section>` },
-  solar: { link: "See how a solar farm works", load: () => import("./models/solar.js?v=20261222b"), html: `
+  solar: { load: () => import("./models/solar.js?v=20261222b"), html: `
     <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
       <h2 id="explainer-title">How a solar farm works</h2>
       <p class="explainer-lede">A simplified model of a farm using First Solar's thin-film panels. It is not to scale: real farms have thousands of panels.</p>
@@ -543,7 +542,7 @@ const EXPLAINERS = {
         </ol>
       </div>
     </section>` },
-  nuclear: { link: "See how a nuclear plant works", load: () => import("./models/nuclear.js?v=20261222b"), html: `
+  nuclear: { load: () => import("./models/nuclear.js?v=20261222b"), html: `
     <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
       <h2 id="explainer-title">How a nuclear plant works</h2>
       <p class="explainer-lede">A simplified model of a pressurized water reactor, one of the two types Constellation runs. It is not to scale, and walls are cut away so you can see inside.</p>
@@ -561,7 +560,7 @@ const EXPLAINERS = {
 
 // The 3D code is large, so it is only fetched when the reader gets near it. If it fails, the written steps stay.
 function loadExplainer(el, explainer) {
-  const section = $(".explainer", el);
+  const section = el && $(".explainer", el);
   if (!section || !explainer || !("IntersectionObserver" in window)) return;
   const watch = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
@@ -569,6 +568,12 @@ function loadExplainer(el, explainer) {
     explainer.load().then((m) => m.mount(section)).catch(() => section.classList.add("is-static"));
   }, { rootMargin: "600px 0px" });
   watch.observe(section);
+}
+
+// The homepage shows one of the same models: <div class="explainer" data-explainer="solar">.
+function renderHomeModel() {
+  const box = $(".try-model [data-explainer]");
+  if (box) loadExplainer(box.parentElement, EXPLAINERS[box.dataset.explainer]);
 }
 
 /* ---------- global bits ---------- */
@@ -639,6 +644,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderRecent();
   renderArchive();
   renderReport();
+  renderHomeModel();
   document.querySelectorAll("[data-year]").forEach((n) => (n.textContent = new Date().getFullYear()));
   fitRanges();
   addEventListener("resize", fitRanges);

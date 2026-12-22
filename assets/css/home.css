@@ -531,3 +531,9 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 
 /* phones: no hairline under the menu bar once the page scrolls off the cover */
 @media (max-width: 899.98px) { .site-header.on-paper { box-shadow: none; } }
+
+/* See how it works: one report's 3D model on the homepage (styles for the model itself are in explainer.css) */
+.try-model .explainer { margin-top: 0; padding-top: 0; border-top: 0; }
+.try-model .explainer > .explainer-lede { margin-top: 20px; }
+.try-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 28px; }
+@media (max-width: 899.98px) { .try-more > span { flex-basis: 100%; } }

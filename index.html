@@ -24,7 +24,8 @@
   <link rel="stylesheet" href="assets/css/strata.css?v=20261201a">
   <link rel="stylesheet" href="assets/css/route.css?v=20261221a">
   <link rel="stylesheet" href="assets/css/legacy.css?v=20261206i">
-  <link rel="stylesheet" href="assets/css/home.css?v=20261221a">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261222a">
+  <link rel="stylesheet" href="assets/css/explainer.css?v=20261222a">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
   <link rel="stylesheet" href="assets/css/polish.css?v=20261221a">
   <script>document.documentElement.classList.add("js");/* the cover drawing (cover-ink.js) prints the definition in: keep it hidden from the first frame until it does, so its own entrance never shows and then vanishes (the "flashing line" on phones). Never longer than 4s. */if(window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("ink-pending");setTimeout(function(){document.documentElement.classList.remove("ink-pending")},4000)}</script>
@@ -176,6 +177,24 @@
     </div>
   </section>
 
+  <section class="try-model" id="how-it-works">
+    <div class="wrap">
+      <div class="head-row" data-reveal><h2 class="big">See how it works</h2><a class="more" href="report-2026-11-fslr">Read the First Solar report</a></div>
+      <div class="explainer" data-explainer="solar">
+        <p class="explainer-lede">Some of our reports come with a 3D model you can turn around and go through step by step. This is the solar farm from our First Solar report. It is simplified and not to scale.</p>
+        <div data-geo>
+          <ol>
+            <li>Sunlight knocks electrons loose inside the panels, which makes an electric current.</li>
+            <li>Motors tilt the panels to follow the sun.</li>
+            <li>An inverter turns direct current into the alternating current the grid uses.</li>
+            <li>A transformer raises the voltage before the power leaves.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="try-more"><span>More models:</span> <a class="more" href="report-2026-10-ceg#how-it-works">Nuclear plant</a> <a class="more" href="report-2026-11-ora#how-it-works">Geothermal plant</a></p>
+    </div>
+  </section>
+
   <section class="coverage">
     <div class="wrap">
       <h2 class="big" data-reveal>Sectors covered</h2>
@@ -188,14 +207,14 @@
           <span class="more">See marine reports</span></div>
         </a>
         <a class="sector" href="research?sector=energy" data-reveal style="--k:1">
-          <figure><img src="assets/img/ink/energy.jpg" srcset="assets/img/ink/energy-450.jpg 450w, assets/img/ink/energy.jpg 900w" sizes="(max-width: 899.98px) 92vw, (max-width: 1199.98px) 46vw, 300px" alt="High-voltage power lines crossing farmland" width="900" height="675" loading="lazy"></figure>
+          <figure><img src="assets/img/ink/infrastructure.jpg" srcset="assets/img/ink/infrastructure-450.jpg 450w, assets/img/ink/infrastructure.jpg 900w" sizes="(max-width: 899.98px) 92vw, (max-width: 1199.98px) 46vw, 300px" alt="Offshore wind turbines in open water" width="900" height="675" loading="lazy"></figure>
           <div class="sector-body"><span class="fig-no">Fig. 2</span><h3>Energy</h3>
           <p>Power generation, renewables, oil and gas, and LNG.</p>
           <p class="subs"><span>Power</span><span>Renewables</span><span>Oil and gas</span><span>LNG</span></p>
           <span class="more">See energy reports</span></div>
         </a>
         <a class="sector" href="research?sector=infrastructure" data-reveal style="--k:2">
-          <figure><img src="assets/img/ink/infrastructure.jpg" srcset="assets/img/ink/infrastructure-450.jpg 450w, assets/img/ink/infrastructure.jpg 900w" sizes="(max-width: 899.98px) 92vw, (max-width: 1199.98px) 46vw, 300px" alt="Offshore wind turbines in open water" width="900" height="675" loading="lazy"></figure>
+          <figure><img src="assets/img/ink/energy.jpg" srcset="assets/img/ink/energy-450.jpg 450w, assets/img/ink/energy.jpg 900w" sizes="(max-width: 899.98px) 92vw, (max-width: 1199.98px) 46vw, 300px" alt="High-voltage power lines crossing farmland" width="900" height="675" loading="lazy"></figure>
           <div class="sector-body"><span class="fig-no">Fig. 3</span><h3>Infrastructure</h3>
           <p>Utilities, grids and transmission, pipelines, water and the assets that carry trade and power.</p>
           <p class="subs"><span>Utilities</span><span>Grids</span><span>Pipelines</span><span>Transport</span></p>
@@ -280,7 +299,7 @@
   </div>
 </footer>
 <script src="assets/js/reports.js?v=20261222a"></script>
-<script src="assets/js/site.js?v=20261222c"></script>
+<script src="assets/js/site.js?v=20261222d"></script>
 <script src="assets/js/painted.js?v=20261221a"></script>
 <script src="assets/js/ink-plates.js?v=20261221a"></script>
 <script src="assets/js/step-mosaic.js?v=20261211a"></script>
