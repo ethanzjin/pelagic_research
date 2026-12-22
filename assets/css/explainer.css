@@ -54,3 +54,14 @@
   .geo-nav { margin-top: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .geo-btn, .geo-pin::before { transition: none; } }
+
+/* The solar and nuclear models (assets/js/models): their colors come from the script, and their scenes fade out sooner. */
+.is-lit .geo-key li::before { background: var(--k); }
+.is-lit .geo-stage canvas {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent), linear-gradient(transparent, #000 6%, #000 90%, transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent) intersect, linear-gradient(transparent, #000 6%, #000 90%, transparent); }
+.geo-tags { position: absolute; inset: 0; pointer-events: none; }
+.geo-tags span { position: absolute; left: 0; top: 0; padding: 3px 8px; font: 500 .84rem/1.25 var(--sans); white-space: nowrap; background: var(--paper); border-radius: 4px; }
+.geo-try label.geo-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 4px; cursor: pointer; }
+.geo-try .geo-check input { width: 20px; height: 20px; flex: none; }
+@media (max-width: 899.98px) { .geo-tags span { font-size: .75rem; padding: 2px 5px; } }

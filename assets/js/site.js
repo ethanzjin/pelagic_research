@@ -509,13 +509,13 @@ function renderReport() {
       </aside>
     </div>
     ${EXPLAINERS[r.explainer] ? EXPLAINERS[r.explainer].html : ""}`;
-  loadExplainer(el);
+  loadExplainer(el, EXPLAINERS[r.explainer]);
 }
 
-/* ---------- interactive explainers: set `explainer: "geothermal"` on a report ---------- */
+/* ---------- interactive explainers: set `explainer: "geothermal"`, "solar" or "nuclear" on a report ---------- */
 
 const EXPLAINERS = {
-  geothermal: { link: "See how a geothermal plant works", html: `
+  geothermal: { link: "See how a geothermal plant works", load: () => import("./geothermal.js?v=20261222a"), html: `
     <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
       <h2 id="explainer-title">How a geothermal plant works</h2>
       <p class="explainer-lede">A simplified model of a binary plant, the kind Ormat builds. It is not to scale: real wells go thousands of feet down.</p>
@@ -530,16 +530,43 @@ const EXPLAINERS = {
         </ol>
       </div>
     </section>` },
+  solar: { link: "See how a solar farm works", load: () => import("./models/solar.js?v=20261222b"), html: `
+    <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
+      <h2 id="explainer-title">How a solar farm works</h2>
+      <p class="explainer-lede">A simplified model of a farm using First Solar's thin-film panels. It is not to scale: real farms have thousands of panels.</p>
+      <div data-geo>
+        <ol>
+          <li>Sunlight knocks electrons loose inside the panels, which makes an electric current.</li>
+          <li>Motors tilt the panels to follow the sun.</li>
+          <li>An inverter turns direct current into the alternating current the grid uses.</li>
+          <li>A transformer raises the voltage before the power leaves.</li>
+        </ol>
+      </div>
+    </section>` },
+  nuclear: { link: "See how a nuclear plant works", load: () => import("./models/nuclear.js?v=20261222b"), html: `
+    <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
+      <h2 id="explainer-title">How a nuclear plant works</h2>
+      <p class="explainer-lede">A simplified model of a pressurized water reactor, one of the two types Constellation runs. It is not to scale, and walls are cut away so you can see inside.</p>
+      <div data-geo>
+        <ol>
+          <li>Splitting uranium atoms heats water in the reactor.</li>
+          <li>That water boils a separate loop of water into steam.</li>
+          <li>The steam spins a turbine, which turns a generator.</li>
+          <li>Cooling water turns the steam back into liquid.</li>
+          <li>The cooling tower gives the leftover heat to the air.</li>
+        </ol>
+      </div>
+    </section>` },
 };
 
 // The 3D code is large, so it is only fetched when the reader gets near it. If it fails, the written steps stay.
-function loadExplainer(el) {
+function loadExplainer(el, explainer) {
   const section = $(".explainer", el);
-  if (!section || !("IntersectionObserver" in window)) return;
+  if (!section || !explainer || !("IntersectionObserver" in window)) return;
   const watch = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     watch.disconnect();
-    import("./geothermal.js?v=20261222a").then((m) => m.mount(section)).catch(() => section.classList.add("is-static"));
+    explainer.load().then((m) => m.mount(section)).catch(() => section.classList.add("is-static"));
   }, { rootMargin: "600px 0px" });
   watch.observe(section);
 }
