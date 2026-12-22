@@ -532,8 +532,12 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 /* phones: no hairline under the menu bar once the page scrolls off the cover */
 @media (max-width: 899.98px) { .site-header.on-paper { box-shadow: none; } }
 
-/* See how it works: one report's 3D model on the homepage (styles for the model itself are in explainer.css) */
-.try-model .explainer { margin-top: 0; padding-top: 0; border-top: 0; }
-.try-model .explainer > .explainer-lede { margin-top: 20px; }
-.try-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 28px; }
-@media (max-width: 899.98px) { .try-more > span { flex-basis: 100%; } }
+/* See how it works: a slim strip that links to the 3D models on the report pages */
+.try-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: clamp(20px, 3vw, 40px); align-items: center; }
+.try-art { display: block; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--ink); }
+.try-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.try-text h2 { font-size: var(--h3-size); font-weight: 500; line-height: 1.1; }
+.try-text p { margin-top: 10px; max-width: 34em; color: var(--ink-soft); text-wrap: pretty; }
+.try-links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+@media (max-width: 1199.98px) { .try-row { grid-template-columns: 200px minmax(0, 1fr); } .try-links { grid-column: 1 / -1; } }
+@media (max-width: 599.98px) { .try-row { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; } .try-text p { margin-top: 6px; } }

@@ -25,7 +25,6 @@
   <link rel="stylesheet" href="assets/css/route.css?v=20261221a">
   <link rel="stylesheet" href="assets/css/legacy.css?v=20261206i">
   <link rel="stylesheet" href="assets/css/home.css?v=20261222a">
-  <link rel="stylesheet" href="assets/css/explainer.css?v=20261222a">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
   <link rel="stylesheet" href="assets/css/polish.css?v=20261221a">
   <script>document.documentElement.classList.add("js");/* the cover drawing (cover-ink.js) prints the definition in: keep it hidden from the first frame until it does, so its own entrance never shows and then vanishes (the "flashing line" on phones). Never longer than 4s. */if(window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("ink-pending");setTimeout(function(){document.documentElement.classList.remove("ink-pending")},4000)}</script>
@@ -178,20 +177,10 @@
   </section>
 
   <section class="try-model" id="how-it-works">
-    <div class="wrap">
-      <div class="head-row" data-reveal><h2 class="big">See how it works</h2><a class="more" href="report-2026-11-fslr">Read the First Solar report</a></div>
-      <div class="explainer" data-explainer="solar">
-        <p class="explainer-lede">Some of our reports come with a 3D model you can turn around and go through step by step. This is the solar farm from our First Solar report. It is simplified and not to scale.</p>
-        <div data-geo>
-          <ol>
-            <li>Sunlight knocks electrons loose inside the panels, which makes an electric current.</li>
-            <li>Motors tilt the panels to follow the sun.</li>
-            <li>An inverter turns direct current into the alternating current the grid uses.</li>
-            <li>A transformer raises the voltage before the power leaves.</li>
-          </ol>
-        </div>
-      </div>
-      <p class="try-more"><span>More models:</span> <a class="more" href="report-2026-10-ceg#how-it-works">Nuclear plant</a> <a class="more" href="report-2026-11-ora#how-it-works">Geothermal plant</a></p>
+    <div class="wrap try-row" data-reveal>
+      <a class="try-art" href="report-2026-11-fslr#how-it-works" tabindex="-1" aria-hidden="true"><img src="assets/img/model-solar-640.jpg" alt="" width="640" height="480" loading="lazy" decoding="async"></a>
+      <div class="try-text"><h2>See how it works</h2><p>Our reports come with 3D models you can turn around and go through step by step.</p></div>
+      <div class="try-links"><a class="more" href="report-2026-11-fslr#how-it-works">Solar farm</a><a class="more" href="report-2026-10-ceg#how-it-works">Nuclear plant</a><a class="more" href="report-2026-11-ora#how-it-works">Geothermal plant</a></div>
     </div>
   </section>
 

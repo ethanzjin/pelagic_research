@@ -560,7 +560,7 @@ const EXPLAINERS = {
 
 // The 3D code is large, so it is only fetched when the reader gets near it. If it fails, the written steps stay.
 function loadExplainer(el, explainer) {
-  const section = el && $(".explainer", el);
+  const section = $(".explainer", el);
   if (!section || !explainer || !("IntersectionObserver" in window)) return;
   const watch = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
@@ -568,12 +568,6 @@ function loadExplainer(el, explainer) {
     explainer.load().then((m) => m.mount(section)).catch(() => section.classList.add("is-static"));
   }, { rootMargin: "600px 0px" });
   watch.observe(section);
-}
-
-// The homepage shows one of the same models: <div class="explainer" data-explainer="solar">.
-function renderHomeModel() {
-  const box = $(".try-model [data-explainer]");
-  if (box) loadExplainer(box.parentElement, EXPLAINERS[box.dataset.explainer]);
 }
 
 /* ---------- global bits ---------- */
@@ -644,7 +638,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderRecent();
   renderArchive();
   renderReport();
-  renderHomeModel();
   document.querySelectorAll("[data-year]").forEach((n) => (n.textContent = new Date().getFullYear()));
   fitRanges();
   addEventListener("resize", fitRanges);
