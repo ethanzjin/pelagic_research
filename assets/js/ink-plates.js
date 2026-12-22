@@ -263,7 +263,8 @@ void main() {
     const ms = Math.min(2400, Math.max(1200, 1200 + f.W * .8));
     // like the cover, the picture pushes in a little as it settles; not on a phone, where the pictures fill the width
     // and the push read as the page itself zooming while the reader scrolled
-    if (img.animate && !PHONE.matches) img.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
+    // nor on a picture marked data-ink-steady: the push softens fine dots, which then snap sharp, and look darker, as it ends
+    if (img.animate && !PHONE.matches && !("inkSteady" in img.dataset)) img.animate([{ transform: "scale(1.035)" }, { transform: "none" }], { duration: ms * 1.1, easing: "cubic-bezier(.16, 1, .3, 1)" });
     const t0 = performance.now();
     const frame = (now) => {
       const k = Math.min(1, Math.max(0, (now - t0) / ms));
