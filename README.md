@@ -52,7 +52,7 @@ assets/css/       fonts.css, then home.css (homepage) or painted.css (other page
 assets/js/        reports.js (your data), site.js (fills the pages), painted.js (page behaviour),
                   ink-plates.js, cover-ink.js and step-mosaic.js (the dotted drawings)
 assets/vendor/    PDF.js 3.11.174 (Mozilla, Apache-2.0), loaded by the reader
-assets/img/       Logo (prg-stella-lockup), favicon, link-preview cards, drawings and photographs
+assets/img/       Logo (prg-cut-lockup), favicon, link-preview cards, drawings and photographs
 reports/          Report PDFs
 ```
 
