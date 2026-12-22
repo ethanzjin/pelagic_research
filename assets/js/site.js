@@ -465,6 +465,7 @@ function renderReport() {
         ${reportNote(r)}
         <h2 class="mt-0">Summary</h2>
         <p>${esc(r.summary)}</p>
+        ${EXPLAINERS[r.explainer] ? `<p><a class="more" href="#how-it-works">${EXPLAINERS[r.explainer].link}</a></p>` : ""}
         ${r.thesis && r.thesis.length ? `<h2>Investment thesis</h2>${list(r.thesis)}` : ""}
         ${r.risks && r.risks.length ? `<h2>Key risks</h2>${list(r.risks, "risks")}` : ""}
         ${r.pdf
@@ -510,7 +511,41 @@ function renderReport() {
           <a href="methodology#disclaimer">full disclaimer</a>.
         </p>
       </aside>
-    </div>`;
+    </div>
+    ${EXPLAINERS[r.explainer] ? EXPLAINERS[r.explainer].html : ""}`;
+  loadExplainer(el);
+}
+
+/* ---------- interactive explainers: set `explainer: "geothermal"` on a report ---------- */
+
+const EXPLAINERS = {
+  geothermal: { link: "See how a geothermal plant works", html: `
+    <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
+      <h2 id="explainer-title">How a geothermal plant works</h2>
+      <p class="explainer-lede">A simplified model of a binary plant, the kind Ormat builds. It is not to scale: real wells go thousands of feet down.</p>
+      <div data-geo>
+        <ol>
+          <li>Water trapped in hot, cracked rock soaks up the Earth's heat.</li>
+          <li>A production well brings that hot water to the surface.</li>
+          <li>In a heat exchanger, the water boils a second fluid without mixing with it.</li>
+          <li>The vapor spins a turbine, and a generator turns that motion into electricity.</li>
+          <li>Fans cool the vapor back into liquid, and it is used again.</li>
+          <li>An injection well returns the cooled water to the ground.</li>
+        </ol>
+      </div>
+    </section>` },
+};
+
+// The 3D code is large, so it is only fetched when the reader gets near it. If it fails, the written steps stay.
+function loadExplainer(el) {
+  const section = $(".explainer", el);
+  if (!section || !("IntersectionObserver" in window)) return;
+  const watch = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    watch.disconnect();
+    import("./geothermal.js?v=20261222a").then((m) => m.mount(section)).catch(() => section.classList.add("is-static"));
+  }, { rootMargin: "600px 0px" });
+  watch.observe(section);
 }
 
 /* ---------- global bits ---------- */

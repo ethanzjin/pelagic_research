@@ -75,6 +75,7 @@ window.PELAGIC_REPORTS = [
   // Newest report goes here, at the top.
   {
     id: "2026-11-ora",
+    explainer: "geothermal", // the interactive model on the report page (see EXPLAINERS in site.js)
     tearsheet: true,
     image: "assets/img/ink/plate-2026-11-ora-900.jpg",
     plate: { wide: "assets/img/ink/plate-2026-11-ora-wide" },

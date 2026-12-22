@@ -50,8 +50,10 @@ report.html       Template the build turns into report-<id>.html
 reader.html       Shows a report or tear sheet PDF in the page
 assets/css/       fonts.css, then home.css (homepage) or painted.css (other pages), polish.css last
 assets/js/        reports.js (your data), site.js (fills the pages), painted.js (page behaviour),
+                  geothermal.js and geothermal-scene.js (the interactive plant on the Ormat report),
                   ink-plates.js, cover-ink.js and step-mosaic.js (the dotted drawings)
-assets/vendor/    PDF.js 3.11.174 (Mozilla, Apache-2.0), loaded by the reader
+assets/vendor/    PDF.js 3.11.174 (Mozilla, Apache-2.0), loaded by the reader; three.js r188 (MIT), trimmed,
+                  loaded by the geothermal explainer
 assets/img/       Logo (prg-cut-lockup), favicon, link-preview cards, drawings and photographs
 reports/          Report PDFs
 ```
