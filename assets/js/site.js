@@ -506,10 +506,6 @@ function renderReport() {
         ${r.pdf ? `${sheetButton(r)}<a class="more center" href="${esc(r.pdf)}" download>Download PDF</a>` : ""}
         ${tearsheetLink(r, "more center")}
         ${hasPitch(r) ? pitchLink(r, "more center") : ""}
-        <p class="note">
-          For information and education only. This is not investment advice. Read the
-          <a href="methodology#disclaimer">full disclaimer</a>.
-        </p>
       </aside>
     </div>
     ${EXPLAINERS[r.explainer] ? EXPLAINERS[r.explainer].html : ""}`;
