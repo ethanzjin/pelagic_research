@@ -543,7 +543,7 @@ function loadExplainer(el) {
   const watch = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     watch.disconnect();
-    import("./geothermal.js?v=20261221a").then((m) => m.mount(section)).catch(() => section.classList.add("is-static"));
+    import("./geothermal.js?v=20261222a").then((m) => m.mount(section)).catch(() => section.classList.add("is-static"));
   }, { rootMargin: "600px 0px" });
   watch.observe(section);
 }

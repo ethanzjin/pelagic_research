@@ -4,7 +4,7 @@
 const STEPS = [
   { title: "Follow the heat", at: null, target: [0.2, -3.1, -2.5], distance: 37, yaw: -0.42, pitch: 0.3,
     text: "This plant turns hot water from deep underground into electricity. Drag to turn it, or tap a number to see what each part does." },
-  { title: "Hot, cracked rock", at: [-1.5, -6.1, 0.3], target: [0, -5.6, 0], distance: 25, yaw: -0.16, pitch: 0.08,
+  { title: "Hot, cracked rock", at: [-1.5, -6.1, 0.3], target: [0, -5.2, 0], distance: 27, yaw: -0.16, pitch: 0.08,
     text: "Water trapped in cracked rock soaks up the Earth's heat. A natural site needs heat, water and cracks for the water to move through.",
     ormat: "Ormat is developing enhanced geothermal systems (EGS), which are human-made reservoirs for hot rock that lacks enough water or cracks." },
   { title: "The production well", at: [-7.6, -2.6, 0.3], target: [-6.6, -2, -0.6], distance: 21, yaw: -0.5, pitch: 0.2,
@@ -60,7 +60,7 @@ export function mount(root) {
   const host = root.querySelector("[data-geo]");
   const canvasTest = document.createElement("canvas");
   if (!canvasTest.getContext("webgl2")) return Promise.resolve(false); // the written steps already on the page stay
-  return import("./geothermal-scene.js?v=20261221a").then(({ buildScene }) => {
+  return import("./geothermal-scene.js?v=20261222a").then(({ buildScene }) => {
     const fallback = host.innerHTML;
     host.innerHTML = markup();
     try {
