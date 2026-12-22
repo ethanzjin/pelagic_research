@@ -532,12 +532,12 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 /* phones: no hairline under the menu bar once the page scrolls off the cover */
 @media (max-width: 899.98px) { .site-header.on-paper { box-shadow: none; } }
 
-/* See how it works: a slim strip that links to the 3D models on the report pages */
-.try-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: clamp(20px, 3vw, 40px); align-items: center; }
-.try-art { display: block; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--ink); }
-.try-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.try-text h2 { font-size: var(--h3-size); font-weight: 500; line-height: 1.1; }
-.try-text p { margin-top: 10px; max-width: 34em; color: var(--ink-soft); text-wrap: pretty; }
-.try-links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
-@media (max-width: 1199.98px) { .try-row { grid-template-columns: 200px minmax(0, 1fr); } .try-links { grid-column: 1 / -1; } }
-@media (max-width: 599.98px) { .try-row { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; } .try-text p { margin-top: 6px; } }
+/* The last row of Earlier reports: links to the 3D models, on the same columns as the report rows (legacy.css .ledger-row) */
+.ledger-models { display: grid; grid-template-columns: 160px minmax(0, 1fr) 260px 24px; gap: var(--space-8); align-items: center; padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
+.ledger-models .ledger-main > * { margin: 0; }
+.ledger-model-links { display: grid; justify-items: start; gap: 2px; padding-left: var(--space-6); border-left: 1px solid var(--line); }
+@media (max-width: 899.98px) {
+  .ledger-models { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .ledger-model-links { display: flex; flex-wrap: wrap; gap: 0 24px; padding-left: 0; border-left: 0; }
+}
+@media (min-width: 900px) { .orig .ledger-model-links .more { min-height: 32px; } }

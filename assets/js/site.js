@@ -20,8 +20,8 @@ const SECTORS = {
 // Card and panel photography per sector; a report can override it with an `image` field.
 const SECTOR_PHOTOS = {
   marine: "assets/img/ink/marine.jpg",
-  energy: "assets/img/ink/energy.jpg",
-  infrastructure: "assets/img/ink/infrastructure.jpg",
+  energy: "assets/img/ink/infrastructure.jpg",
+  infrastructure: "assets/img/ink/energy.jpg",
   industrials: "assets/img/ink/industrials.jpg",
 };
 
