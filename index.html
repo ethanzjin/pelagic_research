@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="assets/css/strata.css?v=20261201a">
   <link rel="stylesheet" href="assets/css/route.css?v=20261221a">
   <link rel="stylesheet" href="assets/css/legacy.css?v=20261206i">
-  <link rel="stylesheet" href="assets/css/home.css?v=20261222a">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261222b">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
   <link rel="stylesheet" href="assets/css/polish.css?v=20261221a">
   <script>document.documentElement.classList.add("js");/* the cover drawing (cover-ink.js) prints the definition in: keep it hidden from the first frame until it does, so its own entrance never shows and then vanishes (the "flashing line" on phones). Never longer than 4s. */if(window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("ink-pending");setTimeout(function(){document.documentElement.classList.remove("ink-pending")},4000)}</script>
@@ -94,7 +94,7 @@
       <h1 id="entry-word"><span class="visually-hidden">Pelagic Research Group</span><img class="entry-mark entry-spacer" src="assets/img/prg-wordmark.svg?v=20261213c" alt="" aria-hidden="true" width="268" height="100"></h1>
       <a class="entry-letter" href="letter"><span class="entry-letter-kicker">Letter to readers</span><span class="entry-letter-title">Our outlook for 2027 <span class="arr" aria-hidden="true">&#8594;</span></span></a>
     </div>
-    <a class="cue" href="#what-we-do" aria-label="Scroll to what we do"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></a>
+    <a class="cue" href="#followed" aria-label="Scroll down"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></a>
     <script>/* start the entrance once Newsreader is in (home.css holds it until then); never wait more than 1.5s */
     (function () {
       var hero = document.currentScript.parentNode, go = function () { hero.classList.add("is-typeset"); };
@@ -107,6 +107,28 @@
   </section>
 
   <div class="sheet">
+
+  <section class="followed" id="followed" aria-labelledby="followed-title">
+    <div class="wrap">
+      <div class="followed-head"><h2 id="followed-title">Followed by students and professionals at</h2></div>
+      <div class="belt" data-belt><ul class="belt-set">
+        <li><img src="assets/img/followers/nextera-energy.webp" alt="NextEra Energy" width="96" height="42" draggable="false"></li>
+        <li><img src="assets/img/followers/blackrock.webp" alt="BlackRock" width="142" height="20" draggable="false"></li>
+        <li><img src="assets/img/followers/stanford-gsb.webp" alt="Stanford Graduate School of Business" width="135" height="37" draggable="false"></li>
+        <li><img src="assets/img/followers/wharton.webp" alt="The Wharton School" width="143" height="36" draggable="false"></li>
+        <li><img src="assets/img/followers/cornell.webp" alt="Cornell University" width="187" height="24" draggable="false"></li>
+        <li><img src="assets/img/followers/nyu-stern.webp" alt="NYU Stern" width="182" height="30" draggable="false"></li>
+        <li><img src="assets/img/followers/new-york-life.webp" alt="New York Life" width="42" height="42" draggable="false"></li>
+        <li><img src="assets/img/followers/gneiss-energy.webp" alt="Gneiss Energy" width="131" height="24" draggable="false"></li>
+        <li><img src="assets/img/followers/upenn.webp" alt="University of Pennsylvania" width="117" height="38" draggable="false"></li>
+        <li><img src="assets/img/followers/edhec.webp" alt="EDHEC Business School" width="136" height="33" draggable="false"></li>
+        <li><img src="assets/img/followers/st-andrews.webp" alt="University of St Andrews" width="190" height="36" draggable="false"></li>
+        <li><img src="assets/img/followers/ieb.webp" alt="IEB" width="85" height="42" draggable="false"></li>
+        <li><img src="assets/img/followers/nyu.webp" alt="New York University" width="34" height="50" draggable="false"></li>
+        <li><img src="assets/img/followers/florida.webp" alt="University of Florida" width="165" height="30" draggable="false"></li>
+      </ul></div>
+    </div>
+  </section>
 
   <section class="what-we-do" id="what-we-do">
     <div class="wrap wwd" data-reveal>
@@ -294,6 +316,7 @@
 </footer>
 <script src="assets/js/reports.js?v=20261222a"></script>
 <script src="assets/js/site.js?v=20261222f"></script>
+<script src="assets/js/logo-belt.js?v=20261222a"></script>
 <script src="assets/js/painted.js?v=20261221a"></script>
 <script src="assets/js/ink-plates.js?v=20261222b"></script>
 <script src="assets/js/step-mosaic.js?v=20261211a"></script>
