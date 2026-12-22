@@ -514,7 +514,7 @@ function renderReport() {
 /* ---------- interactive explainers: set `explainer: "geothermal"`, "solar" or "nuclear" on a report ---------- */
 
 const EXPLAINERS = {
-  geothermal: { load: () => import("./geothermal.js?v=20261222a"), html: `
+  geothermal: { load: () => import("./models/geothermal.js?v=20261222b"), html: `
     <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
       <h2 id="explainer-title">How a geothermal plant works</h2>
       <p class="explainer-lede">A simplified model of a binary plant, the kind Ormat builds. It is not to scale: real wells go thousands of feet down.</p>
