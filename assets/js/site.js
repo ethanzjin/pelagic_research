@@ -559,13 +559,18 @@ const EXPLAINERS = {
 };
 
 // The 3D code is large, so it is only fetched when the reader gets near it. If it fails, the written steps stay.
+const MODEL_WAIT = 15000;
 function loadExplainer(el, explainer) {
   const section = $(".explainer", el);
   if (!section || !explainer || !("IntersectionObserver" in window)) return;
+  // The written steps are the backup. They stay hidden while the model loads, and come back if it fails or takes too long.
+  const showSteps = () => section.classList.remove("is-loading");
+  section.classList.add("is-loading");
   const watch = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     watch.disconnect();
-    explainer.load().then((m) => m.mount(section)).catch(() => section.classList.add("is-static"));
+    const slow = setTimeout(showSteps, MODEL_WAIT);
+    explainer.load().then((m) => m.mount(section)).catch(() => section.classList.add("is-static")).finally(() => { clearTimeout(slow); showSteps(); });
   }, { rootMargin: "600px 0px" });
   watch.observe(section);
 }
