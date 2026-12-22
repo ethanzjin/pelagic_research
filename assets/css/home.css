@@ -532,12 +532,11 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 /* phones: no hairline under the menu bar once the page scrolls off the cover */
 @media (max-width: 899.98px) { .site-header.on-paper { box-shadow: none; } }
 
-/* The last row of Earlier reports: links to the 3D models, on the same columns as the report rows (legacy.css .ledger-row) */
-.ledger-models { display: grid; grid-template-columns: 160px minmax(0, 1fr) 260px 24px; gap: var(--space-8); align-items: center; padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
-.ledger-models .ledger-main > * { margin: 0; }
-.ledger-model-links { display: grid; justify-items: start; gap: 2px; padding-left: var(--space-6); border-left: 1px solid var(--line); }
-@media (max-width: 899.98px) {
-  .ledger-models { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-  .ledger-model-links { display: flex; flex-wrap: wrap; gap: 0 24px; padding-left: 0; border-left: 0; }
-}
-@media (min-width: 900px) { .orig .ledger-model-links .more { min-height: 32px; } }
+/* See how it works: words and three outlined buttons that open the 3D models on the report pages */
+.try-text p { max-width: 36em; margin-top: 16px; font-size: var(--body-size); color: var(--ink-soft); text-wrap: pretty; }
+.try-text .try-lead { margin-top: 0; font-family: var(--serif); font-size: clamp(1.3rem, 2vw, 1.55rem); line-height: 1.35; color: var(--ink); }
+.try-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.try-links .btn { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+@media (hover: hover) and (pointer: fine) { .try-links .btn:hover { background: var(--ink); color: var(--paper); } }
+@media (max-width: 899.98px) { .try-model .split { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 599.98px) { .try-links .btn { flex: 1 1 100%; } }
