@@ -531,3 +531,15 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 
 /* phones: no hairline under the menu bar once the page scrolls off the cover */
 @media (max-width: 899.98px) { .site-header.on-paper { box-shadow: none; } }
+
+/* See how it works: words and three outlined buttons that open the 3D models on the report pages, beside an ink print of the nuclear model */
+.try-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); align-items: center; }
+.try-art { margin: 0; }
+.try-art img { display: block; width: 100%; height: auto; }
+.try-text p { max-width: 42em; margin-top: 16px; font-size: var(--body-size); color: var(--ink-soft); text-wrap: pretty; }
+.try-text .try-lead { margin-top: 24px; font-family: var(--serif); font-size: clamp(1.3rem, 2vw, 1.55rem); line-height: 1.35; color: var(--ink); }
+.try-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.try-links .btn { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+@media (hover: hover) and (pointer: fine) { .try-links .btn:hover { background: var(--ink); color: var(--paper); } }
+@media (max-width: 899.98px) { .try-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+@media (max-width: 599.98px) { .try-links .btn { flex: 1 1 100%; } }
