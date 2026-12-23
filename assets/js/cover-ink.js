@@ -33,11 +33,34 @@
   // be read (a phone, or a side panel open beside the page) the drawing is laid out as it always was.
   const REF_ZOOM = 0.9;
   const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
-  function zoomFix() {
-    if (!desk() || !outerWidth || !innerWidth) return 1;
+  // the zoom itself, or 0 where it can't be read
+  function zoomNow() {
+    if (!desk() || !outerWidth || !innerWidth) return 0;
     const raw = outerWidth / innerWidth;
     const z = ZOOMS.reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a));
-    return Math.abs(z - raw) / z < 0.04 ? REF_ZOOM / z : 1;
+    return Math.abs(z - raw) / z < 0.04 ? z : 0;
+  }
+  // a big monitor shows the cover as a 1440px laptop does, only larger: the letter link, the arrow and the space around
+  // them grow with the drawing (home.css, --cover-s), and so do the dots, or a sharp 4K screen would blur them to grey
+  const REF_W = 1440, REF_H = 780, REF_BELOW = 220;   // that laptop's window, and where its mountains start
+  const FARM = 0.8 * (LAST - REFLECT_CROP - RIDGE) * IMG_H / IMG_W;   // least height from the mountains to the barge, in screen widths
+  function scaleCover() {
+    const zoom = zoomNow(), z = zoom || 1;
+    st.k = zoom ? REF_ZOOM / zoom : 1;
+    st.zoom = z;
+    const W = innerWidth * z, H = innerHeight * z;   // the window at 100% zoom
+    // on an ultrawide the last one keeps the barge in view
+    const full = desk() ? Math.max(1, Math.min(W / REF_W, H / REF_H, (H - FARM * W) / REF_BELOW)) : 1;
+    // zoomed in, the browser enlarges the words itself: take that off, so they don't run into the mountains
+    st.s = Math.max(1, full / Math.max(1, z));
+    st.grow = full / st.s;
+    hero.style.setProperty("--cover-s", st.s.toFixed(3));
+    hero.classList.toggle("is-scaled", st.s > 1);
+  }
+  // how many canvas pixels wide a dot is
+  function dotSize() {
+    if (!desk() || screen.width <= REF_W) return Math.max(1, Math.round(st.look));
+    return Math.max(1, Math.round(st.dpr / st.zoom * Math.sqrt(screen.width / REF_W)));
   }
 
   hero.classList.add("has-ink");
@@ -54,7 +77,7 @@
   img.src = SRC;
 
   let dev = null;   // the canvas's size in screen pixels, where the browser reports it
-  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, k: 1, look: 1, sides: 1, over: [0, 0] };
+  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, k: 1, zoom: 1, s: 1, grow: 1, look: 1, sides: 1, over: [0, 0] };
 
   // where the drawing goes: its lowest peaks just under the definition, the barge still in view at the bottom
   function place() {
@@ -64,7 +87,7 @@
     const lift = parseFloat((entry.style.translate || "0 0").split(" ")[1]) || 0;   // painted.js lifts the entry on scroll
     // the entry above is only a spacer; scaled to where it ends at 90% zoom, so zooming doesn't move the drawing
     // never up under the menu bar, which does grow when zoomed in
-    const below = Math.max((entry.offsetTop + entry.offsetHeight - lift + GAP) * st.k, parseFloat(getComputedStyle(hero).paddingTop) || 0);
+    const below = Math.max((entry.offsetTop + entry.offsetHeight - lift + GAP * st.s) * st.grow * st.k, parseFloat(getComputedStyle(hero).paddingTop) || 0);
     const narrow = W / H < 0.9;
     // a phone keeps the whole barge and its reflection; a wide screen lets the tail of the reflection run off the bottom
     const fitH = narrow ? (H - below - 56) / (LAST - RIDGE) : (H - below) / (LAST - REFLECT_CROP - RIDGE);
@@ -153,6 +176,7 @@
     img.setAttribute("aria-hidden", "true");
     hero.prepend(img);
     const fit = () => {
+      scaleCover();
       const r = place();
       Object.assign(img.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
     };
@@ -284,7 +308,7 @@ void main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(U.res, canvas.width, canvas.height);
     gl.uniform4f(U.rect, ...st.rect);
-    gl.uniform1f(U.cell, Math.max(1, Math.round(st.look)));   // one page px a dot (at 90% zoom on a computer)
+    gl.uniform1f(U.cell, dotSize());
     gl.uniform1f(U.lighten, LIGHTEN);
     gl.uniform1f(U.prog, st.prog);
     gl.uniform1f(U.outp, st.out);
@@ -297,7 +321,7 @@ void main() {
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
 
   function layout() {
-    st.k = zoomFix();
+    scaleCover();
     // zoomed in, a computer screen's pixel ratio climbs past 2 although its pixels are no finer: keep them all
     st.dpr = Math.min(devicePixelRatio || 1, desk() ? 2 * Math.max(1, REF_ZOOM / st.k) : 3);
     st.look = st.dpr * st.k;   // canvas px to a page px as it would be at 90% zoom: sizes the dots

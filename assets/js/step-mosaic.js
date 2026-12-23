@@ -273,6 +273,10 @@ void main() {
     // the drawings are printed (ink-plates.js) after the page loads: their tiles are taken again once they are
     imgs.forEach((img, i) => img.addEventListener("load", () => { if (on) fill(i); }));
     new ResizeObserver(() => { if (on && layout()) draw(cur); }).observe(frame);
+    // a window dragged to another screen: the same size on the page, but different pixels
+    let ratio = devicePixelRatio;
+    const newScreen = () => { if (devicePixelRatio === ratio) return; ratio = devicePixelRatio; if (on && layout()) draw(cur); };
+    ["resize", "scroll"].forEach((e) => addEventListener(e, newScreen, { passive: true }));
     new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) follow(); }).observe(frame);
     addEventListener("scroll", follow, { passive: true });
     decide();

@@ -49,6 +49,7 @@ uniform vec2 res;       // the printed bitmap, device px
 uniform float ss;       // fine dots per device px along each side (1 to 3): a small picture is printed finer and averaged
 uniform float cell;     // dot size, whole fine px
 uniform float lighten;
+uniform vec4 crop;      // the part of the picture that shows: x, y, width, height, as shares of it
 uniform vec2 range;     // the picture's darkest and lightest tones, stretched to ink and paper
 out vec4 o;
 const vec3 PAPER = vec3(253., 252., 249.) / 255.;
@@ -56,7 +57,7 @@ const vec3 INK = vec3(22., 24., 29.) / 255.;
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(.5, a.y * .75))); }
 float bayer8(vec2 a) { return bayer2(.25 * a) * .0625 + bayer2(.5 * a) * .25 + bayer2(a); }
 float lum(vec2 uv, float bias) {
-  float l = dot(texture(tex, clamp(uv, 0., 1.), bias).rgb, vec3(.299, .587, .114));
+  float l = dot(texture(tex, clamp(crop.xy + uv * crop.zw, 0., 1.), bias).rgb, vec3(.299, .587, .114));
   return clamp((l - range.x) / (range.y - range.x), 0., 1.);
 }
 // the print at one fine px: a line darker than its surroundings stays solid; the shading is printed in dots
@@ -96,7 +97,7 @@ void main() {
     const loc = gl.getAttribLocation(pr, "p");
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    ["res", "ss", "cell", "lighten", "range"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    ["res", "ss", "cell", "lighten", "range", "crop"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -123,16 +124,32 @@ void main() {
   }
 
   /* ---------- where a picture is shown: the size its printed bitmap needs ---------- */
-  function fitOf(img) {
-    const W = img.clientWidth, H = img.clientHeight, d = dprNow();
-    const nw = img.naturalWidth || 1, nh = img.naturalHeight || 1;
-    const cs = getComputedStyle(img), fit = cs.objectFit;
+  // the picture's box, fractions kept: rounded (clientWidth), a print came out a pixel too big on a monitor at 150%, and
+  // the browser squeezed it to fit, blurring every dot
+  function boxOf(img, cs) {
+    const num = (k) => parseFloat(cs[k]) || 0, framed = cs.boxSizing === "border-box";
+    const side = (size, a, b, rounded) => {
+      const v = num(size) - (framed ? num(`border${a}Width`) + num(`border${b}Width`) + num(`padding${a}`) + num(`padding${b}`) : 0);
+      return Math.abs(v - rounded) < 1 ? v : rounded;
+    };
+    return [side("width", "Left", "Right", img.clientWidth), side("height", "Top", "Bottom", img.clientHeight)];
+  }
+  // back to the page's own fit: while the box is changing size, until the picture is printed again for it
+  const loose = (img) => { img.style.objectFit = img.style.objectPosition = ""; };
+  const oneToOne = (img) => { img.style.objectFit = "none"; img.style.objectPosition = "0 0"; };
+  function fitOf({ img, source }) {
+    const wasExact = img.style.objectFit === "none";
+    loose(img);
+    const cs = getComputedStyle(img), [W, H] = boxOf(img, cs), d = dprNow();
+    const nw = source.width, nh = source.height;   // the picture itself: the img may already hold a cropped print
+    const fit = cs.objectFit, at = cs.objectPosition;
+    if (wasExact) oneToOne(img);
     let cw = W, ch = H;   // the picture's drawn size inside its box, css px
     if (fit === "cover" || fit === "contain") {
       const s = fit === "cover" ? Math.max(W / nw, H / nh) : Math.min(W / nw, H / nh);
       cw = nw * s; ch = nh * s;
     }
-    const [px, py] = (cs.objectPosition || "50% 50%").split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : .5));
+    const [px, py] = (at || "50% 50%").split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : .5));
     // dots per page px: up to SUPER for a picture narrower than FINE_PX page px, one on a large one
     const k = Math.min(SUPER, Math.max(1, FINE_PX / Math.max(cw, 1)));
     // fine dots per device px (averaged by the shader), and the dot's size in fine dots. On a laptop or monitor a
@@ -145,17 +162,25 @@ void main() {
     const mid = desk() ? cw >= PIXEL_PX : !img.closest(".ledger-plate, .card-media");
     const ss = mid ? Math.max(1, Math.round(MID_DOTS / d)) : Math.min(3, Math.max(1, Math.round(k / d)));
     const cell = mid ? Math.max(1, Math.round(d * ss / MID_DOTS)) : desk() ? Math.max(1, Math.round(d / ss)) : 1;
-    let bw = Math.round(cw * d), bh = Math.round(ch * d);
+    const ox = (W - cw) * px, oy = (H - ch) * py;
+    let bw = Math.round(cw * d), bh = Math.round(ch * d), crop = [0, 0, 1, 1], shown = cw;
+    // a picture that fills its box is printed as the part that shows, in whole screen pixels, and set in the box one to
+    // one (print, below): wherever the box lands, even between pixels, no dot is stretched or blurred
+    const exact = fit !== "contain" && Math.abs(d - devicePixelRatio) < .01 && Math.max(W, H) * d < MAX_SIDE;
+    if (exact) {
+      bw = Math.ceil(W * d - 1 / 32); bh = Math.ceil(H * d - 1 / 32);
+      crop = [-ox / cw, -oy / ch, bw / d / cw, bh / d / ch]; shown = bw / d;
+    }
     const over = Math.max(bw, bh) / MAX_SIDE;
     if (over > 1) { bw = Math.round(bw / over); bh = Math.round(bh / over); }
-    return { W, H, d, ss, cell, bw, bh, cw, ch, ox: (W - cw) * px, oy: (H - ch) * py };
+    return { W, H, d, ss, cell, bw, bh, shown, crop, exact };
   }
 
   /* ---------- printing, one picture at a time ---------- */
   let queue = Promise.resolve();
   function print(plate) {
     queue = queue.then(() => new Promise((done) => {
-      const f = fitOf(plate.img);
+      const f = fitOf(plate);
       if (!f.bw || !f.bh) return done();
       glc.width = f.bw; glc.height = f.bh;
       gl.viewport(0, 0, f.bw, f.bh);
@@ -166,6 +191,7 @@ void main() {
       gl.uniform1f(U.ss, f.ss);
       gl.uniform1f(U.cell, f.cell);
       gl.uniform1f(U.lighten, LIGHTEN);
+      gl.uniform4f(U.crop, ...f.crop);
       gl.uniform2f(U.range, plate.range[0], plate.range[1]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       glc.toBlob((blob) => {
@@ -173,12 +199,14 @@ void main() {
         const old = plate.url;
         plate.url = URL.createObjectURL(blob);
         plate.size = [f.bw, f.bh];
+        plate.box = [f.W, f.H];
         plate.swapping = true;
         if (!plate.shown) plate.img.classList.add("ink-wait");
         // handed over with its true density, so the browser sizes it as the page showed the original
         plate.img.removeAttribute("sizes");
-        plate.img.srcset = `${plate.url} ${f.bw / f.cw}x`;
+        plate.img.srcset = `${plate.url} ${f.bw / f.shown}x`;
         plate.img.src = plate.url;
+        if (f.exact) oneToOne(plate.img);
         const settle = () => { plate.swapping = false; if (old) URL.revokeObjectURL(old); done(); };
         plate.img.decode ? plate.img.decode().then(settle, settle) : settle();
       }, "image/png");
@@ -256,7 +284,7 @@ void main() {
     }
     // a fine paper screen over the finished print, two page px a cell, that thins away cell by cell along a ragged front
     // climbing from the lower left; the front is wide and soft, so the print reads as fading in through its own dots
-    const f = fitOf(img), d = f.d, bc = Math.max(1, Math.round(FADE_PX * d));
+    const f = fitOf(plate), d = f.d, bc = Math.max(1, Math.round(FADE_PX * d));
     const cw = Math.ceil(f.W * d / bc), ch = Math.ceil(f.H * d / bc);
     if (!cw || !ch) return reveal(plate);
     const veil = document.createElement("canvas");
@@ -308,18 +336,43 @@ void main() {
   }), { threshold: 0, rootMargin: "0px 0px -10% 0px" });   // a tall banner counts as seen as soon as it is well on screen
   // reprint when the picture is shown at a different size, so its dots stay one screen pixel each; a check that comes
   // while a print is still being swapped in waits for it rather than being lost
+  // a print can change its own box by a fraction of a pixel: pixel-sized corrections stop after this many at one window
+  // width, so a drawing never keeps reprinting itself; a real resize always reprints
+  const REPRINTS = 3;
+  const far = (a, b) => Math.abs(a - b) / b > .04;
+  function mayReprint(plate, f) {
+    if (far(f.bw, plate.size[0]) || far(f.bh, plate.size[1])) return true;
+    const layout = `${innerWidth}@${devicePixelRatio}`;
+    if (plate.layout !== layout) { plate.layout = layout; plate.reprints = 0; }
+    return ++plate.reprints <= REPRINTS;
+  }
   function recheck(plate) {
     clearTimeout(plate.timer);
     plate.timer = setTimeout(() => {
       if (plate.swapping) return recheck(plate);
-      const f = fitOf(plate.img);
-      if (Math.abs(f.bw - plate.size[0]) / plate.size[0] > .04 || Math.abs(f.bh - plate.size[1]) / plate.size[1] > .04) print(plate).then(() => recheck(plate));
+      const f = fitOf(plate);
+      if (!f.bw || !f.bh) return;
+      if (f.bw === plate.size[0] && f.bh === plate.size[1]) { if (f.exact) oneToOne(plate.img); return; }
+      if (mayReprint(plate, f)) print(plate).then(() => recheck(plate));
+      else if (f.exact) oneToOne(plate.img);
     }, 250);
   }
   const resized = new ResizeObserver((es) => es.forEach((e) => {
     const plate = plates.get(e.target);
-    if (plate && plate.size) recheck(plate);
+    if (!plate || !plate.size) return;
+    if (far(plate.img.clientWidth, plate.box[0]) || far(plate.img.clientHeight, plate.box[1])) loose(plate.img);
+    recheck(plate);
   }));
+
+  // a window dragged to another screen keeps its size on the page but not its pixels: print everything again for it
+  const printed = new Set();
+  let ratio = devicePixelRatio;
+  function newScreen() {
+    if (devicePixelRatio === ratio) return;
+    ratio = devicePixelRatio;
+    printed.forEach((plate) => { if (plate.img.isConnected) recheck(plate); else printed.delete(plate); });
+  }
+  ["resize", "scroll"].forEach((e) => addEventListener(e, newScreen, { passive: true }));
 
   // the print is made from the sharpest copy of the picture: its data-ink-src, or the widest one in its srcset,
   // when that is wider than the copy the page loaded
@@ -363,6 +416,7 @@ void main() {
         if (art) art.classList.add("is-ready", "is-instant");
         return print(plate).then(() => {
           if (!plate.url) return;
+          printed.add(plate);
           resized.observe(img);
           seen.observe(img);
         });
