@@ -29,6 +29,14 @@
 .p-report .call-fig b.up { color: #1d8348; } .p-report .call-fig b.down { color: #c0392b; }
 .p-report .report-hero-actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
 .p-report .sheet > section.block { padding-top: clamp(48px, 6vw, 80px); }
+/* a wide monitor: the drawing stays the size it is on a laptop, behind the title, and fades out at both sides, rather
+   than growing past the text and losing its top and bottom */
+@media (min-width: 1720px) {
+  .p-report .banner-art, .p-report .banner::before { left: calc(50% - 860px); right: auto; width: 1720px; }
+  .p-report .banner-art { --edge: min(100vw - 1720px, 300px);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); }
+}
 @media (max-width: 599.98px) { .p-report .banner::before { background:
   linear-gradient(180deg, rgba(253, 252, 249, .78) 0%, rgba(253, 252, 249, .7) 60%, var(--paper) 100%); } }
 @media (prefers-reduced-motion: reduce) { .p-report #report-hero > * { animation: none; } }
