@@ -1,12 +1,11 @@
 /* The row of follower logos on the homepage: it drifts slowly to the left, and can be dragged or flicked either way.
-   It opens on the logo marked data-belt-open, clear of the faded edge, and rests a moment. It holds still under a resting mouse, while off screen, or once paused. With reduced motion it never drifts, but still drags. */
+   It opens on the logo marked data-belt-open, clear of the faded edge. It holds still under a resting mouse, while off screen, or once paused. With reduced motion it never drifts, but still drags. */
 (() => {
   "use strict";
   const DRIFT = 34;          // pixels a second
   const SETTLE = 0.45;       // seconds for a flick to ease back to the drift
   const MAX_FLICK = 2600;
   const FADE = 0.07;         // the faded share of the row at each end, as in home.css
-  const HOLD = 2000;         // milliseconds the row rests once it is fully in view, so the opening logos can be read
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
   const ICONS = '<svg class="is-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><svg class="is-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1l8 5-8 5z"/></svg>';
@@ -22,13 +21,13 @@
 
     let width = 0, x = 0, speed = 0, last = 0, frame = 0;
     let visible = false, hovered = false, paused = false, drag = null;
-    let begun = false;       // false until the opening rest ends or someone drags
+    let begun = false;       // false until the row first comes on screen
 
     const draw = () => {
       if (width) x = ((x % width) + width) % width;
       track.style.transform = `translate3d(${-x}px, 0, 0)`;
     };
-    const cruise = () => (!begun || hovered || paused || reduced.matches ? 0 : DRIFT);
+    const cruise = () => (hovered || paused || reduced.matches ? 0 : DRIFT);
 
     function step(now) {
       frame = 0;
@@ -72,7 +71,6 @@
       if (drag || !e.isPrimary || e.button) return;
       drag = { id: e.pointerId, from: e.clientX, x, trail: [[e.timeStamp, e.clientX]] };
       speed = 0;
-      begun = true;
       belt.setPointerCapture(e.pointerId);
       belt.classList.add("is-dragging");
     });
@@ -117,14 +115,7 @@
 
     new ResizeObserver(measure).observe(belt);
     measure();
-    let rest = 0;
-    const opening = new IntersectionObserver(([entry]) => {
-      clearTimeout(rest);
-      if (entry.intersectionRatio < 0.9) return;
-      rest = setTimeout(() => { begun = true; opening.disconnect(); wake(); }, HOLD);
-    }, { threshold: 0.9 });
-    opening.observe(belt);
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }).observe(belt);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) begun = true; wake(); }).observe(belt);
   }
 
   if ("IntersectionObserver" in window && "ResizeObserver" in window) document.querySelectorAll("[data-belt]").forEach(start);
