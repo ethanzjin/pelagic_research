@@ -522,7 +522,6 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
   /* phones: the words come first, the drawing follows as a wide crop so it doesn't push the rows a screen down */
   .wwd { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .wwd-text { order: -1; }
-  .wwd-art img { aspect-ratio: 4 / 3; object-position: 50% 55%; }
   .wwd-head { font-size: clamp(2.1rem, 9vw, 2.6rem); }
 }
 
@@ -556,7 +555,6 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 
 /* The moving row of follower logos (assets/js/logo-belt.js). Without the script it is a plain wrapped row. */
 .sheet > section.followed { padding-block: calc(var(--nav-h, 72px) + clamp(16px, 2.2vw, 30px)) clamp(32px, 3.4vw, 44px); border-bottom: 1px solid rgba(22, 24, 29, .12); }
-.sheet > section.followed + section.what-we-do { padding-top: clamp(48px, 6vw, 88px); }
 .followed-head { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin-bottom: 14px; }
 .followed-head h2 { margin: 0; font: 600 .78rem/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-align: center; text-wrap: balance; color: #625f57; }
 .followed-head:has(.belt-toggle:not([hidden])) { padding-left: 48px; }

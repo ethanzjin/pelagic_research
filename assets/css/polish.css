@@ -187,7 +187,7 @@ h2[data-split] .w { display: inline-block; }
 :root { --sec-pad: clamp(40px, 4.5vw, 64px); }
 .sheet > section, .sheet > section.block, .block + .block, .sheet > section:last-of-type,
 .sheet > section.route-steps, .sheet > section.route-steps.is-live, .sheet > section.strata.process { padding-block: var(--sec-pad); }
-.sheet > section.what-we-do { padding-bottom: var(--sec-pad); }
+.sheet > section.what-we-do { padding-block: var(--sec-pad); }
 .banner.plain + .sheet > .block:first-child { padding-top: clamp(32px, 3.5vw, 48px); }
 .route-steps.is-live .route-run { margin-top: calc(-1 * var(--pin-top, 0px)); margin-bottom: calc(-1 * var(--pin-bot, 0px)); }
 
@@ -274,10 +274,10 @@ h2[data-split] .w { display: inline-block; }
 .about-ledger dd { margin: 8px 0 0; color: var(--ink-soft); max-width: 32em; text-wrap: pretty; }
 @media (max-width: 699.98px) { .about-ledger { grid-template-columns: minmax(0, 1fr); } }
 
-/* homepage What we do: the Research Associate program sits under the research text, set off by a rule */
-.wwd-program { max-width: 34em; margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--hair); }
-.wwd-program-kicker { font-family: var(--serif); font-size: clamp(1.3rem, 1.05rem + .6vw, 1.55rem); line-height: 1.2; color: var(--ink); }
-.wwd-program .wwd-body { margin-top: 10px; }
+/* homepage: the Research Associate program, laid out like See how it works with the drawing on the left */
+.program-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 28px; }
+.program-links .wwd-more { margin: 0; padding: 10px 0; }
+@media (max-width: 899.98px) { .program .try-text { order: -1; } }
 /* Write with us: the two roles side by side as paper cards */
 .role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); margin-top: 32px; }
 .role-card { padding: clamp(24px, 3vw, 36px); background: #fff; border: 1px solid rgba(22, 24, 29, .8); border-radius: 2px;
@@ -288,11 +288,16 @@ h2[data-split] .w { display: inline-block; }
 .role-list li { padding: 11px 0; border-bottom: 1px solid var(--hair); color: var(--ink); }
 .p-write .cta .prose { display: block; margin-top: 12px; max-width: 34em; }
 @media (max-width: 799.98px) { .role-grid { grid-template-columns: minmax(0, 1fr); } }
-/* homepage What we do: a larger drawing, half the width, so it runs beside more of the text */
+/* drawings have softly rounded corners and full-strength edges, never a fade and never an added frame;
+   the small pictures inside cards and lists take a smaller one */
+.wwd-art, .try-art, .contact .contact-art { border-radius: 22px; overflow: hidden; }
+.sector figure, .sector-tile img, .member-photo, .orig .ledger-plate { border-radius: 6px; overflow: hidden; }
+.route-step > .route-panel.is-art, .route-step > .route-panel.is-art img { border-radius: 5px; }
+.wwd .wwd-art img { aspect-ratio: 900 / 940; object-position: 50% 32%; }
+
+/* homepage What we do: words and drawing side by side; the drawing keeps the width of its half */
 @media (min-width: 900px) {
-  .wwd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  /* a taller crop, so the drawing starts level with the kicker and runs down most of the text */
-  .wwd-art img { aspect-ratio: 2 / 3; object-position: 40% 50%; }
+  .wwd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
 }
 .apply-cta { margin-top: 32px; }
 
@@ -407,13 +412,19 @@ h2[data-split] .w { display: inline-block; }
 
 /* ---------- Letter to readers: teaser in the cover's sky (over the hidden entry spacer, so the drawing doesn't move) ---------- */
 .entry-hero .entry { position: relative; }
-.entry-letter { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+.entry-sky { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1vw, 12px); }
+/* what Pelagic is, in one line set like the letter's title; a little smaller on phones, so it stays on one line */
+.entry-line { margin: 0; font-family: var(--serif); font-style: italic; font-size: min(clamp(1.25rem, 1.1rem + .3vw, 1.45rem), 4.6vw); line-height: 1.15; white-space: nowrap; color: var(--ink, #16181d); }
+.entry-hero.is-scaled .entry-sky { gap: calc(12px * var(--cover-s)); }
+.entry-hero.is-scaled .entry-line { font-size: calc(1.37rem * var(--cover-s)); }
+.entry-letter { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   color: inherit; text-align: center; text-decoration: none; }
 .entry-letter-kicker { font-size: .6rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--ink, #16181d); white-space: nowrap; }
 .entry-letter-kicker::before, .entry-letter-kicker::after { content: ""; display: inline-block; width: 24px; height: 1px; margin: 0 10px; vertical-align: middle; background: currentColor; opacity: .5; }
 .entry-letter-title { margin-top: 6px; font-family: var(--serif); font-style: italic; font-size: clamp(1.25rem, 1.1rem + .3vw, 1.45rem); line-height: 1.15; white-space: nowrap;
   color: var(--ink, #16181d); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(22, 24, 29, .45);
   transition: color 180ms ease, text-decoration-color 180ms ease; }
+.entry-letter::after { content: ""; position: absolute; inset: -2px -12px -8px; }   /* a full-size target for a finger */
 .entry-letter-title .arr { display: inline-block; font-style: normal; transition: transform 200ms var(--ease-out, ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .entry-letter:hover .entry-letter-title { color: var(--pen, #2f35d6); text-decoration-color: currentColor; }

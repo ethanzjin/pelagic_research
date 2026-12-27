@@ -129,8 +129,8 @@
      margin is wide enough (polish.css), and is decorative, so screen readers skip it. ---------- */
   if (entryHero) {
     const ZONES = [
-      ["#what-we-do", "Epipelagic", 0, 200],
-      ["#recent-section", "Mesopelagic", 200, 1000],
+      ["#latest-section", "Epipelagic", 0, 200],
+      ["#program", "Mesopelagic", 200, 1000],
       [".coverage", "Bathypelagic", 1000, 4000],
       ["#contact", "Abyssopelagic", 4000, 6000],
     ].map(([sel, name, from, to]) => ({ el: document.querySelector(sel), name, from, to })).filter((z) => z.el);

@@ -24,9 +24,9 @@
   <link rel="stylesheet" href="assets/css/strata.css?v=20261201a">
   <link rel="stylesheet" href="assets/css/route.css?v=20261221a">
   <link rel="stylesheet" href="assets/css/legacy.css?v=20261206i">
-  <link rel="stylesheet" href="assets/css/home.css?v=20261227d">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261227i">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
-  <link rel="stylesheet" href="assets/css/polish.css?v=20261227d">
+  <link rel="stylesheet" href="assets/css/polish.css?v=20261227i">
   <script>document.documentElement.classList.add("js");/* the cover drawing (cover-ink.js) prints the definition in: keep it hidden from the first frame until it does, so its own entrance never shows and then vanishes (the "flashing line" on phones). Never longer than 4s. */if(window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("ink-pending");setTimeout(function(){document.documentElement.classList.remove("ink-pending")},4000)}</script>
   <link rel="alternate" type="application/rss+xml" title="Pelagic Research Group reports" href="feed.xml">
   <script type="application/ld+json">
@@ -92,7 +92,10 @@
     <div class="entry">
       <p class="entry-no entry-spacer" aria-hidden="true">Est. 2026</p>
       <h1 id="entry-word"><span class="visually-hidden">Pelagic Research Group</span><img class="entry-mark entry-spacer" src="assets/img/prg-wordmark.svg?v=20261213c" alt="" aria-hidden="true" width="268" height="100"></h1>
-      <a class="entry-letter" href="letter"><span class="entry-letter-kicker">Letter to readers</span><span class="entry-letter-title">Our outlook for 2027 <span class="arr" aria-hidden="true">&#8594;</span></span></a>
+      <div class="entry-sky">
+        <p class="entry-line">The premier real assets research publication</p>
+        <a class="entry-letter" href="letter"><span class="entry-letter-kicker">Letter to readers</span><span class="entry-letter-title">Our outlook for 2027 <span class="arr" aria-hidden="true">&#8594;</span></span></a>
+      </div>
     </div>
     <a class="cue" href="#followed" aria-label="Scroll down"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></a>
     <script>/* start the entrance once Newsreader is in (home.css holds it until then); never wait more than 1.5s */
@@ -131,24 +134,6 @@
         <li><img src="assets/img/followers/nyu.webp" alt="New York University" width="34" height="50" draggable="false"></li>
         <li><img src="assets/img/followers/florida.webp" alt="University of Florida" width="165" height="30" draggable="false"></li>
       </ul></div>
-    </div>
-  </section>
-
-  <section class="what-we-do" id="what-we-do">
-    <div class="wrap wwd" data-reveal>
-      <figure class="wwd-art"><img src="assets/img/ink/what-we-do-deep-900.jpg" alt="A container ship under gantry cranes in a harbour, with wind turbines and power lines beyond" width="900" height="1125" loading="lazy" decoding="async"></figure>
-      <div class="wwd-text">
-      <p class="wwd-kicker">What we do</p>
-      <h2 class="wwd-head">Equity research for the <em>open sea</em></h2>
-      <p class="wwd-lead">Marine, energy, infrastructure and industrial companies are capital-heavy, cyclical and heavily regulated, which makes them hard to value.</p>
-      <p class="wwd-body">Years of spending go in before a ship sails or a plant runs, prices swing from one year to the next, and a change in the rules can rewrite what an asset is worth. Our reports start with how the company makes money and end with a price target tested against bull, base and bear cases. Along the way we build our own forecasts for revenue, earnings and cash flow, and weigh the risks that could break the thesis.</p>
-      <a class="wwd-more" href="methodology#what-goes-in">How a report is built<span aria-hidden="true"> &#8594;</span></a>
-      <div class="wwd-program">
-        <p class="wwd-program-kicker">The Research Associate program</p>
-        <p class="wwd-body">We also train students to write equity research. The program is built around freshmen and sophomores, but high school seniors and upperclassmen are just as welcome to apply. Research Associates need no prior experience. They get mentoring and reviews of their models, are named on the reports they work on, and can go on to author their own. Our first cohort starts in February 2027, and we&#8217;re also hiring Sector Heads to help run the program and manage associates.</p>
-        <a class="wwd-more" href="research-associate#apply">Join the program<span aria-hidden="true"> &#8594;</span></a>
-      </div>
-      </div>
     </div>
   </section>
 
@@ -202,6 +187,30 @@
     </div>
   </section>
 
+  <section class="what-we-do" id="what-we-do">
+    <div class="wrap wwd" data-reveal>
+      <div class="wwd-text">
+      <p class="wwd-kicker">What we do</p>
+      <h2 class="wwd-head">Equity research for the <em>open sea</em></h2>
+      <p class="wwd-lead">Marine, energy, infrastructure and industrial companies are capital-heavy, cyclical and heavily regulated, which makes them hard to value.</p>
+      <p class="wwd-body">Years of spending go in before a ship sails or a plant runs, prices swing from one year to the next, and a change in the rules can rewrite what an asset is worth. Our reports start with how the company makes money and end with a price target tested against bull, base and bear cases. Along the way we build our own forecasts for revenue, earnings and cash flow, and weigh the risks that could break the thesis.</p>
+      <a class="wwd-more" href="methodology#what-goes-in">How a report is built<span aria-hidden="true"> &#8594;</span></a>
+      </div>
+      <figure class="wwd-art"><img src="assets/img/ink/what-we-do-deep-900.jpg" alt="A container ship under gantry cranes in a harbour, with wind turbines and power lines beyond" width="900" height="1125" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+
+  <section class="program" id="program">
+    <div class="wrap try-grid" data-reveal>
+      <figure class="try-art"><img src="assets/img/ink/program-notebook-1020.jpg" alt="An open notebook with a quill and an inkwell, and a small sketch of a cargo ship and a wind turbine on the left page" width="1020" height="708" loading="lazy" decoding="async"></figure>
+      <div class="try-text">
+        <h2 class="big">The Research Associate program</h2>
+        <p>We train students to write equity research. The program is built around freshmen and sophomores, but high school seniors and upperclassmen are just as welcome to apply. Research Associates need no prior experience. They get mentoring and reviews of their models, are named on the reports they work on, and can go on to author their own. Our first cohort starts in February 2027, and we&#8217;re also hiring Sector Heads to help run the program and manage associates.</p>
+        <div class="program-links"><a class="btn btn-primary" href="research-associate#apply">Join the program</a><a class="wwd-more" href="sector-head">See the Sector Head role<span aria-hidden="true"> &#8594;</span></a></div>
+      </div>
+    </div>
+  </section>
+
   <section class="try-model" id="how-it-works">
     <div class="wrap try-grid">
       <div class="try-text" data-reveal>
@@ -211,7 +220,7 @@
         <p>You can also change things and watch what happens, like moving the sun over a solar farm or lowering the control rods in a nuclear reactor. The models are simplified, so you do not need an engineering background.</p>
         <div class="try-links"><a class="btn" href="report-2026-11-fslr#how-it-works">Solar farm</a><a class="btn" href="report-2026-10-ceg#how-it-works">Nuclear plant</a><a class="btn" href="report-2026-11-ora#how-it-works">Geothermal plant</a></div>
       </div>
-      <figure class="try-art"><img data-ink-steady src="assets/img/ink/model-nuclear-1200.jpg" alt="A nuclear plant cut open to show the reactor, the turbine hall and the cooling tower" width="1200" height="946" loading="lazy" decoding="async"></figure>
+      <figure class="try-art"><img data-ink-steady src="assets/img/ink/model-nuclear-1036.jpg" alt="A nuclear plant cut open to show the reactor, the turbine hall and the cooling tower" width="1036" height="874" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
@@ -321,7 +330,7 @@
 <script src="assets/js/reports.js?v=20261222a"></script>
 <script src="assets/js/site.js?v=20261227d"></script>
 <script src="assets/js/logo-belt.js?v=20261227c"></script>
-<script src="assets/js/painted.js?v=20261221a"></script>
+<script src="assets/js/painted.js?v=20261227i"></script>
 <script src="assets/js/ink-plates.js?v=20261227d"></script>
 <script src="assets/js/step-mosaic.js?v=20261227d"></script>
 <script src="assets/js/cover-ink.js?v=20261227d"></script>
