@@ -514,7 +514,7 @@ function renderReport() {
 /* ---------- interactive explainers: set `explainer: "geothermal"`, "solar" or "nuclear" on a report ---------- */
 
 const EXPLAINERS = {
-  geothermal: { load: () => import("./models/geothermal.js?v=20261222b"), html: `
+  geothermal: { load: () => import("./models/geothermal.js?v=20261227d"), html: `
     <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
       <h2 id="explainer-title">How a geothermal plant works</h2>
       <p class="explainer-lede">A simplified model of a binary plant, the kind Ormat builds. It is not to scale: real wells go thousands of feet down.</p>
@@ -529,7 +529,7 @@ const EXPLAINERS = {
         </ol>
       </div>
     </section>` },
-  solar: { load: () => import("./models/solar.js?v=20261222b"), html: `
+  solar: { load: () => import("./models/solar.js?v=20261227d"), html: `
     <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
       <h2 id="explainer-title">How a solar farm works</h2>
       <p class="explainer-lede">A simplified model of a farm using First Solar's thin-film panels. It is not to scale: real farms have thousands of panels.</p>
@@ -542,7 +542,7 @@ const EXPLAINERS = {
         </ol>
       </div>
     </section>` },
-  nuclear: { load: () => import("./models/nuclear.js?v=20261222b"), html: `
+  nuclear: { load: () => import("./models/nuclear.js?v=20261227d"), html: `
     <section class="explainer" id="how-it-works" aria-labelledby="explainer-title">
       <h2 id="explainer-title">How a nuclear plant works</h2>
       <p class="explainer-lede">A simplified model of a pressurized water reactor, one of the two types Constellation runs. It is not to scale, and walls are cut away so you can see inside.</p>
@@ -608,11 +608,15 @@ function setupNavMenus(nav) {
       groups.forEach((o) => show(o, false));
       show(g, open);
     });
-    g.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") show(g, false); });
+    g.addEventListener("pointerleave", (e) => { g.classList.remove("is-dismissed"); if (e.pointerType === "mouse") show(g, false); });
     g.addEventListener("focusout", (e) => { if (!g.contains(e.relatedTarget)) show(g, false); });
     g.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { e.stopPropagation(); show(g, false); btn.focus(); }
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { e.stopPropagation(); if (g.matches(":hover")) g.classList.add("is-dismissed"); show(g, false); btn.focus(); }
     });
+  });
+  // Escape also closes a menu that is open only because the pointer is over it, until the pointer leaves
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") groups.forEach((g) => { if (g.matches(":hover")) { g.classList.add("is-dismissed"); show(g, false); } });
   });
   document.addEventListener("click", (e) => { if (!e.target.closest(".nav-group")) groups.forEach((g) => show(g, false)); });
 }

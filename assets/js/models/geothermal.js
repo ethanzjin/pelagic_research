@@ -1,7 +1,7 @@
 // The geothermal plant on the Ormat report (set `explainer: "geothermal"` on a report in reports.js).
-import { mount as mountModel } from "./ui.js?v=20261222b";
-import { buildScene, WELL_IN, WELL_OUT } from "./geothermal-scene.js?v=20261222b";
-import { HOT, FLUID, COOL, clamp } from "./kit.js?v=20261222b";
+import { mount as mountModel } from "./ui.js?v=20261227d";
+import { buildScene, WELL_IN, WELL_OUT } from "./geothermal-scene.js?v=20261227d";
+import { HOT, FLUID, COOL, clamp } from "./kit.js?v=20261227d";
 
 // Where the camera looks at each step, and where its number sits on the model.
 const PLACES = {

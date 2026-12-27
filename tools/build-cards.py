@@ -31,7 +31,7 @@ RATING_INK = {
     "Hold": (154, 107, 0),
     "Sell": (192, 57, 43),
 }
-SECTORS = {"marine": "Marine", "energy": "Energy", "infrastructure": "Infrastructure"}
+SECTORS = {"marine": "Marine", "energy": "Energy", "infrastructure": "Infrastructure", "industrials": "Industrials"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 CURRENCY = {"USD": "$", "EUR": "€", "GBP": "£", "NOK": "NOK "}
@@ -152,7 +152,7 @@ def card(r):
 
 
 def main():
-    reports = json.load(sys.stdin)
+    reports = json.loads(sys.stdin.buffer.read().decode("utf-8"))  # Windows would read accents wrongly as text
     OUT.mkdir(parents=True, exist_ok=True)
     wanted = {f"{r['id']}.png" for r in reports}
     for old in OUT.glob("*.png"):

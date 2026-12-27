@@ -245,7 +245,7 @@ void main() {
         [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST));
         return t;
       });
-      canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); stop(); }, { once: true });
+      canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); off = true; stop(); }, { once: true });
       return true;
     }
 

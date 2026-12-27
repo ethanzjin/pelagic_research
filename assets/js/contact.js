@@ -77,6 +77,8 @@ function buildRequest(data) {
   };
 }
 
+class UnconfirmedError extends Error {}
+
 async function sendNote(data) {
   const { url, payload } = buildRequest(data);
   const controller = new AbortController();
@@ -86,11 +88,12 @@ async function sendNote(data) {
     signal: controller.signal,
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(payload),
-  }).finally(() => clearTimeout(timer));
-  const body = await res.json().catch(() => ({}));
+  }).catch((err) => { clearTimeout(timer); throw err; });
+  const body = await res.json().catch((err) => { if (err.name === "AbortError") throw err; return {}; }).finally(() => clearTimeout(timer));
   if (!WEB3FORMS_KEY && /activat/i.test(body.message || "")) throw new NeedsActivationError(body.message);
-  // A 2xx answer means the relay accepted the note unless it says outright that it didn't.
   if (!res.ok || String(body.success) === "false") throw new Error(body.message || `HTTP ${res.status}`);
+  // Both relays answer success: true. Anything else (a hotel wifi or company network page, say) isn't proof it was sent.
+  if (String(body.success) !== "true") throw new UnconfirmedError("the relay's answer had no success: true");
 }
 
 function setupPostcard() {
@@ -146,7 +149,9 @@ function setupPostcard() {
         ? "The message form isn't switched on yet, so your note wasn't delivered."
         : err.name === "AbortError"
           ? "Sending took too long and was stopped, so your note may not have arrived."
-          : "That didn't go through.";
+          : err instanceof UnconfirmedError
+            ? "We couldn't confirm that your note was sent."
+            : "That didn't go through.";
       say(`${why} You can email us directly at ${SITE.contactEmail}.`, "error");
     } finally {
       clearTimeout(slowNotice);

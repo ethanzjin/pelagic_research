@@ -137,7 +137,8 @@ function checkBuilt(reports) {
     const target = data["12-month target"] && Number(data["12-month target"].replace(/[^0-9.]/g, ""));
     if (target && target !== r.target) fail(`tear sheet ${r.id}: target ${data["12-month target"]} differs from the site's $${r.target}`);
     // The tear sheet's text is copied from the PDF, so it is a second copy of the call; every figure must match reports.js.
-    const num = (s) => Number(String(s).replace(/[^0-9.]/g, ""));
+    // a minus sign counts (a Sell report's upside is negative), typed as a hyphen or a true minus
+    const num = (s) => Number(String(s).replace(/[^0-9.]/g, "")) * (/^[^0-9]*[-\u2212]/.test(String(s)) ? -1 : 1);
     const priceKey = Object.keys(data).find((k) => /^price \(as of/i.test(k));
     if (priceKey) {
       if (num(data[priceKey]) !== r.price) fail(`tear sheet ${r.id}: reference price ${data[priceKey]} differs from the site's ${r.price}`);

@@ -128,6 +128,9 @@ function reportPage(template, r) {
   return html.replace("<!doctype html>", "<!doctype html>\n<!-- Built by tools/build-pages.mjs from report.html and assets/js/reports.js. Edit those, not this file. -->");
 }
 
+// Authors with a page of their own on the site. Anyone else is named without a link.
+const AUTHOR_PAGES = { "Ethan Jin": "ethan-jin" };
+
 // schema.org data that search engines read: what the page is, who wrote and published it, and which company it covers.
 function structuredData(r, url, description) {
   const data = {
@@ -141,7 +144,7 @@ function structuredData(r, url, description) {
     mainEntityOfPage: url,
     image: existsSync(join(ROOT, cardFile(r))) ? [`${SITE}/${cardFile(r)}`] : [`${SITE}/assets/img/og-card-prg.png`],
     author: r.author
-      ? { "@type": "Person", name: r.author, url: `${SITE}/ethan-jin` }
+      ? { "@type": "Person", name: r.author, ...(AUTHOR_PAGES[r.author] && { url: `${SITE}/${AUTHOR_PAGES[r.author]}` }) }
       : { "@id": `${SITE}/#org` },
     publisher: { "@type": "Organization", "@id": `${SITE}/#org`, name: "Pelagic Research Group", logo: { "@type": "ImageObject", url: `${SITE}/assets/img/apple-touch-icon.png` } },
     about: { "@type": "Corporation", name: r.company, tickerSymbol: r.ticker },

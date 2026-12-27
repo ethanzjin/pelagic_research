@@ -235,7 +235,7 @@ html:has(.nav.open) { overflow: hidden; }
 .site-footer details.credits summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
 .site-footer details.credits summary::-webkit-details-marker { display: none; }
 .site-footer details.credits summary::after { content: " +"; white-space: pre; }
-.site-footer details.credits[open] summary::after { content: " 2"; }
+.site-footer details.credits[open] summary::after { content: " \2212"; }
 .site-footer details.credits p { margin: 4px 0 0; }
 /* "Copied" above the contact page's copy button: rises into place, then fades */
 .orig .copy-bubble { transition: opacity 200ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1); }

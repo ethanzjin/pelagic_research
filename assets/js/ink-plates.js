@@ -36,6 +36,11 @@
   const glc = document.createElement("canvas");
   const gl = glc.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
   if (!gl) { document.querySelectorAll(PICTURES).forEach(showPlain); return; }
+  // a phone can take the renderer back (memory, a long time in the background). Pictures already printed keep their print;
+  // the rest show as the originals, since a lost renderer would only print blank ones
+  let lost = false;
+  glc.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; });
+  const gone = () => lost || gl.isContextLost();
   // the renderer is running: from here this script decides when each picture shows, not polish.css's safety timer
   document.documentElement.classList.add("ink-live");
   MAX_SIDE = Math.min(MAX_SIDE, gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
@@ -180,6 +185,7 @@ void main() {
   let queue = Promise.resolve();
   function print(plate) {
     queue = queue.then(() => new Promise((done) => {
+      if (gone()) { if (!plate.url) showPlain(plate.img); return done(); }
       const f = fitOf(plate);
       if (!f.bw || !f.bh) return done();
       glc.width = f.bw; glc.height = f.bh;
@@ -195,7 +201,7 @@ void main() {
       gl.uniform2f(U.range, plate.range[0], plate.range[1]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       glc.toBlob((blob) => {
-        if (!blob) { showPlain(plate.img); return done(); }
+        if (!blob || gone()) { if (!plate.url) showPlain(plate.img); return done(); }
         const old = plate.url;
         plate.url = URL.createObjectURL(blob);
         plate.size = [f.bw, f.bh];
@@ -353,6 +359,7 @@ void main() {
       const f = fitOf(plate);
       if (!f.bw || !f.bh) return;
       if (f.bw === plate.size[0] && f.bh === plate.size[1]) { if (f.exact) oneToOne(plate.img); return; }
+      if (gone()) return loose(plate.img);   // no reprint: the print it has is fitted to the new size
       if (mayReprint(plate, f)) print(plate).then(() => recheck(plate));
       else if (f.exact) oneToOne(plate.img);
     }, 250);

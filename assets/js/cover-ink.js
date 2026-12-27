@@ -298,7 +298,19 @@ void main() {
   }
 
   // the definition waits under its veil until the drawing can print it in
+  let printing = false;
   setVeil(true);
+  // index.html stops hiding the definition after 4s; if the drawing still hasn't come by then, the veil goes too, so a
+  // slow or stalled drawing never leaves the first screen blank. The drawing prints in behind the words when it arrives
+  if (veilOn) {
+    const root = document.documentElement;
+    const late = new MutationObserver(() => {
+      if (root.classList.contains("ink-pending")) return;
+      late.disconnect();
+      if (veilOn && !printing) setVeil(false);
+    });
+    late.observe(root, { attributes: true, attributeFilter: ["class"] });
+  }
 
   let ready = false, queued = false;
   function draw() {
@@ -346,6 +358,7 @@ void main() {
   }
 
   function printIn() {
+    printing = true;
     if (reduce) { st.prog = 1; draw(); return; }
     const t0 = performance.now() + PRINT_DELAY;
     const ease = (x) => (1 - Math.cos(Math.PI * x)) / 2;   // a gentle sine in and out: it never rushes

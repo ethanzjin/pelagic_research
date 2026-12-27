@@ -40,10 +40,12 @@ function findDocument() {
   return { pdf: chosen.pdf, back: `report-${encodeURIComponent(r.id)}`, title: chosen.title };
 }
 
-function showError(status, doc) {
+function showError(status, doc, shown = 0) {
   status.textContent = "";
   const msg = document.createElement("span");
-  msg.textContent = doc
+  msg.textContent = shown
+    ? "The rest of the report couldn't be shown here, but the PDF itself is fine. "
+    : doc
     ? "The report couldn't be shown here, but the PDF itself is fine. "
     : "This report couldn't be found. ";
   const link = document.createElement("a");
@@ -79,6 +81,7 @@ async function renderReport() {
       await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
       // Each page becomes a compressed image, so an 11-page report doesn't hold 11 full-size canvases in memory.
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+      if (!blob) throw new Error(`page ${n} could not be drawn`);   // a phone short of memory
       const img = new Image(viewport.width, viewport.height);
       img.className = "reader-page";
       img.alt = `Page ${n} of ${pdf.numPages}`;
@@ -88,7 +91,10 @@ async function renderReport() {
     }
   } catch (err) {
     console.error("Report preview failed:", err);
-    showError(status, doc);
+    // the notice left the page once page 1 was up: put it back, under the last page that worked
+    const shown = pagesEl.querySelectorAll(".reader-page").length;
+    if (!status.isConnected) pagesEl.append(status);
+    showError(status, doc, shown);
   }
 }
 

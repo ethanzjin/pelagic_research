@@ -1,5 +1,5 @@
 // A solar farm: rows of thin-film panels that turn with the sun, and one panel that comes apart to show its layers.
-import { THREE, V, INK, COOL, HOT, GOLD, SAND, matte, solid, box, rod, instances, merge, beam, route, pipe, land, towers, truck, fence, createStage, clamp, mix, smooth, chance, noise } from "./kit.js?v=20261222b";
+import { THREE, V, INK, COOL, HOT, GOLD, SAND, matte, solid, box, rod, instances, merge, beam, route, pipe, land, towers, truck, fence, createStage, clamp, mix, smooth, chance, noise } from "./kit.js?v=20261227d";
 
 const ROWS = [-17.5, -14, -10.5, -7, -3.5, 0, 3.5], FRONT = 1.6, COUNT = 17, PITCH = 1.24, AXLE = 1.45, LAT = 33 * Math.PI / 180;
 const height = (x, z) => {

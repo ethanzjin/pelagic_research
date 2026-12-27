@@ -1,5 +1,5 @@
 // A binary geothermal plant in a desert valley, with the ground cut open in front: two wells, hot rock, and the plant between them.
-import { THREE, V, COOL, HOT, FLUID, matte, solid, box, rod, instances, merge, beam, route, pipe, lathe, curve, land, towers, truck, fence, createStage, clamp, mix, smooth, chance, noise } from "./kit.js?v=20261222b";
+import { THREE, V, COOL, HOT, FLUID, matte, solid, box, rod, instances, merge, beam, route, pipe, lathe, curve, land, towers, truck, fence, createStage, clamp, mix, smooth, chance, noise } from "./kit.js?v=20261227d";
 
 export const WELL_IN = -7.6, WELL_OUT = 7.6;
 const SPAN = 26, FLOOR = -13, RECESS = -.42;                                   // the hot rock sits in a shallow recess behind the cut face

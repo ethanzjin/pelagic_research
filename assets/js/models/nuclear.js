@@ -1,7 +1,7 @@
 // The nuclear plant on the Constellation report (set `explainer: "nuclear"` on a report in reports.js).
-import { mount as mountModel } from "./ui.js?v=20261222b";
-import { buildScene } from "./nuclear-scene.js?v=20261222b";
-import { HOT, FLUID, COOL } from "./kit.js?v=20261222b";
+import { mount as mountModel } from "./ui.js?v=20261227d";
+import { buildScene } from "./nuclear-scene.js?v=20261227d";
+import { HOT, FLUID, COOL } from "./kit.js?v=20261227d";
 
 // Where the camera looks at each step, and where its number sits on the model.
 const PLACES = {

@@ -1,5 +1,5 @@
 // A pressurized water reactor, cut open: reactor and steam generators in the dome, turbines in the hall, and a cooling tower.
-import { THREE, V, INK, COOL, HOT, FLUID, matte, solid, box, rod, instances, merge, beam, route, pipe, lathe, curve, land, towers, truck, fence, createStage, clamp, mix, smooth, chance, noise } from "./kit.js?v=20261222b";
+import { THREE, V, INK, COOL, HOT, FLUID, matte, solid, box, rod, instances, merge, beam, route, pipe, lathe, curve, land, towers, truck, fence, createStage, clamp, mix, smooth, chance, noise } from "./kit.js?v=20261227d";
 
 const DOME = [-7.6, 0, -4.4], VESSEL = [-7.6, 0, -3.5], TOWER = [9.4, 0, -17.5];
 const height = (x, z) => { const r = smooth(-24, -42, z + 2 * Math.sin(x * .17)); return r * (.6 + 4.2 * noise(x * .09 + 2, z * .09 + 5) + .8 * noise(x * .3, z * .3)); };
