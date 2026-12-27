@@ -1,12 +1,12 @@
 /* The row of follower logos on the homepage: it drifts slowly to the left, and can be dragged or flicked either way.
-   It opens with the first logo clear of the faded edge and rests a moment. It holds still under a resting mouse, while off screen, or once paused. With reduced motion it never drifts, but still drags. */
+   It opens on the logo marked data-belt-open, clear of the faded edge, and rests a moment. It holds still under a resting mouse, while off screen, or once paused. With reduced motion it never drifts, but still drags. */
 (() => {
   "use strict";
   const DRIFT = 34;          // pixels a second
   const SETTLE = 0.45;       // seconds for a flick to ease back to the drift
   const MAX_FLICK = 2600;
   const FADE = 0.07;         // the faded share of the row at each end, as in home.css
-  const HOLD = 2000;         // milliseconds the row rests once it is fully in view, so the first logo can be read
+  const HOLD = 2000;         // milliseconds the row rests once it is fully in view, so the opening logos can be read
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
   const ICONS = '<svg class="is-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><svg class="is-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1l8 5-8 5z"/></svg>';
@@ -52,8 +52,12 @@
     function measure() {
       width = first.getBoundingClientRect().width;
       if (!width) return;
-      // the logo before it (the last one, coming round again) stays inside the fade
-      if (!begun) x = -(belt.clientWidth * FADE + parseFloat(getComputedStyle(first).paddingRight) * 0.6);
+      if (!begun) {
+        // half a gap past the fade, so the logo before it stays inside the fade
+        const opener = first.querySelector("[data-belt-open]") || first.firstElementChild;
+        const gap = parseFloat(getComputedStyle(first).paddingRight);
+        x = opener.getBoundingClientRect().left - first.getBoundingClientRect().left - belt.clientWidth * FADE - gap / 2;
+      }
       const need = Math.ceil(belt.clientWidth / width) + 1;
       while (track.children.length < need) {
         const copy = first.cloneNode(true);
