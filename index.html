@@ -19,15 +19,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/img/favicon.png?v=20261222b">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=20261222a">
-  <link rel="preload" as="image" href="assets/img/cover/oksfjorden-ink-3160.webp" fetchpriority="high">
+  <link rel="preload" as="fetch" crossorigin href="assets/img/cover/oksfjorden-ink-3160.webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/fonts.css?v=20261207a">
   <link rel="stylesheet" href="assets/css/strata.css?v=20261201a">
-  <link rel="stylesheet" href="assets/css/route.css?v=20261221a">
+  <link rel="stylesheet" href="assets/css/route.css?v=20261227n">
   <link rel="stylesheet" href="assets/css/legacy.css?v=20261206i">
-  <link rel="stylesheet" href="assets/css/home.css?v=20261227k">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261227n">
   <link rel="stylesheet" href="assets/css/reveal.css?v=20261130a">
   <link rel="stylesheet" href="assets/css/polish.css?v=20261227k">
-  <script>document.documentElement.classList.add("js");/* the cover drawing (cover-ink.js) prints the definition in: keep it hidden from the first frame until it does, so its own entrance never shows and then vanishes (the "flashing line" on phones). Never longer than 4s. */if(window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("ink-pending");setTimeout(function(){document.documentElement.classList.remove("ink-pending")},4000)}</script>
+  <script>document.documentElement.classList.add("js");/* the cover drawing (cover-ink.js) prints the definition in: keep it hidden from the first frame until it does, so its own entrance never shows and then vanishes (the "flashing line" on phones). Never longer than 4s. */if(window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("ink-pending");setTimeout(function t(){var c=document.documentElement.classList;if(c.contains("intro-on"))setTimeout(t,300);else c.remove("ink-pending")},4000)}</script>
   <link rel="alternate" type="application/rss+xml" title="Pelagic Research Group reports" href="feed.xml">
   <script type="application/ld+json">
   {
@@ -72,8 +72,35 @@
     ]
   }
   </script>
+<style>/* the opening: PRG waits as a pale print and fills with ink from its foot as the cover drawing downloads; it then breaks into dots and the drawing spreads out through it (cover-ink.js) */
+.cover-opener{display:none}
+.intro-on .cover-opener{display:block;position:fixed;inset:0;z-index:70;pointer-events:none}
+@keyframes intro-in{from{opacity:0}}
+.cover-opener{--lh:clamp(92px,17vmin,150px)}
+.cover-opener img{position:absolute;left:50%;top:46%;height:var(--lh);width:auto;aspect-ratio:1000/705.5;translate:-50% -50%}
+.cover-opener .is-pale{opacity:.13;transition:opacity 260ms ease}
+.cover-opener .is-ink{clip-path:inset(var(--gap,100%) 0 0 0)}
+.cover-opener p{position:absolute;left:0;right:0;top:calc(46% - var(--lh)*.5);margin:0;translate:0 -100%;text-align:center;font:600 12px/1 var(--sans,sans-serif);letter-spacing:.12em;text-indent:.12em;color:#16181d;font-variant-numeric:tabular-nums;animation:intro-in 300ms ease both}
+.cover-opener.is-full :is(p,.is-pale){opacity:0;animation:none;transition:opacity 260ms ease}
+.intro-on .site-header .wrap>*,.intro-on .cue{opacity:0!important;pointer-events:none}
+.intro-on:not(.intro-nav) :is(.site-header .wrap>*,.cue,.entry){visibility:hidden}/* nothing unseen can be reached with the Tab key */
+.intro-on.intro-nav .site-header .wrap>*{opacity:1!important;pointer-events:auto;transition:opacity 600ms ease}
+</style>
+<script>/* the opening plays once a visit and on a reload; not on the way back to the page, nor to a place further down it */
+(function(){var r=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],how=n?n.type:"navigate",seen=false;
+try{seen=sessionStorage.prgOpened==="1";sessionStorage.prgOpened="1"}catch(e){}
+if(!r.classList.contains("ink-pending")||location.hash||how==="back_forward"||(seen&&how!=="reload"))return;
+r.classList.add("intro-on");setTimeout(function(){r.classList.remove("intro-on")},Math.max(0,11500-performance.now()))})()</script>
 </head>
 <body class="p-home">
+<div class="cover-opener" aria-hidden="true"><p>0</p><img class="is-pale" src="assets/img/prg-logo.svg?v=20261222a" alt="" width="1000" height="706"><img class="is-ink" src="assets/img/prg-logo.svg?v=20261222a" alt="" width="1000" height="706"></div>
+<script>/* the cover drawing is fetched here, before any other script, so the count above PRG is how much of it has really come. cover-ink.js takes the drawing from prgCover and says when it is ready to print */
+(function(){var r=document.documentElement,l=document.querySelector('link[rel=preload][href*="/cover/"]');if(!l||!window.fetch||!window.ReadableStream)return;
+var C=window.prgCover={come:0,ready:false,full:null},SIZE=501768;/* only where the server doesn't give the size */
+C.blob=fetch(l.href).then(function(a){if(!a.ok||!a.body)throw new Error("status "+a.status);var all=+a.headers.get("content-length")||SIZE,rd=a.body.getReader(),p=[],got=0;return(function next(){return rd.read().then(function(x){if(x.done){C.come=1;return new Blob(p,{type:"image/webp"})}p.push(x.value);got+=x.value.length;C.come=Math.min(1,got/all);return next()})})()});C.blob.catch(function(){});
+if(!r.classList.contains("intro-on"))return;var o=document.querySelector(".cover-opener"),n=o&&o.querySelector("p"),s=0,t=performance.now();
+requestAnimationFrame(function f(now){if(!r.classList.contains("intro-on")||!n||!n.isConnected)return;/* a drawing the browser already has still counts up, over .7s; the last few points wait until it can print */
+s=Math.min(C.ready?1:C.come*.96,s+Math.max(0,now-t)/700);if(!(s>=0))s=0;t=now;n.textContent=Math.floor(s*100);o.style.setProperty("--gap",(88-77*s).toFixed(2)+"%");if(s>=1&&C.full)setTimeout(C.full,140);else requestAnimationFrame(f)})})()</script>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
@@ -139,7 +166,7 @@
 
   <section class="report" id="latest-section">
   <div class="wrap orig" data-reveal>
-<div class="feature" id="latest" aria-live="polite">
+<div class="feature" id="latest">
 <div class="feature-body">
 <span class="eyebrow"><span class="issue">No. 03</span><span>Latest report</span></span>
 <div class="meta"><span class="tag energy">Energy</span>  <span>November 23, 2026</span></div>
@@ -330,9 +357,9 @@
 <script src="assets/js/reports.js?v=20261222a"></script>
 <script src="assets/js/site.js?v=20261227d"></script>
 <script src="assets/js/logo-belt.js?v=20261227c"></script>
-<script src="assets/js/painted.js?v=20261227k"></script>
-<script src="assets/js/ink-plates.js?v=20261227d"></script>
+<script src="assets/js/painted.js?v=20261227n"></script>
+<script src="assets/js/ink-plates.js?v=20261227n"></script>
 <script src="assets/js/step-mosaic.js?v=20261227d"></script>
-<script src="assets/js/cover-ink.js?v=20261227d"></script>
+<script src="assets/js/cover-ink.js?v=20261227q"></script>
 </body>
 </html>

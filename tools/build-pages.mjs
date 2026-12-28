@@ -79,7 +79,7 @@ function callLine(r) {
 
 // The homepage's latest-report card, written into index.html so the real figures are there without JavaScript
 // (site.js draws the same card again when the page loads).
-const LATEST_OPEN = '<div class="feature" id="latest" aria-live="polite">';
+const LATEST_OPEN = '<div class="feature" id="latest">';
 function homepage(html) {
   const a = html.indexOf(LATEST_OPEN);
   if (a < 0) throw new Error(`index.html has no ${LATEST_OPEN}`);

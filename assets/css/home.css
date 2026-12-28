@@ -456,9 +456,7 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 .entry-hero .entry-ipa { margin: 0 0 5px; }
 .entry-hero .cue { opacity: .5; }
 .entry-hero .cue::after { content: ""; position: absolute; inset: -8px; }
-.sheet { box-shadow: 0 -1px 0 var(--hair); }
-/* on a phone the cover drawing runs to the foot of the screen, where that edge read as a stray line across it */
-@media (max-width: 899px) { .sheet { box-shadow: none; } }
+/* the paper sliding up over the cover has no edge line: the drawing's dots thin out into it (cover-ink.js) */
 /* the cover drawing (cover-ink.js): a pen drawing of a fish farm printed in dots under the definition. With it the
    definition moves up into the blank sky so the mountains can sit just below it; the drawing fills the rest of the screen. */
 .entry-hero.has-ink { place-items: start center; padding-top: calc(var(--nav-h) + clamp(20px, calc(var(--screen-s, 100svh) * .06), 64px)); }
@@ -477,10 +475,9 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 .entry-hero img.cover-ink { mix-blend-mode: multiply; }   /* the drawing's white paper takes the page's paper */
 .entry-hero.has-ink .entry, .entry-hero.has-ink .cue { position: relative; z-index: 1; }
 .entry-hero.has-ink .cue { position: absolute; }
-/* the definition is printed in by the drawing's front (cover-ink.js) instead of its own entrance: a paper veil over the
-   entry is opened dot by dot, and the words' own animations are switched off */
-.entry-hero .cover-veil { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; background: var(--paper); mix-blend-mode: lighten; }   /* lighten: its paper can never come out a shade off the page's (iPhone drew it a touch yellower), yet it still covers the dark words */
-/* index.html marks the page ink-pending in its head, before anything is painted; until cover-ink.js lays its veil (ink-entry) or gives up, the definition stays hidden, so its rules and words never show, vanish and print in again. Keep this guard: without it phones flash the entry on load. */
+/* the definition is printed in by the drawing's front (cover-ink.js) instead of its own entrance:
+   its words come up as the ink reaches them, and their own animations are switched off */
+/* index.html marks the page ink-pending in its head, before anything is painted; until cover-ink.js takes it over (ink-entry) or gives up, the definition stays hidden, so its rules and words never show, vanish and print in again. Keep this guard: without it phones flash the entry on load. */
 .ink-pending .entry-hero:not(.ink-entry) .entry { visibility: hidden; }
 .entry-hero.ink-entry .entry *, .entry-hero.ink-entry .entry *::before, .entry-hero.ink-entry .entry *::after { animation: none !important; }
 

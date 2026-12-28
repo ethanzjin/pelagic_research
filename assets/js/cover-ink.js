@@ -1,11 +1,11 @@
 /* Pelagic Research — the homepage cover drawing, printed in dots
    A pen drawing of a salmon farm on Øksfjorden sits under the dictionary entry. Its black pen lines stay solid; its grey
    shading is printed as a fine ordered dot screen, drawn live in WebGL so every dot lands on a whole screen pixel and stays
-   crisp. Big screens get finer dots than phones and tablets, which are held closer and look small anyway.
-   On load a ragged front climbs from the lower left like ink soaking through paper: inside it the drawing prints for a
-   moment in coarse black dots, behind it the fine drawing is left, pushing in slightly as it settles. The front carries
-   on up through the definition, which is printed in by the same wave. As the paper slides up over the cover the dots
-   sink away in columns, like silt settling.
+   crisp. Big screens get dots a little over a page px (DESK_DOT), so they show about as plainly as on a phone.
+   It comes in one wave from the middle: at the wave's edge there are dots twice the size, and each turns straight into the
+   finished drawing under it. In the opening, once a visit and on a reload, PRG first fills with ink as the drawing
+   downloads (index.html), then breaks into dots from its middle as the same wave passes through it.
+   As the paper slides up over the cover the dots sink away in columns, like silt settling.
    Reduced motion: the drawing and the definition simply stand. No WebGL: the plain drawing. No JS: the plain entry. */
 (() => {
   const hero = document.querySelector(".entry-hero");
@@ -20,13 +20,10 @@
   const OVERSCAN = 1.04;  // how much wider than the screen the drawing is at least, so the mountains never stop short
   const GAP = 22;        // px between the definition and the mountains
   const LIGHTEN = 0.3;   // how far the grey shading is lifted towards the paper
-  const PRINT_MS = 2600, PRINT_DELAY = 250;
-  const BAND = 0.2;      // how wide the coarse inked front is, as a share of the screen
-  const PAPER_RGB = [253, 252, 249];
+  const BAND = 0.42, PRINT_MS = 3400;   // the wave: how wide its front is, and how long it takes
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // a phone or tablet: 1.5 page px per dot; a laptop or monitor: 1 page px, so the dots look as fine there as on a phone
-  // a laptop or monitor: one page px per dot, printed at up to 2x. A phone or tablet: one screen pixel per dot at its full
-  // resolution (up to 3x), where the drawing is smaller, so it is just as fine against the drawing as on a computer
+  // a laptop or monitor is printed at up to 2x, its dots sized by dotSize below. A phone or tablet: one page px per dot,
+  // printed at its full resolution (up to 3x)
   const desk = () => Math.max(screen.width || 0, innerWidth) >= 1100;
   // browser zoom: on a computer the drawing always looks as it does at 90% zoom, the same size, place and dot size
   // whatever the zoom. Chrome and Edge give the zoom away as the window's width over the page's width. Where it can't
@@ -57,10 +54,13 @@
     hero.style.setProperty("--cover-s", st.s.toFixed(3));
     hero.classList.toggle("is-scaled", st.s > 1);
   }
-  // how many canvas pixels wide a dot is
+  // how many canvas pixels wide a dot is. A laptop or monitor's dots are a little over a page px, in half pixel steps,
+  // so the drawing shows its dots about as plainly there as on a phone without turning coarse on a big screen
+  const DESK_DOT = 1.15;
   function dotSize() {
-    if (!desk() || screen.width <= REF_W) return Math.max(1, Math.round(st.look));
-    return Math.max(1, Math.round(st.dpr / st.zoom * Math.sqrt(screen.width / REF_W)));
+    if (!desk()) return Math.max(1, Math.round(st.look));
+    const px = st.dpr / st.zoom * Math.max(1, Math.sqrt(screen.width / REF_W)) * DESK_DOT;
+    return Math.max(1, Math.round(px * 2) / 2);
   }
 
   hero.classList.add("has-ink");
@@ -74,20 +74,25 @@
   const img = new Image();
   img.decoding = "async";
   img.alt = "";
-  img.src = SRC;
+
+  // index.html has already begun fetching the drawing, counting it in for the opener
+  function load() {
+    const early = window.prgCover;
+    if (!early) { img.src = SRC; return; }
+    early.blob.then((b) => { img.src = URL.createObjectURL(b); }, () => { img.src = SRC; });   // the plain way, whose own error is dealt with below
+  }
 
   let dev = null;   // the canvas's size in screen pixels, where the browser reports it
-  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, k: 1, zoom: 1, s: 1, grow: 1, look: 1, sides: 1, over: [0, 0] };
+  const st = { rect: [0, 0, 1, 1], prog: reduce ? 1 : 0, out: 0, dpr: 1, k: 1, zoom: 1, s: 1, grow: 1, look: 1, from: [0.5, 0.46], sides: 1, over: [0, 0] };
 
   // where the drawing goes: its lowest peaks just under the definition, the barge still in view at the bottom
   function place() {
     // the exact size, fractions kept: rounded (clientWidth), the canvas came out a pixel short at zooms like 90% and
     // the browser stretched it to fit, smearing the dots
     const hb = hero.getBoundingClientRect(), W = hb.width, H = hb.height;
-    const lift = parseFloat((entry.style.translate || "0 0").split(" ")[1]) || 0;   // painted.js lifts the entry on scroll
     // the entry above is only a spacer; scaled to where it ends at 90% zoom, so zooming doesn't move the drawing
     // never up under the menu bar, which does grow when zoomed in
-    const below = Math.max((entry.offsetTop + entry.offsetHeight - lift + GAP * st.s) * st.grow * st.k, parseFloat(getComputedStyle(hero).paddingTop) || 0);
+    const below = Math.max((entry.offsetTop + entry.offsetHeight + GAP * st.s) * st.grow * st.k, parseFloat(getComputedStyle(hero).paddingTop) || 0);
     const narrow = W / H < 0.9;
     // a phone keeps the whole barge and its reflection; a wide screen lets the tail of the reflection run off the bottom
     const fitH = narrow ? (H - below - 56) / (LAST - RIDGE) : (H - below) / (LAST - REFLECT_CROP - RIDGE);
@@ -99,78 +104,38 @@
     return { x: W / 2 - cx * w, y: below - RIDGE * h, w, h, W, H, sides: w < W * 0.79 ? 1 : 0 };
   }
 
-  /* ---------- the definition's veil ----------
-     A paper-coloured veil over the entry is opened dot by dot by the same front that brings in the drawing, so the
-     words are printed by the same wave. It works on a coarse grid of dots, drawn small and scaled up without smoothing.
-     The JS below mirrors the shader's front (same noise and dot order). */
-  const veil = document.createElement("canvas");
-  veil.className = "cover-veil";
-  veil.setAttribute("aria-hidden", "true");
-  const veilCells = document.createElement("canvas");
-  const vctx = veil.getContext("2d"), cctx = veilCells.getContext("2d");
-  let veilOn = false;
-  const fract = (x) => x - Math.floor(x);
-  const b2 = (x, y) => { x = Math.floor(x); y = Math.floor(y); return fract(x * 0.5 + y * y * 0.75); };
-  const b8 = (x, y) => b2(x * 0.25, y * 0.25) * 0.0625 + b2(x * 0.5, y * 0.5) * 0.25 + b2(x, y);
-  const h2 = (x, y) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
-  function vnoise(x, y) {
-    const ix = Math.floor(x), iy = Math.floor(y);
-    let fx = x - ix, fy = y - iy;
-    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
-    const top = h2(ix, iy) + (h2(ix + 1, iy) - h2(ix, iy)) * fx;
-    const bottom = h2(ix, iy + 1) + (h2(ix + 1, iy + 1) - h2(ix, iy + 1)) * fx;
-    return top + (bottom - top) * fy;
-  }
-  function setVeil(on) {
+  /* ---------- the definition waits for the drawing ----------
+     Its words come up as the ink reaches them, or when the opening says so. */
+  let held = false;
+  function holdWords(on) {
     const root = document.documentElement;
     // only take over the definition while it is still hidden (index.html's 4s safety may already have shown it)
-    veilOn = on && !reduce && !!vctx && !!cctx && root.classList.contains("ink-pending");
-    if (!veilOn) root.classList.remove("ink-pending");
-    hero.classList.toggle("ink-entry", veilOn);
-    if (veilOn) { hero.append(veil); placeVeil(); } else veil.remove();
+    held = on && !reduce && root.classList.contains("ink-pending");
+    if (!held) root.classList.remove("ink-pending");
+    hero.classList.toggle("ink-entry", held);
+    entry.style.filter = held ? "opacity(0)" : "";
   }
-  // the veil spans the whole width over the definition's rows: the rules beside "Letter to readers" and the italic
-  // link run past the definition's own box, and a veil cut to that box left them showing as a stray outline
-  function placeVeil() {
-    veil.style.top = (entry.offsetTop - 8) + "px";
-    veil.style.height = (entry.offsetHeight + 16) + "px";
-  }
-  function drawVeil() {
-    if (!veilOn) return;
-    // printed: the veil is done with for good (the class stays, so the words' own entrance never replays)
-    if (st.prog >= 1) { veilOn = false; veil.remove(); return; }
-    veil.style.background = "transparent";
-    placeVeil();
-    const d = st.dpr, r = veil.getBoundingClientRect(), hr = hero.getBoundingClientRect();
-    const bc = Math.max(2, Math.round(2.5 * d));
-    const W = Math.round(r.width * d), H = Math.round(r.height * d);
-    if (!W || !H) return;
-    if (veil.width !== W || veil.height !== H) { veil.width = W; veil.height = H; }
-    const cw = Math.ceil(W / bc), ch = Math.ceil(H / bc);
-    if (veilCells.width !== cw || veilCells.height !== ch) { veilCells.width = cw; veilCells.height = ch; }
-    const cells = cctx.createImageData(cw, ch), px = cells.data;
-    const gx0 = Math.floor((r.left - hr.left) * d / bc), gy0 = Math.floor((r.top - hr.top) * d / bc);
-    const RW = canvas.width || 1, RH = canvas.height || 1, k = st.prog, n = 0.045 * bc / 2.5;
-    for (let j = 0; j < ch; j++) {
-      for (let i = 0; i < cw; i++) {
-        const gx = gx0 + i, gy = gy0 + j;
-        const sx = (gx + 0.5) * bc / RW, sy = (gy + 0.5) * bc / RH;
-        const f = (1 - sy) * 0.7 + sx * 0.3 + (vnoise(gx * n, gy * n) - 0.5) * 0.35;
-        const m = Math.min(1, Math.max(0, (k * (1 + 2 * BAND) - BAND - f) / BAND * 0.5 + 0.5));
-        if (b8(gx, gy) < m) continue;   // the front has passed this dot: the words show through
-        const o = (j * cw + i) * 4;
-        px[o] = PAPER_RGB[0]; px[o + 1] = PAPER_RGB[1]; px[o + 2] = PAPER_RGB[2]; px[o + 3] = 255;
-      }
-    }
-    cctx.putImageData(cells, 0, 0);
-    vctx.imageSmoothingEnabled = false;
-    vctx.clearRect(0, 0, W, H);
-    vctx.drawImage(veilCells, 0, 0, cw * bc, ch * bc);
+  const smooth = (x) => x * x * (3 - 2 * x);
+  function fadeWords() {
+    if (!held) return;
+    if (st.prog >= 1) { held = false; entry.style.filter = ""; return; }   // printed (the class stays, so the words' own entrance never replays)
+    // how far the front has got at the middle of the words: the shader's front(), without its noise
+    const r = entry.getBoundingClientRect(), h = hero.getBoundingClientRect(), sy = (r.top + r.height / 2 - h.top) / Math.max(1, h.height);
+    const [x, y] = st.from, wide = canvas.width / Math.max(1, canvas.height);
+    const f = Math.hypot((0.5 - x) * wide, sy - y) / Math.hypot(Math.max(x, 1 - x) * wide, Math.max(y, 1 - y));
+    const m = st.prog <= 0 ? 0 : Math.min(1, Math.max(0, (st.prog * (1 + 2 * BAND) - BAND - f) / BAND * 0.5 + 0.5));
+    entry.style.filter = `opacity(${smooth(Math.min(1, Math.max(0, (m - 0.15) / 0.7))).toFixed(3)})`;
   }
 
   /* ---------- no WebGL: the plain drawing, placed the same way ---------- */
+  const closeOpener = () => { document.documentElement.classList.remove("intro-on"); const o = document.querySelector(".cover-opener"); if (o) o.remove(); };
+  let dead = false;   // the plain drawing has taken over: nothing below may draw any more
+  const eyes = [];
   function plain() {
-    setVeil(false);
+    if (dead) return;
+    dead = true; eyes.forEach((o) => o.disconnect());
+    closeOpener();
+    holdWords(false);
     canvas.remove();
     img.className = "cover-ink cover-ink-plain";
     img.setAttribute("aria-hidden", "true");
@@ -178,24 +143,28 @@
     const fit = () => {
       scaleCover();
       const r = place();
-      Object.assign(img.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+      const w = r.sides ? r.w : Math.max(r.w, r.W), x = w > r.w ? 0 : r.x;   // to both edges of the screen, as the printed one
+      Object.assign(img.style, { left: x + "px", top: r.y + "px", width: w + "px", height: r.h + "px", maxWidth: "none" });
     };
     new ResizeObserver(fit).observe(hero);
     fit();
   }
-  if (!gl) { plain(); return; }
+  if (!gl) { load(); plain(); return; }
 
   const VS = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
   const FS = `#version 300 es
+#define DESK ${desk() ? 1 : 0}
 precision highp float;
 uniform sampler2D tex;
 uniform vec2 res;      // canvas size, device px
 uniform vec4 rect;     // the drawing: x, y (from the top), width, height, device px
-uniform float cell;    // dot size, whole device px
+uniform float cell;    // dot size, device px, in halves
 uniform float lighten;
 uniform float prog;    // printing in, 0 to 1
+uniform vec2 from;     // where the wave starts, as shares of the screen
 uniform float outp;    // sinking away, 0 to 1
+uniform float edge;    // where the paper sliding up over the drawing starts, device px from the top
 uniform float dpr;
 uniform vec2 over;     // how far past the drawing's left and right edges the screen's edges lie, in drawing widths
 uniform float sides;   // 1: the drawing is narrower than the screen and thins out at its sides; 0: it runs past both edges
@@ -203,6 +172,7 @@ out vec4 o;
 const vec3 PAPER = vec3(253., 252., 249.) / 255.;
 const vec3 INK = vec3(22., 24., 29.) / 255.;
 const float BAND = ${BAND.toFixed(3)};
+const float SOFT = 150.;   // how far above the sliding paper the dots start to thin out, page px
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(.5, a.y * .75))); }
 float bayer8(vec2 a) { return bayer2(.25 * a) * .0625 + bayer2(.5 * a) * .25 + bayer2(a); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -214,7 +184,16 @@ bool inside(vec2 uv) { return uv.x >= 0. && uv.y >= EDGE_Y && uv.x <= 1. && uv.y
 // the drawing is always read, and only then kept or dropped: a read taken on one side of the edge only leaves Apple
 // GPUs (iPhone, iPad) guessing how blurred a copy to use along the edge row, and they printed a row of grey dots there,
 // a dashed line across the screen just under the menu bar on a phone
-float at(vec2 uv, float bias) { float v = texture(tex, uv, bias).r; return inside(uv) ? v : 1.; }
+// a computer works out how blurred a copy to use from the drawing's size, as its reads sit in a loop (dots, below), where
+// each graphics card would guess in its own way
+float at(vec2 uv, float bias) {
+#if DESK
+  float v = textureLod(tex, uv, log2(float(textureSize(tex, 0).x) / rect.z) + bias).r;
+#else
+  float v = texture(tex, uv, bias).r;
+#endif
+  return inside(uv) ? v : 1.;
+}
 // when the drawing is a little narrower than the screen, its outer parts are widened to reach both edges: the middle
 // stays exactly as drawn, and the stretch grows smoothly towards each edge (1.25 times on average), so slopes just
 // run a little wider and nothing is ever repeated. over: how far past the drawing each screen edge lies, in its widths
@@ -227,50 +206,65 @@ vec2 across(vec2 uv) {
 }
 float lum(vec2 px, float bias) { return at(across((px - rect.xy) / rect.zw), bias); }
 // the drawing at a point, read from px + off: a pen line darker than its surroundings stays solid, the rest is dots
+float big = 1.;   // how many times larger its dots are here
 float ink(vec2 px, vec2 off) {
+  float cell = cell * big;
   vec2 sp = px + off, uv = across((sp - rect.xy) / rect.zw);
-  float edge = mix(1., smoothstep(0., .06, uv.x) * smoothstep(1., .94, uv.x), sides);   // much narrower than the screen: thins out at its sides
+  float edge = mix(1., smoothstep(0., .06, uv.x) * (1. - smoothstep(.94, 1., uv.x)), sides);   // much narrower than the screen: thins out at its sides
   float fine = lum(sp, 0.);
   float around = at(uv, 4.);
   float solid = (1. - smoothstep(.22, .38, fine)) * smoothstep(.1, .25, around - fine) * edge;
   vec2 c = floor(px / cell);
-  float t = lum((c + .5) * cell + off, 0.);
+  float t = lum((c + .5) * cell + off, log2(big));
   t = mix(t, 1., lighten * (.35 + .65 * smoothstep(0., .6, t)));
   t = mix(1., t, edge);
+  solid *= step(big, 1.);   // the pen lines come with the finished drawing
   return max(solid, step(t, bayer8(c) * .98 + .01));
+}
+// the drawing at a screen px. On a computer a dot that ends on a half px is averaged from the four quarters under it. main calls this
+// in one place only: every call is compiled in full, and more of them made the page stall as it opened
+float dots(vec2 px, vec2 off) {
+#if DESK
+  int n = fract(cell) < .01 ? 1 : 4;
+  float a = 0.;
+  for (int i = 0; i < 4; i++) {
+    if (i >= n) break;
+    a += ink(px + (n == 1 ? vec2(0.) : vec2(i & 1, i >> 1) * .5 - .25), off);
+  }
+  return a / float(n);
+#else
+  return ink(px, off);   // a phone or tablet: always whole px
+#endif
+}
+float front(vec2 px) {
+  if (prog <= 0.) return 0.;   // nothing yet: bare paper, no stray dots
+  vec2 s = px / res, a = vec2(res.x / res.y, 1.);
+  float f = length((s - from) * a) / length(max(from, 1. - from) * a) + (vnoise(px * .018) - .5) * .11;
+  return clamp((prog * (1. + 2. * BAND) - BAND - f) / BAND * .5 + .5, 0., 1.);
 }
 void main() {
   vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
-  vec2 s = px / res;
+  vec2 s = px / res, at0 = px;
+  // the wave: every block of dots has its own moment in it, first as one big dot, then as the finished drawing, so
+  // there is one edge and no second ring behind it
+  vec2 b = floor(px / (cell * 2.));
+  float m = clamp((front((b + .5) * cell * 2.) - .22) / .46, 0., 1.), a = hash(b + .5) * .62 + .001;
+  float here = step(a, m);
+  big = m < a + .3 ? 2. : 1.;
   if (outp > 0.) {
     // sinking: columns of dots slide down at slightly different speeds, the bottom first, thinning out as they fall
     float col = floor(px.x / (3. * max(cell, floor(dpr + .5))));   // three page px wide, however fine the dots
     float speed = .75 + hash(vec2(col, 7.)) * .5;
-    float k = clamp(outp * 1.45 - hash(vec2(col, 3.)) * .25 - (1. - s.y) * .2, 0., 1.);
-    vec2 drop = floor(vec2(0., 75. * dpr * speed * k * k) / cell + .5) * cell;   // whole dots, so they stay crisp
-    vec2 q = px - drop;
-    float order = bayer8(floor(q / cell) + 3.);
-    float inked = ink(q, vec2(0.)) * step(min(1., k * 1.3) * 1.02, order);
-    o = vec4(mix(PAPER, INK, inked), 1.);
-    return;
+    float k = clamp(outp * 1.22 - hash(vec2(col, 3.)) * .25 - (1. - s.y) * .2, 0., 1.);
+    float fall = k;
+    // the dots just above the paper thin out into it, so it never cuts the drawing off along a line
+    float reach = min(outp * 6., 1.) * SOFT * dpr;
+    k = max(k, .8 * (1. - smoothstep(0., reach + 1., edge - px.y - hash(vec2(col, 5.)) * reach * .3)));
+    vec2 drop = floor(vec2(0., 75. * dpr * speed * fall * fall) / cell + .5) * cell;   // whole dots, so they stay crisp
+    at0 = px - drop;
+    if (min(1., k * 1.3) * 1.02 > bayer8(floor(at0 / cell) + 3.)) { o = vec4(PAPER, 1.); return; }   // gone
   }
-  // printing in: a ragged front climbs from the lower left; ahead of it bare paper, inside it the drawing in coarse
-  // black dots, behind it the fine drawing, pushing in slightly as it settles
-  float zoom = 1. + .045 * (1. - prog);
-  vec2 C = rect.xy + rect.zw * vec2(.5, .6);
-  vec2 off = (C - px) * (1. - 1. / zoom);
-  float fine = ink(px, off);
-  float bc = max(2., floor(2.5 * dpr + .5));
-  vec2 g = floor(px / bc);
-  float f = (1. - s.y) * .7 + s.x * .3 + (vnoise(g * .045 * bc / 2.5) - .5) * .35;
-  float m = clamp((prog * (1. + 2. * BAND) - BAND - f) / BAND * .5 + .5, 0., 1.);
-  float inked = bayer8(g) < m ? fine : 0.;
-  float tb = lum((g + .5) * bc + off, 1.);
-  // darker than the fine print, but bare paper stays bare
-  float coarse = step(tb * .93 + .05, bayer8(g + vec2(3., 5.))) * (1. - smoothstep(.86, .93, tb));
-  float w = 1. - abs(m * 2. - 1.);
-  if (bayer8(g + vec2(6., 1.)) < w * 1.15) inked = coarse;
-  o = vec4(mix(PAPER, INK, inked), 1.);
+  o = vec4(mix(PAPER, INK, dots(at0, vec2(0.)) * here), 1.);
 }`;
   function shader(type, src) {
     const s = gl.createShader(type);
@@ -290,31 +284,34 @@ void main() {
     const loc = gl.getAttribLocation(pr, "p");
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    ["res", "rect", "cell", "lighten", "prog", "outp", "dpr", "sides", "over"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    ["res", "rect", "cell", "lighten", "prog", "outp", "from", "edge", "dpr", "sides", "over"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
   } catch (err) {
     console.error("cover drawing: WebGL setup failed, showing the plain drawing", err);
-    plain();
+    load(); plain();
     return;
   }
 
-  // the definition waits under its veil until the drawing can print it in
+  // the definition waits until the drawing can print it in
   let printing = false;
-  setVeil(true);
-  // index.html stops hiding the definition after 4s; if the drawing still hasn't come by then, the veil goes too, so a
+  holdWords(true);
+  // index.html stops hiding the definition after 4s; if the drawing still hasn't come by then, it shows anyway, so a
   // slow or stalled drawing never leaves the first screen blank. The drawing prints in behind the words when it arrives
-  if (veilOn) {
+  if (held) {
     const root = document.documentElement;
     const late = new MutationObserver(() => {
       if (root.classList.contains("ink-pending")) return;
       late.disconnect();
-      if (veilOn && !printing) setVeil(false);
+      if (held && !printing) holdWords(false);
     });
     late.observe(root, { attributes: true, attributeFilter: ["class"] });
   }
 
   let ready = false, queued = false;
+  const sheet = document.querySelector(".sheet");
+  const restY = () => (sheet ? sheet.offsetTop : hero.offsetHeight);
   function draw() {
     queued = false;
+    if (dead) return;
     // until the drawing has loaded the canvas shows plain paper: an opaque WebGL canvas is black until drawn into
     if (!ready) { gl.clearColor(253 / 255, 252 / 255, 249 / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -324,15 +321,18 @@ void main() {
     gl.uniform1f(U.lighten, LIGHTEN);
     gl.uniform1f(U.prog, st.prog);
     gl.uniform1f(U.outp, st.out);
+    gl.uniform2f(U.from, ...st.from);
+    gl.uniform1f(U.edge, canvas.height * (1 - scrollY / Math.max(1, hero.offsetHeight)));
     gl.uniform1f(U.dpr, st.look);
     gl.uniform1f(U.sides, st.sides);
     gl.uniform2f(U.over, ...st.over);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    drawVeil();
+    fadeWords();
   }
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
 
   function layout() {
+    if (dead) return;
     scaleCover();
     // zoomed in, a computer screen's pixel ratio climbs past 2 although its pixels are no finer: keep them all
     st.dpr = Math.min(devicePixelRatio || 1, desk() ? 2 * Math.max(1, REF_ZOOM / st.k) : 3);
@@ -346,29 +346,104 @@ void main() {
     st.sides = r.sides;
     // widen only as far as needed (the drawing is never under .8 of the screen, so at most .125 per side)
     st.over = r.sides ? [0, 0] : [Math.min(.14, Math.max(0, r.x / r.w)), Math.min(.14, Math.max(0, (r.W - r.x - r.w) / r.w))];
+    if (!reduce) st.out = Math.min(1, Math.max(0, scrollY / Math.max(1, restY())));   // a window made taller while scrolled
     draw();
   }
 
   // as the paper slides up over the cover, the dots sink away over the whole of its slide
-  const sheet = document.querySelector(".sheet");
-  const restY = () => (sheet ? sheet.offsetTop : hero.offsetHeight);
-  function onScroll() {
-    const out = reduce ? 0 : Math.min(1, Math.max(0, scrollY / restY()));
-    if (out !== st.out) { st.out = out; redraw(); }
+  function onScroll(now) {
+    if (dead) return;
+    const out = reduce ? 0 : Math.min(1, Math.max(0, scrollY / Math.max(1, restY())));
+    if (out === st.out) return;
+    st.out = out;
+    if (now === true) draw(); else redraw();
   }
 
+  let hurry = false;   // the reader skipped the opening: straight to the finished drawing
   function printIn() {
+    if (dead) return;
     printing = true;
     if (reduce) { st.prog = 1; draw(); return; }
-    const t0 = performance.now() + PRINT_DELAY;
-    const ease = (x) => (1 - Math.cos(Math.PI * x)) / 2;   // a gentle sine in and out: it never rushes
+    const t0 = performance.now();
     const step = (now) => {
-      const k = Math.min(1, Math.max(0, (now - t0) / PRINT_MS));
-      st.prog = ease(k); draw();
+      const k = hurry ? 1 : Math.min(1, Math.max(0, (now - t0) / PRINT_MS));
+      st.prog = 1 - Math.pow(1 - k, 1.8); draw();
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }
+  /* ---------- the opening: PRG breaks into dots from its middle, and the drawing spreads out through it ---------- */
+  const intro = (() => {
+    const root = document.documentElement, box = document.querySelector(".cover-opener"), logo = box && box.querySelector(".is-ink");
+    const me = { ready: false, next() { if (!printing) printIn(); } };
+    if (!root.classList.contains("intro-on") || !logo || reduce) { closeOpener(); return me; }
+    let gone = false;   // the opening has begun, or never will
+    const print = () => { if (me.ready && !printing) printIn(); };
+    // an 8 by 8 ordered pattern, 0 to 1: the shader's bayer8()
+    const fract = (x) => x - Math.floor(x), b2 = (x, y) => { x = Math.floor(x); y = Math.floor(y); return fract(x / 2 + y * y * 0.75); };
+    const b8 = (x, y) => b2(x * 0.25, y * 0.25) * 0.0625 + b2(x * 0.5, y * 0.5) * 0.25 + b2(x, y);
+    // PRG as dots, on a canvas in its place: k is how far the wave is through it, 0 to 1
+    function dots() {
+      const r = logo.getBoundingClientRect(), d = devicePixelRatio || 1, c = document.createElement("canvas"), x = c.getContext("2d");
+      c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+      Object.assign(c.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: c.width / d + "px", height: c.height / d + "px" });
+      const read = (b) => {
+        const w = Math.ceil(c.width / b), h = Math.ceil(c.height / b), t = document.createElement("canvas"); t.width = w; t.height = h;
+        const y = t.getContext("2d", { willReadFrequently: true }); y.drawImage(logo, 0, 0, w, h);
+        return { b, w, h, a: y.getImageData(0, 0, w, h).data };
+      };
+      const small = Math.max(2, Math.round(d * 1.5)), sizes = [read(small), read(small * 2)];
+      x.fillStyle = "#16181d"; box.append(c);
+      return (size, k) => {
+        const { b, w, h, a } = sizes[size]; x.clearRect(0, 0, c.width, c.height);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+          const gone = k * 1.8 - Math.hypot((i / w - .5) * 1.4, j / h - .5) * .93;
+          if (a[(j * w + i) * 4 + 3] / 255 > .25 + b8(i, j) * .5 && b8(i + 1, j + 2) >= gone) x.fillRect(i * b, j * b, b, b);
+        }
+      };
+    }
+    function go() {
+      if (gone) return; gone = true;
+      if (dead || !me.ready) return closeOpener();   // too slow: the page as it is, and the drawing prints in when it comes
+      box.classList.add("is-full");
+      const r = logo.getBoundingClientRect(), START = 420, t0 = performance.now();
+      const prg = logo.naturalWidth && r.width ? dots() : () => {};   // the logo didn't load: the drawing comes without it
+      st.from = [0.5, (r.top + r.height / 2) / innerHeight || 0.46];
+      logo.style.visibility = "hidden";
+      const tick = (now) => {
+        if (dead || !box.isConnected) return;   // closed early: whoever closed it saw to the drawing
+        const t = Math.max(0, now - t0);
+        if (t < 950) prg(t < 520 ? 0 : 1, Math.min(1, Math.max(0, (t - START) / 480)));
+        if (t > START) print();
+        if (t > 1500) root.classList.add("intro-nav");
+        if (t < START + PRINT_MS) requestAnimationFrame(tick); else closeOpener();
+      };
+      tick(t0);
+    }
+    // whatever goes wrong in the opening, the page itself still comes
+    const start = () => { try { go(); } catch (e) { console.error("cover opening:", e); closeOpener(); print(); } };
+    if (window.prgCover) prgCover.full = start;   // the count has reached 100
+    me.next = () => {
+      if (gone) return print();   // too late for the opening: it just prints
+      if (window.prgCover) prgCover.ready = true; else start();
+    };
+    setTimeout(start, Math.max(1500, 6500 - performance.now()));   // a slow drawing never holds the page back
+    const away = () => {
+      if (!root.classList.contains("intro-on")) return removeEventListener("scroll", away);
+      if (scrollY < 4) return;
+      gone = true; closeOpener(); print();
+    };
+    addEventListener("scroll", away, { passive: true });
+    // a key or a press ends the opening: the page is simply there
+    const skip = () => {
+      if (!me.ready || dead) return;   // still loading: nothing to skip to yet, so keep listening
+      ["keydown", "pointerdown"].forEach((e) => removeEventListener(e, skip));
+      if (!root.classList.contains("intro-on")) return;
+      gone = hurry = true; closeOpener(); print();
+    };
+    ["keydown", "pointerdown"].forEach((e) => addEventListener(e, skip, { passive: true }));
+    return me;
+  })();
   // print once the definition's typeface is in (index.html adds .is-typeset when it is, after 1.5s at most)
   function whenTypeset(fn) {
     if (hero.classList.contains("is-typeset")) return fn();
@@ -377,8 +452,11 @@ void main() {
   }
 
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); plain(); });
-  img.onerror = () => { setVeil(false); console.error("cover drawing: could not load " + SRC); };
+  img.onerror = () => { closeOpener(); holdWords(false); console.error("cover drawing: could not load " + SRC); };
   img.onload = () => {
+    if (img.src.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(img.src), 0);
+    if (dead) return;
+    if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < img.naturalWidth) return plain();   // an old graphics chip can't hold the drawing
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -389,15 +467,18 @@ void main() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     ready = true;
     layout(); onScroll();
-    whenTypeset(printIn);
+    whenTypeset(() => { intro.ready = true; intro.next(); });
   };
-  new ResizeObserver(layout).observe(hero);
+  load();
+  const eye = new ResizeObserver(layout); eye.observe(hero); eyes.push(eye);
   try {
-    new ResizeObserver((es) => {
+    const eye2 = new ResizeObserver((es) => {
       const b = es[0].devicePixelContentBoxSize && es[0].devicePixelContentBoxSize[0];
       if (b && (!dev || dev[0] !== b.inlineSize || dev[1] !== b.blockSize)) { dev = [b.inlineSize, b.blockSize]; layout(); }
-    }).observe(canvas, { box: "device-pixel-content-box" });
+    });
+    eye2.observe(canvas, { box: "device-pixel-content-box" }); eyes.push(eye2);
   } catch (e) { dev = null; }   // older browsers: sized from the page size as before
   addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("coverscroll", () => onScroll(true));   // a glide (painted.js): drawn in the same frame as the page moves
 
 })();

@@ -17,7 +17,10 @@
   // for FINE_PX across
   const FINE_PX = 1600, SUPER = 3;
   const PIXEL_PX = 360;         // on a laptop or monitor, pictures at least this wide get MID_DOTS dots per page px
-  const MID_DOTS = 2;           // twice as fine as the cover's dots: clean, but the dots still show
+  const MID_DOTS = 2;           // twice as fine as a page px: clean, but the dots still show
+  // on a laptop or monitor the large pictures that stand by themselves show their dots as a phone does: about DESK_DOT
+  // page px each, crisp. Sector pictures, step drawings and other small ones keep the finer print: coarse dots spoil them
+  const DESK_DOT = 1, LARGE = ".wwd-art, .try-art, .contact-art, .banner-art";
   const PHONE = matchMedia("(max-width: 899px)");
   let MAX_SIDE = 8192;          // the largest bitmap printed (or the GPU's limit, if lower); anything bigger is scaled
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -158,15 +161,18 @@ void main() {
     // dots per page px: up to SUPER for a picture narrower than FINE_PX page px, one on a large one
     const k = Math.min(SUPER, Math.max(1, FINE_PX / Math.max(cw, 1)));
     // fine dots per device px (averaged by the shader), and the dot's size in fine dots. On a laptop or monitor a
-    // picture PIXEL_PX wide or more gets MID_DOTS dots per page px: half the size of the cover's one-page-px dots, so
-    // the dots still show but the cover stays the coarsest picture on the site; a smaller one (a thumbnail) keeps
-    // finer dots, or it turns to blocks. A phone or tablet prints every picture in those same dots, so it looks as
-    // it does on a computer
-    // a phone prints its pictures in the same dots as a computer, except the small report pictures (the homepage's
-    // Earlier reports, the Research cards), which keep the phone's full-resolution fine dots so they stay sharp
+    // picture PIXEL_PX wide or more gets MID_DOTS dots per page px; a smaller one (a thumbnail) keeps finer dots, or it
+    // turns to blocks. A phone prints its pictures in the same dots, except the small report pictures (the homepage's
+    // Earlier reports, the Research cards), which keep the full-resolution fine dots so they stay sharp
     const mid = desk() ? cw >= PIXEL_PX : !img.closest(".ledger-plate, .card-media");
-    const ss = mid ? Math.max(1, Math.round(MID_DOTS / d)) : Math.min(3, Math.max(1, Math.round(k / d)));
-    const cell = mid ? Math.max(1, Math.round(d * ss / MID_DOTS)) : desk() ? Math.max(1, Math.round(d / ss)) : 1;
+    let ss = mid ? Math.max(1, Math.round(MID_DOTS / d)) : Math.min(3, Math.max(1, Math.round(k / d)));
+    let cell = mid ? Math.max(1, Math.round(d * ss / MID_DOTS)) : desk() ? Math.max(1, Math.round(d / ss)) : 1;
+    if (desk() && cw >= PIXEL_PX && img.closest(LARGE)) {
+      // the dot in half screen px, never under one: a whole number prints crisp, a half is averaged
+      const half = Math.max(2, Math.round(d * DESK_DOT * 2 - .1));
+      ss = half % 2 ? 2 : 1;
+      cell = half % 2 ? half : half / 2;
+    }
     const ox = (W - cw) * px, oy = (H - ch) * py;
     let bw = Math.round(cw * d), bh = Math.round(ch * d), crop = [0, 0, 1, 1], shown = cw;
     // a picture that fills its box is printed as the part that shows, in whole screen pixels, and set in the box one to
@@ -212,7 +218,7 @@ void main() {
         plate.img.removeAttribute("sizes");
         plate.img.srcset = `${plate.url} ${f.bw / f.shown}x`;
         plate.img.src = plate.url;
-        if (f.exact) oneToOne(plate.img);
+        if (f.exact) oneToOne(plate.img); else loose(plate.img);
         const settle = () => { plate.swapping = false; if (old) URL.revokeObjectURL(old); done(); };
         plate.img.decode ? plate.img.decode().then(settle, settle) : settle();
       }, "image/png");

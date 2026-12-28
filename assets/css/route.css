@@ -204,7 +204,7 @@
 
 /* ---------- pacing: each step is a resting point. The page gently settles on a step when a scroll ends near it, so a
    quick flick lands on the next step rather than flying past all of them; keep scrolling and it lets you through ---------- */
-:root:has(.route-steps.is-live) { scroll-snap-type: y proximity; }
+:root:not(.glides):has(.route-steps.is-live) { scroll-snap-type: y proximity; }
 .route-snap { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; }
 .route-steps:not(.is-live) .route-snap { display: none; }
 

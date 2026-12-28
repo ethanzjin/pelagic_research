@@ -59,6 +59,58 @@
     }
   }
 
+  /* ---------- the feel of the scroll: with a mouse wheel or trackpad the page follows the hand and coasts to a stop,
+     instead of jumping a step per notch. It only ever goes as far as the reader scrolled. Touch, the keyboard, the
+     scrollbar and the browser's own jumps stay as they are, and with reduced motion so does the wheel. ---------- */
+  const glider = (() => {
+    const PACE = 10.8;            // how fast the page closes on where the wheel has sent it, per second
+    const root = document.documentElement;
+    let to = 0, at = 0, raf = 0, last = 0, flight = null;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; flight = null; };
+    const put = (y) => {
+      try { scrollTo({ top: y, behavior: "instant" }); } catch (e) { scrollTo(0, y); }   // older Safari doesn't know "instant"
+      dispatchEvent(new Event("coverscroll"));   // the homepage cover moves in the same frame as the page
+    };
+    const most = () => root.scrollHeight - innerHeight;
+    const step = (now) => {
+      if (Math.abs(scrollY - at) > 2) return stop();   // something else moved the page: it has the reins
+      const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now;
+      to = Math.min(most(), Math.max(0, to));   // the page may have become shorter on the way
+      if (flight) {
+        const t = Math.min(1, Math.max(0, now - flight.t0) / flight.ms);
+        at = flight.from + (to - flight.from) * (1 - Math.pow(1 - t, 4)) ;
+        if (t >= 1) flight = null;
+      } else at += (to - at) * (1 - Math.exp(-PACE * dt));
+      const there = !flight && Math.abs(to - at) < .4;
+      if (there) at = to;
+      put(at); at = there ? at : Math.abs(scrollY - at) > 1 ? scrollY : at;
+      raf = there ? 0 : requestAnimationFrame(step);
+    };
+    const start = () => { if (!raf) { at = scrollY; last = performance.now(); raf = requestAnimationFrame(step); } };
+    // a box that scrolls by itself (a menu, the photo album) keeps the wheel until it reaches its end
+    const inBox = (el, dy) => {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        if (el.scrollHeight <= el.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+        if (getComputedStyle(el).overscrollBehaviorY !== "auto" || (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return true;
+      }
+      return false;
+    };
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("glides");
+      addEventListener("wheel", (e) => {
+        if (e.defaultPrevented || !e.cancelable || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (getComputedStyle(root).overflowY === "hidden" || getComputedStyle(document.body).overflowY === "hidden" || inBox(e.target, e.deltaY)) return;
+        e.preventDefault();
+        const dy = e.deltaY * (e.deltaMode === 1 ? 100 / 3 : e.deltaMode === 2 ? innerHeight : 1);
+        if (flight || !raf) { flight = null; to = scrollY; }
+        to = Math.min(most(), Math.max(0, to + dy));
+        start();
+      }, { passive: false });
+      ["touchstart", "keydown", "mousedown"].forEach((type) => addEventListener(type, stop, { passive: true }));
+    }
+    return { to(y) { stop(); to = Math.min(most(), Math.max(0, y)); flight = { from: scrollY, t0: performance.now(), ms: 1100 }; start(); } };
+  })();
+
   /* ---------- the homepage always reloads at the top: a reload is a fresh look at the definition, not a return to the
      spot where the last visit's glide stopped. Back and forward still return the reader to where they were. ---------- */
   const entryHero = document.querySelector(".entry-hero");
@@ -68,59 +120,29 @@
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; });
   }
 
-  /* ---------- the homepage definition stays pinned while the paper slides up over it (the sticky part is in
-     home.css), dimming and lifting a little as it goes. When the scroll stops partway it glides on to the next resting
-     point in the direction the reader was going: the definition above, the first section below, so the page is never
-     left half covered. Done here rather than with CSS scroll-snap, because a snap point at the top pulled a notched
-     mouse wheel back after every notch, so the reader could never leave the top. The glide is an unhurried ease that
-     takes longer the further it has to go, and lets go the moment the reader takes over.
+  /* ---------- the homepage cover stays pinned while the paper slides up over it (the sticky part is in home.css), its
+     words dimming and lifting a little as it goes. The reader's scroll alone drives it: it stops wherever they stop.
      With reduced motion it is an ordinary page that scrolls. ---------- */
   if (entryHero && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const entry = entryHero.querySelector(".entry");
     const sheet = document.querySelector(".sheet");
     const cue = entryHero.querySelector(".cue");
-    const SETTLE_AFTER = 160;               // ms of stillness before a scroll stopped partway glides on
-    const GLIDE_MIN = 650, GLIDE_MAX = 1000; // ms, for the shortest and the longest glides
-    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const restY = () => (sheet ? sheet.offsetTop : entryHero.offsetHeight);
     let ticking = false;
     const draw = () => {
       ticking = false;
-      const p = Math.min(1, Math.max(0, scrollY / restY()));
+      const p = Math.min(1, Math.max(0, scrollY / Math.max(1, restY())));
       entry.style.opacity = p ? String(1 - p * 0.75) : "";
       entry.style.translate = p ? `0 ${(-p * 56).toFixed(1)}px` : "";
       entryHero.style.visibility = p >= 1 ? "hidden" : "";   // fully covered: nothing to show through
     };
-    let lastY = scrollY, heading = 1, settleTimer = 0, glide = 0;
-    const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
-    const glideTo = (to) => {
-      stopGlide();
-      const from = scrollY, dist = to - from;
-      const ms = GLIDE_MIN + (GLIDE_MAX - GLIDE_MIN) * Math.min(1, Math.abs(dist) / restY());
-      const t0 = performance.now();
-      const step = (now) => {
-        const t = Math.min(1, (now - t0) / ms);
-        scrollTo({ top: Math.round(from + dist * easeInOut(t)), behavior: "instant" });
-        glide = t < 1 ? requestAnimationFrame(step) : 0;
-      };
-      glide = requestAnimationFrame(step);
-    };
-    ["wheel", "touchstart", "keydown", "mousedown"].forEach((type) => addEventListener(type, stopGlide, { passive: true }));
-    const settle = () => {
-      if (glide) return;
-      const rest = restY(), y = scrollY;
-      if (y <= 2 || y >= rest - 2) return;
-      glideTo(heading < 0 ? 0 : rest);
-    };
-    addEventListener("scroll", () => {
-      const y = scrollY;
-      if (y !== lastY) heading = Math.sign(y - lastY);
-      lastY = y;
-      if (!ticking) { ticking = true; requestAnimationFrame(draw); }
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(settle, SETTLE_AFTER);
-    }, { passive: true });
-    if (cue) cue.addEventListener("click", (e) => { e.preventDefault(); glideTo(restY()); });
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener("coverscroll", draw);
+    if (cue) cue.addEventListener("click", (e) => { e.preventDefault(); glider.to(restY());
+      const next = e.detail === 0 && document.querySelector(cue.getAttribute("href"));   // from the keyboard: the focus goes along
+      if (next) { next.setAttribute("tabindex", "-1"); next.style.outline = "none"; next.focus({ preventScroll: true }); }
+    });
+    addEventListener("resize", draw);
     draw();
   }
 
@@ -480,13 +502,13 @@
       steps.forEach((s, i) => s.classList.toggle("is-on", i === k));
       // the step's panel shows; on a pile (.is-stack) the earlier ones stay beneath it
       panels.forEach((p, i) => { if (p) { p.classList.toggle("is-on", i === k); p.classList.toggle("is-past", i < k); } });
-      [...stops.children].forEach((li, i) => { li.classList.toggle("is-on", i === k); li.classList.toggle("is-done", i < k); });
+      [...stops.children].forEach((li, i) => { li.classList.toggle("is-on", i === k); li.classList.toggle("is-done", i < k); const b = li.querySelector("button"); if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
       done.style.strokeDashoffset = String(len * (1 - at[k]));
     };
     // the steps sit on top of one another while pinned, so the list keeps the height of the tallest one
     const fit = () => {
       if (list) list.style.setProperty("--tallest", live ? `${Math.max(...steps.map((s) => s.offsetHeight))}px` : "");
-      trim();
+      trim(); update();
     };
     // the pinned frame is a full screen tall with the words and panel centred in it; the empty bands above and below
     // them are measured so the stylesheet can pull the blocks either side in, leaving one ordinary gap. Above the
