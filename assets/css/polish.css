@@ -288,16 +288,19 @@ h2[data-split] .w { display: inline-block; }
 .role-list li { padding: 11px 0; border-bottom: 1px solid var(--hair); color: var(--ink); }
 .p-write .cta .prose { display: block; margin-top: 12px; max-width: 34em; }
 @media (max-width: 799.98px) { .role-grid { grid-template-columns: minmax(0, 1fr); } }
-/* drawings have softly rounded corners and full-strength edges, never a fade and never an added frame;
-   the small pictures inside cards and lists take a smaller one */
-.wwd-art, .try-art, .contact .contact-art { border-radius: 22px; overflow: hidden; }
+/* drawings have softly rounded corners and never an added frame. The freestanding ones on the homepage soften over
+   their last 12px, only enough to lose the hard edge; the small pictures inside cards and lists take a smaller one */
+.wwd-art, .try-art, .contact .contact-art { border-radius: 22px; overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent), linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent) intersect, linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent); }
 .sector figure, .sector-tile img, .member-photo, .orig .ledger-plate { border-radius: 6px; overflow: hidden; }
 .route-step > .route-panel.is-art, .route-step > .route-panel.is-art img { border-radius: 5px; }
 .wwd .wwd-art img { aspect-ratio: 900 / 940; object-position: 50% 32%; }
 
-/* homepage What we do: words and drawing side by side; the drawing keeps the width of its half */
+/* homepage: the freestanding drawings take the wider column and sit close to their words */
 @media (min-width: 900px) {
-  .wwd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .wwd, .try-grid, .contact-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(20px, 2.4vw, 32px); }
+  .program .try-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 }
 .apply-cta { margin-top: 32px; }
 
