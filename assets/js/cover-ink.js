@@ -394,6 +394,36 @@ void main() {
     }, { passive: true });
   }
 
+  /* ---------- in the opening the header and the words come in as the drawing does: a sheet of paper over them, taken
+     away block by block as the drawing's wave passes. It lies in the opener, so whatever ends the opening clears it ---------- */
+  let unveil = () => {};
+  function veil(box) {
+    const c = document.createElement("canvas"), x = c.getContext("2d"), h = hero.getBoundingClientRect(), k = canvas.width / h.width, b = dotSize() * 2;
+    const foot = Math.max(...[...hero.querySelectorAll(".entry-sky > *")].map((e) => e.getBoundingClientRect().bottom)) - h.top + 8;
+    const nx = Math.ceil(canvas.width / b), ny = Math.ceil(foot * k / b);
+    c.width = canvas.width; c.height = ny * b;
+    Object.assign(c.style, { position: "absolute", left: 0, top: 0, width: c.width / k + "px", height: c.height / k + "px" });
+    x.fillStyle = "#fdfcf9"; x.fillRect(0, 0, c.width, c.height); box.prepend(c);
+    // the shader's hash(), vnoise() and front(), turned round: at what st.prog does the wave reach each block?
+    const hash = (u, v) => { const s = Math.sin(u * 127.1 + v * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const noise = (u, v) => {
+      const i = Math.floor(u), j = Math.floor(v), f = smooth(u - i), g = smooth(v - j);
+      return (hash(i, j) * (1 - f) + hash(i + 1, j) * f) * (1 - g) + (hash(i, j + 1) * (1 - f) + hash(i + 1, j + 1) * f) * g;
+    };
+    const [ox, oy] = st.from, wide = canvas.width / canvas.height, far = Math.hypot(Math.max(ox, 1 - ox) * wide, Math.max(oy, 1 - oy));
+    const when = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const px = (i + .5) * b, py = (j + .5) * b;
+      const f = Math.hypot((px / canvas.width - ox) * wide, py / canvas.height - oy) / far + (noise(px * .018, py * .018) - .5) * .11;
+      const due = .22 + .46 * (hash(i + .5, j + .5) * .62 + .001);
+      when[j * nx + i] = ((due - .5) * 2 * BAND + BAND + f) / (1 + 2 * BAND);
+    }
+    const order = [...when.keys()].sort((m, n) => when[m] - when[n]);
+    let at = 0;
+    unveil = (prog) => { for (; at < order.length && when[order[at]] <= prog; at++) x.clearRect(order[at] % nx * b, Math.floor(order[at] / nx) * b, b, b); };
+    held = false; entry.style.filter = "";   // under the paper, the words are already there
+  }
+
   let hurry = false;   // the reader skipped the opening: straight to the finished drawing
   function printIn() {
     if (dead) return;
@@ -402,7 +432,7 @@ void main() {
     const t0 = performance.now();
     const step = (now) => {
       const k = hurry ? 1 : Math.min(1, Math.max(0, (now - t0) / PRINT_MS));
-      st.prog = 1 - Math.pow(1 - k, 1.8); draw();
+      st.prog = 1 - Math.pow(1 - k, 1.8); draw(); unveil(st.prog);
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -444,13 +474,14 @@ void main() {
       const r = logo.getBoundingClientRect(), START = 800, t0 = performance.now();
       const prg = logo.naturalWidth && r.width ? dots() : () => {};   // the logo didn't load: the drawing comes without it
       st.from = [0.5, (r.top + r.height / 2) / innerHeight || 0.46];
+      veil(box);   // made while the logo holds still, so the wave starts without a hitch
+      let k = 0;
       const tick = (now) => {
         if (dead || !box.isConnected) return;   // closed early: whoever closed it saw to the drawing
         const t = Math.max(0, now - t0);
         if (t > START) logo.style.visibility = "hidden";   // the real logo until it breaks up: its dots have rougher edges
-        if (t > START && t < START + 530) prg(t < START + 100 ? 0 : 1, Math.min(1, Math.max(0, (t - START) / 480)));
-        if (t > START) print();
-        if (t > START + 1080) root.classList.add("intro-nav");
+        if (t > START && k < 1) prg(t < START + 100 ? 0 : 1, k = Math.min(1, (t - START) / 480));   // always to the end, however late a frame comes
+        if (t > START && !printing) { root.classList.add("intro-nav"); print(); }
         if (t < START + PRINT_MS) requestAnimationFrame(tick); else closeOpener();
       };
       tick(t0);
