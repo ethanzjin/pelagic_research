@@ -406,16 +406,16 @@ void main() {
       if (gone) return; gone = true;
       if (dead || !me.ready) return closeOpener();   // too slow: the page as it is, and the drawing prints in when it comes
       box.classList.add("is-full");
-      const r = logo.getBoundingClientRect(), START = 420, t0 = performance.now();
+      const r = logo.getBoundingClientRect(), START = 800, t0 = performance.now();
       const prg = logo.naturalWidth && r.width ? dots() : () => {};   // the logo didn't load: the drawing comes without it
       st.from = [0.5, (r.top + r.height / 2) / innerHeight || 0.46];
-      logo.style.visibility = "hidden";
       const tick = (now) => {
         if (dead || !box.isConnected) return;   // closed early: whoever closed it saw to the drawing
         const t = Math.max(0, now - t0);
-        if (t < 950) prg(t < 520 ? 0 : 1, Math.min(1, Math.max(0, (t - START) / 480)));
+        if (t > START) logo.style.visibility = "hidden";   // the real logo until it breaks up: its dots have rougher edges
+        if (t > START && t < START + 530) prg(t < START + 100 ? 0 : 1, Math.min(1, Math.max(0, (t - START) / 480)));
         if (t > START) print();
-        if (t > 1500) root.classList.add("intro-nav");
+        if (t > START + 1080) root.classList.add("intro-nav");
         if (t < START + PRINT_MS) requestAnimationFrame(tick); else closeOpener();
       };
       tick(t0);
