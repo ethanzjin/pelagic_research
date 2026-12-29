@@ -140,3 +140,6 @@ body { margin: 0; background: var(--desk); color: var(--ink); font-family: var(-
 .reader-status { margin: 64px 16px; text-align: center; color: var(--muted); }
 .reader-status a { color: var(--pen); }
 @media screen and (max-width: 640px) { .reader-title { display: none; } }
+
+/* selected text, as on the rest of the site (polish.css) */
+::selection { background: #4248ed; color: #fdfcf9; text-shadow: none; }

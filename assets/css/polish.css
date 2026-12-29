@@ -151,6 +151,9 @@ h2[data-split] .w { display: inline-block; }
 .orig .card-media-meta { background: linear-gradient(0deg, rgba(253, 252, 249, .96) 30%, rgba(253, 252, 249, 0)); }
 .orig .card-media-meta, .orig .card-media-meta .ticker, .orig .card-media-meta * { color: var(--ink); }
 
+/* selected text: the signature blue, on paper and on the ink footer alike */
+::selection { background: #4248ed; color: #fdfcf9; text-shadow: none; }
+
 /* ---------- one system across the pages ----------
    The pages had grown two buttons, section headings in five sizes, step titles larger than some section headings, labels
    in five styles and body text at three sizes. These rules, loaded last on every page, set one of each. */
