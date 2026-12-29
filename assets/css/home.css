@@ -470,9 +470,6 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 .entry-hero.is-scaled .entry-letter-title { margin-top: calc(6px * var(--cover-s)); font-size: calc(1.37rem * var(--cover-s)); text-underline-offset: calc(4px * var(--cover-s)); }
 .entry-hero.is-scaled .cue { bottom: calc(22px * var(--cover-s)); width: calc(28px * var(--cover-s)); height: calc(28px * var(--cover-s)); margin-left: calc(-14px * var(--cover-s)); }
 .entry-hero.is-scaled .cue svg { width: 100%; height: 100%; }
-/* once the scroll begins the cover's words are drawn, and sunk, by cover-ink.js; the real ones stay for the link */
-.entry-hero.words-ink .entry { opacity: 0 !important; translate: none !important; }
-.entry-hero.words-gone .entry { visibility: hidden; }
 .entry-hero .cover-ink { position: absolute; z-index: 0; pointer-events: none; }
 .entry-hero canvas.cover-ink { inset: 0; width: 100%; height: 100%; }
 .entry-hero img.cover-ink { mix-blend-mode: multiply; }   /* the drawing's white paper takes the page's paper */

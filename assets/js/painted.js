@@ -121,7 +121,7 @@
   }
 
   /* ---------- the homepage cover stays pinned while the paper slides up over it (the sticky part is in home.css), its
-     words dimming and lifting a little as it goes. The reader's scroll alone drives it: it stops wherever they stop.
+     words fading out and lifting a little as it goes. The reader's scroll alone drives it: it stops wherever they stop.
      With reduced motion it is an ordinary page that scrolls. ---------- */
   if (entryHero && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const entry = entryHero.querySelector(".entry");
@@ -132,7 +132,8 @@
     const draw = () => {
       ticking = false;
       const p = Math.min(1, Math.max(0, scrollY / Math.max(1, restY())));
-      entry.style.opacity = p ? String(1 - p * 0.75) : "";
+      entry.style.opacity = p ? String(Math.max(0, 1 - p * 3)) : "";   // gone well before the paper reaches it
+      entry.style.visibility = p > 0.33 ? "hidden" : "";
       entry.style.translate = p ? `0 ${(-p * 56).toFixed(1)}px` : "";
       entryHero.style.visibility = p >= 1 ? "hidden" : "";   // fully covered: nothing to show through
     };

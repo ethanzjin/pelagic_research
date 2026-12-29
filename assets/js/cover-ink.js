@@ -5,8 +5,7 @@
    It comes in one wave from the middle: at the wave's edge there are dots twice the size, and each turns straight into the
    finished drawing under it. In the opening, once a visit and on a reload, PRG first fills with ink as the drawing
    downloads (index.html), then breaks into dots from its middle as the same wave passes through it.
-   As the paper slides up over the cover the dots sink away in columns, like silt settling,
-   and the words in its sky go the same way. A mouse passing over the
+   As the paper slides up over the cover the dots sink away in columns, like silt settling. A mouse passing over the
    drawing leaves it darker for a moment, like wet ink drying.
    Reduced motion: the drawing and the definition simply stand. No WebGL: the plain drawing. No JS: the plain entry. */
 (() => {
@@ -139,7 +138,7 @@
     dead = true; eyes.forEach((o) => o.disconnect());
     closeOpener();
     holdWords(false);
-    canvas.remove(); hero.classList.remove("words-ink", "words-gone");
+    canvas.remove();
     img.className = "cover-ink cover-ink-plain";
     img.setAttribute("aria-hidden", "true");
     hero.prepend(img);
@@ -170,8 +169,6 @@ uniform vec2 from;     // where the wave starts, as shares of the screen
 uniform float outp;    // sinking away, 0 to 1
 uniform float edge;    // where the paper sliding up over the drawing starts, device px from the top
 uniform float dpr;
-uniform sampler2D words;   // the words in the sky
-uniform vec4 wbox;         // where they stand: x, y, width, height, device px
 uniform vec3 wet[WET];  // where the mouse has just been: x, y, device px, and how wet the ink still is, 0 to 1
 uniform vec2 over;     // how far past the drawing's left and right edges the screen's edges lie, in drawing widths
 uniform float sides;   // 1: the drawing is narrower than the screen and thins out at its sides; 0: it runs past both edges
@@ -260,14 +257,6 @@ void main() {
   float m = clamp((front((b + .5) * cell * 2.) - .22) / .46, 0., 1.), a = hash(b + .5) * .62 + .001;
   float here = step(a, m);
   big = m < a + .3 ? 2. : 1.;
-  float word = 0.;
-  if (outp > 0. && px.y < wbox.y + wbox.w + 90. * dpr) {
-    // the words sink as the drawing does, at a pace of their own: gone before the paper reaches them
-    float col = floor(px.x / (3. * max(cell, floor(dpr + .5))));
-    float k = clamp(outp * 2.4 - hash(vec2(col, 3.)) * .3, 0., 1.);
-    vec2 at = px - vec2(0., floor(60. * dpr * (.75 + hash(vec2(col, 7.)) * .5) * k * k / cell + .5) * cell), uv = (at - wbox.xy) / wbox.zw;
-    if (uv == clamp(uv, 0., 1.) && min(1., k * 1.3) * 1.02 <= bayer8(floor(at / cell) + 3.)) word = textureLod(words, uv, 0.).a;
-  }
   if (outp > 0.) {
     // sinking: columns of dots slide down at slightly different speeds, the bottom first, thinning out as they fall
     float col = floor(px.x / (3. * max(cell, floor(dpr + .5))));   // three page px wide, however fine the dots
@@ -279,14 +268,14 @@ void main() {
     k = max(k, .8 * (1. - smoothstep(0., reach + 1., edge - px.y - hash(vec2(col, 5.)) * reach * .3)));
     vec2 drop = floor(vec2(0., 75. * dpr * speed * fall * fall) / cell + .5) * cell;   // whole dots, so they stay crisp
     at0 = px - drop;
-    if (min(1., k * 1.3) * 1.02 > bayer8(floor(at0 / cell) + 3.)) { o = vec4(mix(PAPER, INK, word), 1.); return; }   // gone
+    if (min(1., k * 1.3) * 1.02 > bayer8(floor(at0 / cell) + 3.)) { o = vec4(PAPER, 1.); return; }   // gone
   }
   for (int i = 0; i < WET; i++) {
     if (wet[i].z <= 0.) continue;
     vec2 d = ((floor(px / cell) + .5) * cell - wet[i].xy) / (60. * dpr);
     damp = max(damp, wet[i].z * exp(-.5 * dot(d, d)));
   }
-  o = vec4(mix(PAPER, INK, max(dots(at0, vec2(0.)) * here, word)), 1.);
+  o = vec4(mix(PAPER, INK, dots(at0, vec2(0.)) * here), 1.);
 }`;
   function shader(type, src) {
     const s = gl.createShader(type);
@@ -306,7 +295,7 @@ void main() {
     const loc = gl.getAttribLocation(pr, "p");
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    ["res", "rect", "cell", "lighten", "prog", "outp", "from", "edge", "wet", "dpr", "sides", "over", "words", "wbox"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    ["res", "rect", "cell", "lighten", "prog", "outp", "from", "edge", "wet", "dpr", "sides", "over"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
   } catch (err) {
     console.error("cover drawing: WebGL setup failed, showing the plain drawing", err);
     load(); plain();
@@ -332,48 +321,6 @@ void main() {
   const strokes = [], wetNow = new Float32Array(WET * 3);
   const sheet = document.querySelector(".sheet");
   const restY = () => (sheet ? sheet.offsetTop : hero.offsetHeight);
-  /* ---------- the words in the sky, copied for the shader as the scroll begins, so they can sink with the drawing.
-     The real ones stay in the page, unseen, for links and screen readers ---------- */
-  const sky = hero.querySelector(".entry-sky"), pen = document.createElement("canvas").getContext("2d");
-  const wbox = [0, 0, 1, 1];
-  let inked = false;
-  function inkWords() {
-    const h = hero.getBoundingClientRect(), all = [...sky.children].map((c) => c.getBoundingClientRect()), PAD = 6;   // room for an italic's overhang
-    const r = { left: Math.min(...all.map((b) => b.left)) - PAD, right: Math.max(...all.map((b) => b.right)) + PAD, top: Math.min(...all.map((b) => b.top)) - PAD, bottom: Math.max(...all.map((b) => b.bottom)) + PAD };
-    const sx = canvas.width / h.width, sy = canvas.height / h.height;
-    const x = Math.floor((r.left - h.left) * sx), y = Math.floor((r.top - h.top) * sy);
-    pen.canvas.width = Math.ceil((r.right - r.left) * sx) + 2; pen.canvas.height = Math.ceil((r.bottom - r.top) * sy) + 2;
-    pen.setTransform(sx, 0, 0, sy, -h.left * sx - x, -h.top * sy - y);   // from here on in the page's own px
-    const range = document.createRange(), nodes = document.createTreeWalker(sky, NodeFilter.SHOW_TEXT);
-    for (let n; (n = nodes.nextNode());) {
-      const el = n.parentElement, cs = getComputedStyle(el), up = cs.textTransform === "uppercase";
-      pen.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const rise = pen.measureText("x").fontBoundingBoxAscent;
-      let base = 0;
-      for (const m of n.data.matchAll(cs.letterSpacing === "normal" ? /\S+/g : /\S/g)) {   // spaced letters one by one
-        range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
-        const b = range.getBoundingClientRect();
-        base = Math.round((b.top + rise - h.top) * sy) / sy + h.top;   // on a whole px, as browsers set text
-        pen.fillText(up ? m[0].toUpperCase() : m[0], b.left, base);
-      }
-      if (!base) continue;
-      range.selectNodeContents(n);
-      const b = range.getBoundingClientRect(), rule = getComputedStyle(el, "::before");
-      if (cs.textDecorationLine === "underline") {
-        pen.globalAlpha = .45; pen.fillRect(b.left, base + parseFloat(cs.textUnderlineOffset), b.width, 1); pen.globalAlpha = 1;
-      }
-      if (rule.content !== "none" && parseFloat(rule.width)) {   // the short rules either side of "Letter to readers"
-        const w = parseFloat(rule.width), gap = parseFloat(rule.marginLeft), k = el.getBoundingClientRect(), at = Math.round(base - pen.measureText("x").actualBoundingBoxAscent / 2 - .5);
-        pen.globalAlpha = .5; pen.fillRect(k.left + gap, at, w, 1); pen.fillRect(k.right - gap - w, at, w, 1); pen.globalAlpha = 1;
-      }
-    }
-    gl.activeTexture(gl.TEXTURE1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pen.canvas);
-    gl.activeTexture(gl.TEXTURE0);
-    wbox.splice(0, 4, x, y, pen.canvas.width, pen.canvas.height);
-    inked = true;
-  }
-
   function draw() {
     queued = false;
     if (dead) return;
@@ -386,12 +333,6 @@ void main() {
     gl.uniform1f(U.lighten, LIGHTEN);
     gl.uniform1f(U.prog, st.prog);
     gl.uniform1f(U.outp, st.out);
-    hero.classList.toggle("words-ink", st.out > 0);   // first, so the words are copied from where they stand
-    if (st.out > 0 && !inked) inkWords();
-    if (!st.out) inked = false;   // copied afresh next time
-    hero.classList.toggle("words-gone", st.out > 0.5);
-    gl.uniform1i(U.words, 1);
-    gl.uniform4f(U.wbox, ...wbox);
     gl.uniform2f(U.from, ...st.from);
     wetNow.fill(0);
     strokes.forEach((s, i) => wetNow.set([s.x * canvas.width, s.y * canvas.height, s.wet * Math.max(0, 1 - st.out * 3)], i * 3));
@@ -414,7 +355,6 @@ void main() {
     const r = place(), d = st.dpr;
     // at full resolution, the canvas takes the exact pixel size the browser gives it on screen, so it is never stretched
     const full = dev && st.dpr === devicePixelRatio && Math.abs(dev[0] - r.W * d) <= 2 && Math.abs(dev[1] - r.H * d) <= 2;
-    inked = false;
     canvas.width = full ? dev[0] : Math.round(r.W * d); canvas.height = full ? dev[1] : Math.round(r.H * d);
     const sx = canvas.width / r.W, sy = canvas.height / r.H;
     st.rect = [r.x * sx, r.y * sy, r.w * sx, r.h * sy];
@@ -564,11 +504,6 @@ void main() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.activeTexture(gl.TEXTURE1);   // the words' place
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    ["MIN_FILTER", "MAG_FILTER"].forEach((n) => gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + n], gl.LINEAR));
-    ["WRAP_S", "WRAP_T"].forEach((n) => gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + n], gl.CLAMP_TO_EDGE));
-    gl.activeTexture(gl.TEXTURE0);
     ready = true;
     layout(); onScroll();
     whenTypeset(() => { intro.ready = true; intro.next(); });
@@ -583,8 +518,6 @@ void main() {
     eye2.observe(canvas, { box: "device-pixel-content-box" }); eyes.push(eye2);
   } catch (e) { dev = null; }   // older browsers: sized from the page size as before
   addEventListener("scroll", onScroll, { passive: true });
-  if (document.fonts) document.fonts.ready.then(() => { inked = false; if (st.out > 0) redraw(); });
-  sky.addEventListener("focusin", (e) => { if (st.out > 0 && e.target.matches(":focus-visible")) scrollTo(0, 0); });   // tabbed back to: show it
   addEventListener("coverscroll", () => onScroll(true));   // a glide (painted.js): drawn in the same frame as the page moves
 
 })();
