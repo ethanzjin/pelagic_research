@@ -132,8 +132,8 @@
     const draw = () => {
       ticking = false;
       const p = Math.min(1, Math.max(0, scrollY / Math.max(1, restY())));
-      entry.style.opacity = p ? String(Math.max(0, 1 - p * 3)) : "";   // gone well before the paper reaches it
-      entry.style.visibility = p > 0.33 ? "hidden" : "";
+      entry.style.opacity = p ? String(Math.max(0, 1 - p / 0.6)) : "";   // gone just before the paper reaches it
+      entry.style.visibility = p > 0.6 ? "hidden" : "";
       entry.style.translate = p ? `0 ${(-p * 56).toFixed(1)}px` : "";
       entryHero.style.visibility = p >= 1 ? "hidden" : "";   // fully covered: nothing to show through
     };
