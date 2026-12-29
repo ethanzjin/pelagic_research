@@ -188,14 +188,10 @@ bool inside(vec2 uv) { return uv.x >= 0. && uv.y >= EDGE_Y && uv.x <= 1. && uv.y
 // the drawing is always read, and only then kept or dropped: a read taken on one side of the edge only leaves Apple
 // GPUs (iPhone, iPad) guessing how blurred a copy to use along the edge row, and they printed a row of grey dots there,
 // a dashed line across the screen just under the menu bar on a phone
-// a computer works out how blurred a copy to use from the drawing's size, as its reads sit in a loop (dots, below), where
-// each graphics card would guess in its own way
+// how blurred a copy to use is worked out from the drawing's size, never left to the graphics card: it guesses from
+// neighbouring px, and between two sinking columns it guessed far too blurred, which rained grey dots over a phone's sky
 float at(vec2 uv, float bias) {
-#if DESK
   float v = textureLod(tex, uv, log2(float(textureSize(tex, 0).x) / rect.z) + bias).r;
-#else
-  float v = texture(tex, uv, bias).r;
-#endif
   return inside(uv) ? v : 1.;
 }
 // when the drawing is a little narrower than the screen, its outer parts are widened to reach both edges: the middle
