@@ -1,10 +1,12 @@
 /* The row of follower logos on the homepage: it drifts slowly to the left, and can be dragged or flicked either way.
+   Each logo links to its own site; a drag never opens one.
    It opens on the logo marked data-belt-open, clear of the faded edge. It holds still under a resting mouse, while off screen, or once paused. With reduced motion it never drifts, but still drags. */
 (() => {
   "use strict";
   const DRIFT = 34;          // pixels a second
   const SETTLE = 0.45;       // seconds for a flick to ease back to the drift
   const MAX_FLICK = 2600;
+  const SLOP = 6;            // pixels a press may wander and still count as a click
   const FADE = 0.07;         // the faded share of the row at each end, as in home.css
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -20,14 +22,14 @@
     belt.classList.add("is-live");
 
     let width = 0, x = 0, speed = 0, last = 0, frame = 0;
-    let visible = false, hovered = false, paused = false, drag = null;
+    let visible = false, hovered = false, focused = false, paused = false, drag = null, dragged = false;
     let begun = false;       // false until the row first comes on screen
 
     const draw = () => {
       if (width) x = ((x % width) + width) % width;
       track.style.transform = `translate3d(${-x}px, 0, 0)`;
     };
-    const cruise = () => (hovered || paused || reduced.matches ? 0 : DRIFT);
+    const cruise = () => (hovered || focused || paused || reduced.matches ? 0 : DRIFT);
 
     function step(now) {
       frame = 0;
@@ -62,6 +64,7 @@
         const copy = first.cloneNode(true);
         copy.setAttribute("aria-hidden", "true");
         copy.querySelectorAll("img").forEach((img) => { img.alt = ""; });
+        copy.querySelectorAll("a").forEach((a) => { a.tabIndex = -1; });
         track.append(copy);
       }
       draw();
@@ -71,11 +74,16 @@
       if (drag || !e.isPrimary || e.button) return;
       drag = { id: e.pointerId, from: e.clientX, x, trail: [[e.timeStamp, e.clientX]] };
       speed = 0;
-      belt.setPointerCapture(e.pointerId);
-      belt.classList.add("is-dragging");
+      dragged = false;
     });
     belt.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
+      if (!dragged) {
+        if (Math.abs(e.clientX - drag.from) < SLOP) return;
+        dragged = true;      // captured only now, as a captured press would never click its link
+        belt.setPointerCapture(e.pointerId);
+        belt.classList.add("is-dragging");
+      }
       x = drag.x - (e.clientX - drag.from);
       drag.trail = [...drag.trail.filter(([t]) => e.timeStamp - t < 90), [e.timeStamp, e.clientX]];
       draw();
@@ -91,8 +99,19 @@
     };
     belt.addEventListener("pointerup", release);
     belt.addEventListener("pointercancel", release);
+    belt.addEventListener("click", (e) => { if (dragged && e.detail) e.preventDefault(); });
+    // keyboard: hold the row still with the focused logo in view
+    belt.addEventListener("focusin", (e) => {
+      if (!e.target.matches(":focus-visible")) return;
+      focused = true;
+      speed = 0;
+      belt.scrollLeft = 0;
+      x = e.target.getBoundingClientRect().left - first.getBoundingClientRect().left - belt.clientWidth * FADE - 24;
+      draw();
+    });
+    belt.addEventListener("focusout", () => { focused = false; wake(); });
     belt.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovered = true; });
-    belt.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovered = false; wake(); } });
+    belt.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovered = false; if (drag && !dragged) drag = null; wake(); } });
 
     const head = belt.parentElement.querySelector(".followed-head");
     if (head) {
