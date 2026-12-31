@@ -424,14 +424,13 @@ void main() {
     held = false; entry.style.filter = "";   // under the paper, the words are already there
   }
 
-  let hurry = false;   // the reader skipped the opening: straight to the finished drawing
   function printIn() {
     if (dead) return;
     printing = true;
     if (reduce) { st.prog = 1; draw(); return; }
     const t0 = performance.now();
     const step = (now) => {
-      const k = hurry ? 1 : Math.min(1, Math.max(0, (now - t0) / PRINT_MS));
+      const k = Math.min(1, Math.max(0, (now - t0) / PRINT_MS));
       st.prog = 1 - Math.pow(1 - k, 1.8); draw(); unveil(st.prog);
       if (k < 1) requestAnimationFrame(step);
     };
@@ -500,14 +499,12 @@ void main() {
       gone = true; closeOpener(); print();
     };
     addEventListener("scroll", away, { passive: true });
-    // a key or a press ends the opening: the page is simply there
-    const skip = () => {
-      if (!me.ready || dead) return;   // still loading: nothing to skip to yet, so keep listening
-      ["keydown", "pointerdown"].forEach((e) => removeEventListener(e, skip));
-      if (!root.classList.contains("intro-on")) return;
-      gone = hurry = true; closeOpener(); print();
+    // no key ends the opening, so the ones that would scroll the page wait for it; browser shortcuts and buttons still work
+    const hold = (e) => {
+      if (!root.classList.contains("intro-on")) return removeEventListener("keydown", hold);
+      if (/^(Arrow|Page|Home$|End$| $)/.test(e.key) && !(e.key === " " && e.target.matches("button")) && !(e.ctrlKey || e.altKey || e.metaKey)) e.preventDefault();
     };
-    ["keydown", "pointerdown"].forEach((e) => addEventListener(e, skip, { passive: true }));
+    addEventListener("keydown", hold);
     return me;
   })();
   // print once the definition's typeface is in (index.html adds .is-typeset when it is, after 1.5s at most)
