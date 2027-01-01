@@ -178,7 +178,7 @@
         if (!rail.offsetHeight) return;   // hidden on narrower screens
         const line = scrollY + innerHeight * 0.4;   // the reading line, a little above the middle of the screen
         const tops = ZONES.map((z) => z.el.getBoundingClientRect().top + scrollY);
-        const end = document.documentElement.scrollHeight - innerHeight * 0.6;
+        const end = document.documentElement.scrollHeight - innerHeight * 0.6 - 2;   // 2px of slack, so rounding never stops it short of 6,000 m
         let depth = 0, zone = null;
         ZONES.forEach((z, i) => {
           const from = tops[i], to = i + 1 < ZONES.length ? tops[i + 1] : end;

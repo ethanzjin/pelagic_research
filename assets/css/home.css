@@ -229,13 +229,6 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 html:has(.nav.open) { overflow: hidden; }
 .footer-grid h2 { font-family: inherit; }
 .site-footer .fine a { color: inherit; }
-.site-footer .fine.credits { margin-top: 12px; padding-top: 0; border-top: 0; }
-/* picture credits fold into one line that opens on click; nothing is dropped */
-.site-footer details.credits summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
-.site-footer details.credits summary::-webkit-details-marker { display: none; }
-.site-footer details.credits summary::after { content: " +"; white-space: pre; }
-.site-footer details.credits[open] summary::after { content: " \2212"; }
-.site-footer details.credits p { margin: 4px 0 0; }
 /* "Copied" above the contact page's copy button: rises into place, then fades */
 .orig .copy-bubble { transition: opacity 200ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1); }
 .orig .copy-bubble.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }

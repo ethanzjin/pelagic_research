@@ -92,6 +92,7 @@ main h2[id], .cta[id] { scroll-margin-top: calc(var(--nav-h) + 32px); }
     linear-gradient(rgba(22, 24, 29, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 24, 29, .045) 1px, transparent 1px);
   background-size: auto, auto, 96px 96px, 96px 96px; background-position: 0 0, 0 0, center top, center top; }
 .sheet::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 240px; z-index: -1; background: linear-gradient(180deg, var(--paper), rgba(253, 252, 249, 0)); pointer-events: none; }
+.sheet:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 240px; z-index: -1; background: linear-gradient(0deg, var(--paper), rgba(253, 252, 249, 0)); pointer-events: none; }   /* the grid is gone before the footer's dots begin */
 .block { padding-block: clamp(56px, 7vw, 104px); }
 .block + .block { padding-top: 0; }
 .label { display: block; margin-bottom: 10px; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -283,13 +284,6 @@ figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; fo
 html:has(.nav.open) { overflow: hidden; }
 .footer-grid h2 { font-family: inherit; }
 .site-footer .fine a { color: inherit; }
-.site-footer .fine.credits { margin-top: 12px; padding-top: 0; border-top: 0; }
-/* picture credits fold into one line that opens on click; nothing is dropped */
-.site-footer details.credits summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
-.site-footer details.credits summary::-webkit-details-marker { display: none; }
-.site-footer details.credits summary::after { content: " +"; white-space: pre; }
-.site-footer details.credits[open] summary::after { content: " \2212"; }
-.site-footer details.credits p { margin: 4px 0 0; }
 /* "Copied" above the contact page's copy button: rises into place, then fades */
 .orig .copy-bubble { transition: opacity 200ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1); }
 .orig .copy-bubble.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }
