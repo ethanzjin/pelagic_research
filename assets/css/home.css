@@ -516,7 +516,7 @@ html.js :is(.intro-art, .contact-art)[data-reveal][data-reveal]:is(.is-pending, 
 }
 
 /* ---------- the contact band on paper: the pen-drawn manta sits on the same paper as the page, so the words are ink ---------- */
-.contact { color: var(--ink); }
+.contact { color: var(--ink); z-index: 1; background: var(--paper); }   /* covers the shadow of the sheet above, which showed as a crease */
 .contact-art { background: var(--paper); -webkit-mask-image: none; mask-image: none; }
 .contact-art::after { content: none; }
 .contact p { color: var(--muted); }
